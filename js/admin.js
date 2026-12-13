@@ -39,6 +39,18 @@ function node(tag, className, text) {
 
 const notify = showToast;
 
+function getActiveStaff() {
+  try {
+    const active = staffAuth.getStaffUser();
+    if (!active) window.location.replace("admin-login.html");
+    return active;
+  } catch (error) {
+    notify(error.message, "error");
+    window.location.replace("admin-login.html");
+    return null;
+  }
+}
+
 function populateCategories() {
   const select = document.querySelector("#news-category");
   const filter = document.querySelector("#admin-category-filter");
@@ -108,15 +120,19 @@ function renderList() {
 }
 
 function recordActivity(action, title) {
+  const active = getActiveStaff();
+  if (!active) throw new Error("نشست مدیر منقضی شده است.");
   userData.recordActivity({
     action,
     entity: title,
-    actor: currentStaff.email
+    actor: active.email
   });
 }
 
 function changeNewsStatus(article, status) {
-  if (!hasPermission(currentStaff.role, PERMISSIONS.NEWS_PUBLISH)) {
+  const active = getActiveStaff();
+  if (!active) return;
+  if (!hasPermission(active.role, PERMISSIONS.NEWS_PUBLISH)) {
     notify("نقش شما اجازهٔ تغییر وضعیت انتشار را نمی‌دهد.", "error");
     return;
   }
@@ -141,7 +157,9 @@ function changeNewsStatus(article, status) {
 }
 
 function fillForm(article) {
-  if (!hasPermission(staffAuth.getStaffUser()?.role, PERMISSIONS.NEWS_UPDATE)) {
+  const active = getActiveStaff();
+  if (!active) return;
+  if (!hasPermission(active.role, PERMISSIONS.NEWS_UPDATE)) {
     notify("نقش شما اجازهٔ ویرایش خبر را نمی‌دهد.", "error");
     return;
   }
@@ -218,7 +236,9 @@ function isHttpUrl(value) {
 function submitForm(event) {
   event.preventDefault();
   const id = document.querySelector("#news-id").value;
-  const staffRole = staffAuth.getStaffUser()?.role;
+  const active = getActiveStaff();
+  if (!active) return;
+  const staffRole = active.role;
   const requiredPermission = id ? PERMISSIONS.NEWS_UPDATE : PERMISSIONS.NEWS_CREATE;
   if (!hasPermission(staffRole, requiredPermission) || !hasPermission(staffRole, PERMISSIONS.NEWS_PUBLISH)) {
     notify("نقش شما اجازهٔ ثبت این خبر را نمی‌دهد.", "error");
@@ -307,7 +327,9 @@ function loadImageFile(event) {
 }
 
 function deleteNews(id) {
-  if (!hasPermission(currentStaff.role, PERMISSIONS.NEWS_DELETE)) {
+  const active = getActiveStaff();
+  if (!active) return;
+  if (!hasPermission(active.role, PERMISSIONS.NEWS_DELETE)) {
     notify("نقش شما اجازهٔ حذف خبر را نمی‌دهد.", "error");
     return;
   }
@@ -333,7 +355,9 @@ function deleteNews(id) {
 }
 
 function restoreSamples() {
-  if (!hasPermission(staffAuth.getStaffUser()?.role, PERMISSIONS.NEWS_RESET)) {
+  const active = getActiveStaff();
+  if (!active) return;
+  if (!hasPermission(active.role, PERMISSIONS.NEWS_RESET)) {
     notify("بازگردانی خبرها فقط برای مدیر اصلی مجاز است.", "error");
     return;
   }
@@ -437,6 +461,12 @@ function renderCategories() {
       const remove = node("button", "button button-danger", "حذف");
       remove.type = "button";
       remove.addEventListener("click", () => {
+        const active = getActiveStaff();
+        if (!active) return;
+        if (!hasPermission(active.role, PERMISSIONS.CATEGORIES_MANAGE)) {
+          notify("نقش شما اجازهٔ مدیریت دسته‌بندی‌ها را ندارد.", "error");
+          return;
+        }
         if (!window.confirm(`دستهٔ «${category.name}» حذف شود؟`)) return;
         try {
           const next = removeCategory(currentCategoryConfiguration(), category.id, getCurrentNews(), CATEGORIES);
@@ -490,7 +520,9 @@ function renderStaff() {
     remove.disabled = isCurrent;
     remove.title = isCurrent ? "حساب جاری قابل حذف نیست." : "";
     remove.addEventListener("click", () => {
-      if (!hasPermission(currentStaff.role, PERMISSIONS.STAFF_MANAGE)) {
+      const active = getActiveStaff();
+      if (!active) return;
+      if (!hasPermission(active.role, PERMISSIONS.STAFF_MANAGE)) {
         notify("نقش شما اجازهٔ مدیریت کارکنان را ندارد.", "error");
         return;
       }
@@ -536,8 +568,10 @@ const viewPermissions = {
 };
 
 function showAdminView(name) {
+  const active = getActiveStaff();
+  if (!active) return;
   const permission = viewPermissions[name];
-  if (permission && !hasPermission(currentStaff.role, permission)) {
+  if (permission && !hasPermission(active.role, permission)) {
     notify("نقش شما به این بخش دسترسی ندارد.", "error");
     return;
   }
@@ -584,7 +618,9 @@ document.querySelectorAll("[data-open-admin-view]").forEach((button) => {
 });
 document.querySelector("#category-form").addEventListener("submit", (event) => {
   event.preventDefault();
-  if (!hasPermission(currentStaff.role, PERMISSIONS.CATEGORIES_MANAGE)) {
+  const active = getActiveStaff();
+  if (!active) return;
+  if (!hasPermission(active.role, PERMISSIONS.CATEGORIES_MANAGE)) {
     notify("نقش شما اجازهٔ مدیریت دسته‌بندی‌ها را ندارد.", "error");
     return;
   }
@@ -611,7 +647,9 @@ document.querySelector("#category-form").addEventListener("submit", (event) => {
 document.querySelector("#cancel-category-edit").addEventListener("click", resetCategoryForm);
 document.querySelector("#staff-form").addEventListener("submit", (event) => {
   event.preventDefault();
-  if (!hasPermission(currentStaff.role, PERMISSIONS.STAFF_MANAGE)) {
+  const active = getActiveStaff();
+  if (!active) return;
+  if (!hasPermission(active.role, PERMISSIONS.STAFF_MANAGE)) {
     notify("نقش شما اجازهٔ مدیریت کارکنان را ندارد.", "error");
     return;
   }
@@ -639,7 +677,9 @@ document.querySelector("#staff-form").addEventListener("submit", (event) => {
 document.querySelector("#cancel-staff-edit").addEventListener("click", resetStaffForm);
 document.querySelector("#site-settings-form").addEventListener("submit", (event) => {
   event.preventDefault();
-  if (!hasPermission(currentStaff.role, PERMISSIONS.SETTINGS_MANAGE)) {
+  const active = getActiveStaff();
+  if (!active) return;
+  if (!hasPermission(active.role, PERMISSIONS.SETTINGS_MANAGE)) {
     notify("نقش شما اجازهٔ تغییر تنظیمات را ندارد.", "error");
     return;
   }

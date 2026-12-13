@@ -109,3 +109,17 @@ test("local staff management cannot remove the last admin or create duplicate em
     /ایمیل تکراری/
   );
 });
+
+test("changing a staff member's role invalidates their existing session", () => {
+  const storage = memoryStorage();
+  const auth = createStaffAuth({ accounts, storage, accountStorage: storage, now: () => 10_000 });
+  auth.signInWithPassword("manager@example.test", "local-manager-demo-only");
+
+  auth.upsertStaffAccount({
+    existingEmail: "manager@example.test",
+    email: "manager@example.test",
+    role: "admin"
+  });
+
+  assert.equal(auth.getStaffUser(), null);
+});

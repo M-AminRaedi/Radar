@@ -195,9 +195,8 @@ export function applySiteSettings() {
     name.textContent = settings.title;
   });
   document.querySelector('meta[name="description"]')?.setAttribute("content", settings.description);
-  if (document.title.endsWith(" | AI Radar")) {
-    document.title = document.title.replace(/ \| AI Radar$/, ` | ${settings.title}`);
-  }
+  if (page === "home") document.title = `${settings.title} | رادار هوش مصنوعی`;
+  else document.title = document.title.replace(/ \| AI Radar$/, ` | ${settings.title}`);
 }
 
 function buildFooter() {
@@ -492,7 +491,7 @@ function renderArticle() {
   const id = new URLSearchParams(window.location.search).get("id");
   const article = getPublicNews(news).find((item) => item.id === id);
   if (!article) {
-    document.title = "خبر پیدا نشد | AI Radar";
+    document.title = `خبر پیدا نشد | ${userData.getSiteSettings().title}`;
     container.append(emptyState("این خبر در دسترس نیست.", "ممکن است حذف شده باشد یا پیوند آن معتبر نباشد.", "news.html", "بازگشت به خبرها"));
     return;
   }
@@ -503,7 +502,7 @@ function renderArticle() {
       showToast(error.message, "error");
     }
   }
-  document.title = `${article.title} | AI Radar`;
+  document.title = `${article.title} | ${userData.getSiteSettings().title}`;
   document.querySelector('meta[name="description"]')?.setAttribute("content", article.summary);
   const favorites = getFavorites();
   const title = element("h1", "article-title", article.title);
@@ -732,7 +731,9 @@ function renderAccount() {
   const historyList = element("ol", "account-history-list");
   const publicArticles = getPublicNews(news);
   if (!dashboard.latestHistory.length) {
-    historyList.append(emptyState("تاریخچه‌ای نداریم.", "وقتی خبری را باز کنی، آخرین مطالعه‌ها اینجا ثبت می‌شوند.", "news.html", "رفتن به خبرها"));
+    const emptyItem = element("li", "account-history-empty");
+    emptyItem.append(emptyState("تاریخچه‌ای نداریم.", "وقتی خبری را باز کنی، آخرین مطالعه‌ها اینجا ثبت می‌شوند.", "news.html", "رفتن به خبرها"));
+    historyList.append(emptyItem);
   } else {
     dashboard.latestHistory.forEach((entry) => {
       const item = element("li", "account-history-item");
@@ -807,6 +808,7 @@ function renderAccount() {
       showToast(error.message, "error");
     }
   });
+  const themeNote = element("p", "muted small", "برای تغییر تم روشن یا تاریک از کلید تم در سربرگ استفاده کن. تصویر پروفایل در نسخهٔ فعلی پشتیبانی نمی‌شود.");
   const passwordNote = element("p", "muted small", "تغییر گذرواژه غیرفعال است؛ این نسخه بک‌اند امن برای تغییر اعتبارنامه ندارد.");
   const logout = element("button", "button button-danger", "خروج از حساب");
   logout.type = "button";
@@ -814,7 +816,7 @@ function renderAccount() {
     authStore.logout();
     window.location.replace("index.html");
   });
-  profile.append(profileForm, passwordNote, logout);
+  profile.append(profileForm, themeNote, passwordNote, logout);
 
   const interestPanel = element("section", "account-card account-interests");
   interestPanel.id = "user-interests";
