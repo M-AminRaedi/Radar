@@ -2,8 +2,8 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101b35"><meta name="description" content="مدیریت محلی خبرهای نمونه AI Radar">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="robots" content="noindex, nofollow"><title>مدیریت خبرها | AI Radar</title>
+  <meta name="theme-color" content="#101b35"><meta name="description" content="داشبورد مدیر AI Radar">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="robots" content="noindex, nofollow"><title>داشبورد مدیر | AI Radar</title>
   <script src="js/theme-init.js"></script>
   <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/admin.css">
@@ -12,45 +12,151 @@
 <body data-page="admin">
   <header id="site-header"></header>
   <main class="wrap admin-page">
-    <div class="page-intro admin-intro"><div><span class="eyebrow">مدیریت محلی</span><h1>اتاق خبر</h1><p>مدیریت خبرهای این مرورگر؛ تغییرات شما در LocalStorage ذخیره می‌شوند.</p></div><span class="local-badge">● فقط روی این دستگاه</span></div>
-    <div class="admin-notice" role="note">این پنل آموزشی است و احراز هویت یا همگام‌سازی بین دستگاه‌ها ندارد. خبرهای نمونه پس از هر تغییر در مرورگر ذخیره می‌شوند.</div>
-    <section class="admin-stats" aria-label="آمار خبرها">
-      <article class="stat-card"><span>کل خبرها</span><strong id="admin-total">—</strong></article>
-      <article class="stat-card"><span>خبرهای ویژه</span><strong id="admin-featured">—</strong></article>
-      <article class="stat-card"><span>علاقه‌مندی‌های کاربران این مرورگر</span><strong id="admin-favorites">—</strong></article>
-    </section>
-    <div class="admin-layout">
-      <section class="admin-panel" aria-labelledby="form-title">
-        <div class="panel-heading"><div><span class="eyebrow">فرم خبر</span><h2 id="form-title">افزودن خبر تازه</h2></div><button id="cancel-edit" class="button button-quiet hidden" type="button">لغو ویرایش</button></div>
-        <form id="news-form" class="admin-form" novalidate>
-          <input id="news-id" type="hidden">
-          <label>عنوان خبر<input id="news-title" name="title" maxlength="140" required></label>
-          <label>خلاصه خبر<textarea id="news-summary" name="summary" rows="3" maxlength="300" required></textarea></label>
-          <label>متن کامل خبر<textarea id="news-content" name="content" rows="7" required></textarea></label>
-          <div class="form-row">
-            <label>دسته‌بندی<select id="news-category" name="category" required></select></label>
-            <label>تاریخ انتشار<input id="news-date" name="date" type="date" required></label>
+    <div class="admin-heading">
+      <div>
+        <span class="eyebrow" id="staff-role-label">فضای مدیریت</span>
+        <h1>مدیریت AI Radar</h1>
+        <p class="admin-identity" id="staff-identity"></p>
+      </div>
+      <div class="admin-intro-actions">
+        <span class="local-badge">نسخهٔ آزمایشی محلی</span>
+        <a class="button button-quiet" href="index.html">مشاهدهٔ سایت</a>
+        <button class="button button-quiet" id="staff-logout" type="button">خروج</button>
+      </div>
+    </div>
+    <div class="admin-notice" role="note">اطلاعات و عملیات این پنل فقط در مرورگر فعلی ذخیره می‌شوند؛ کنترل نقش در JavaScript امنیت سمت سرور نیست.</div>
+    <div class="admin-shell">
+      <nav class="admin-sidebar" aria-label="بخش‌های پنل مدیریت">
+        <button class="admin-nav-link is-active" type="button" data-admin-view="overview" aria-current="page">نمای کلی</button>
+        <button class="admin-nav-link" type="button" data-admin-view="news">مدیریت خبرها</button>
+        <button class="admin-nav-link" type="button" data-admin-view="categories" data-permission="categories:manage">دسته‌بندی‌ها</button>
+        <button class="admin-nav-link" type="button" data-admin-view="users" data-permission="users:manage">کاربران</button>
+        <button class="admin-nav-link" type="button" data-admin-view="staff" data-permission="staff:manage">کارکنان و نقش‌ها</button>
+        <button class="admin-nav-link" type="button" data-admin-view="settings" data-permission="settings:manage">تنظیمات سایت</button>
+        <button class="admin-nav-link" type="button" data-admin-view="activity" data-permission="activity:view">فعالیت‌ها</button>
+      </nav>
+      <div class="admin-content">
+        <section class="admin-view" id="admin-view-overview" data-admin-section="overview" aria-labelledby="overview-title">
+          <div class="panel-heading"><div><span class="eyebrow">گزارش همین مرورگر</span><h2 id="overview-title">نمای کلی</h2></div></div>
+          <div class="admin-stats" aria-label="آمار خبرها">
+            <article class="stat-card"><span>کل خبرها</span><strong id="admin-total">۰</strong></article>
+            <article class="stat-card"><span>منتشرشده</span><strong id="admin-published">۰</strong></article>
+            <article class="stat-card"><span>پیش‌نویس</span><strong id="admin-drafts">۰</strong></article>
+            <article class="stat-card"><span>دارای دسته‌بندی</span><strong id="admin-categorized">۰</strong></article>
+            <article class="stat-card"><span>کاربران</span><strong id="admin-user-count">—</strong><small>آمار سروری در دسترس نیست</small></article>
           </div>
-          <div class="form-row">
-            <label>نام منبع<input id="news-source" name="source" maxlength="80" required></label>
-            <label>لینک منبع<input id="news-source-url" name="sourceUrl" type="url" placeholder="https://example.com/..." required></label>
+          <div class="admin-overview-grid">
+            <section class="admin-panel"><h3>خبرهای اخیر</h3><div id="admin-recent-news" class="admin-news-list"></div></section>
+            <section class="admin-panel"><h3>فعالیت مدیریتی اخیر</h3><div id="admin-recent-activity" class="admin-activity-list"></div><p class="muted small">این گزارش محلی و آزمایشی است.</p></section>
           </div>
-          <label>نشانی تصویر (اختیاری)<input id="news-image" name="image" type="text" inputmode="url" dir="ltr" placeholder="https://… یا assets/images/…؛ خالی = تصویر پیش‌فرض"></label>
-          <label class="check-label"><input id="news-featured" name="featured" type="checkbox"><span>نمایش به‌عنوان خبر ویژه</span></label>
-          <div class="form-actions"><button class="button button-primary" id="save-news" type="submit">افزودن خبر</button><button class="button button-outline" id="restore-news" type="button">بازگردانی نمونه‌ها</button></div>
-        </form>
-      </section>
-      <section class="admin-panel admin-preview-panel" aria-labelledby="preview-title">
-        <div class="panel-heading">
-          <div><span class="eyebrow">پیش‌نمایش زنده</span><h2 id="preview-title">کارت خبر</h2></div>
-        </div>
-        <p class="muted small">با تغییر فیلدهای فرم، ظاهر کارت به‌روزرسانی می‌شود؛ این پیش‌نمایش هنوز منتشر نشده است.</p>
-        <div id="news-preview" class="admin-news-preview" aria-live="polite"></div>
-      </section>
-      <section class="admin-panel admin-list-panel" aria-labelledby="manage-title">
-        <div class="panel-heading"><div><span class="eyebrow">فهرست محتوا</span><h2 id="manage-title">مدیریت خبرها</h2></div></div>
-        <div id="admin-news-list" class="admin-news-list" aria-live="polite"></div>
-      </section>
+          <div class="admin-quick-actions">
+            <button class="button button-primary" type="button" data-open-admin-view="news">رفتن به مدیریت خبرها</button>
+            <button class="button button-outline" type="button" data-open-admin-view="categories" data-permission="categories:manage">مدیریت دسته‌بندی‌ها</button>
+          </div>
+        </section>
+
+        <section class="admin-view" id="admin-view-news" data-admin-section="news" aria-labelledby="manage-title" hidden>
+          <div class="panel-heading"><div><span class="eyebrow">محتوا</span><h2 id="manage-title">مدیریت خبرها</h2></div></div>
+          <div class="admin-layout">
+            <section class="admin-panel" id="news-form-panel" aria-labelledby="form-title">
+              <div class="panel-heading"><h3 id="form-title">افزودن خبر</h3><button id="cancel-edit" class="button button-quiet hidden" type="button">لغو ویرایش</button></div>
+              <form id="news-form" class="admin-form" novalidate>
+                <input id="news-id" type="hidden">
+                <label>عنوان خبر<input id="news-title" name="title" maxlength="140" required></label>
+                <label>خلاصه خبر<textarea id="news-summary" name="summary" rows="3" maxlength="300" required></textarea></label>
+                <label>متن کامل خبر<textarea id="news-content" name="content" rows="7" required></textarea></label>
+                <div class="form-row">
+                  <label>دسته‌بندی<select id="news-category" name="category" required></select></label>
+                  <label>وضعیت خبر<select id="news-status" name="status" required><option value="draft">پیش‌نویس</option><option value="published">منتشرشده</option></select></label>
+                </div>
+                <div class="form-row">
+                  <label>تاریخ انتشار<input id="news-date" name="date" type="date" required></label>
+                  <label>نام نویسنده<input id="news-author" name="author" maxlength="80" required></label>
+                </div>
+                <div class="form-row">
+                  <label>نام منبع<input id="news-source" name="source" maxlength="80" required></label>
+                  <label>لینک منبع<input id="news-source-url" name="sourceUrl" type="url" placeholder="https://example.com/..." required></label>
+                </div>
+                <label>نشانی تصویر (اختیاری)<input id="news-image-url" name="imageUrl" type="text" inputmode="url" dir="ltr" placeholder="https://… یا assets/images/…"></label>
+                <label>انتخاب تصویر از دستگاه<input id="news-image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small class="muted">حداکثر ۱ مگابایت؛ فایل در همین مرورگر نگه‌داری می‌شود.</small></label>
+                <p id="news-image-status" class="muted small" role="status"></p>
+                <label class="check-label"><input id="news-featured" name="featured" type="checkbox"><span>نمایش به‌عنوان خبر ویژه</span></label>
+                <div class="form-actions"><button class="button button-primary" id="save-news" type="submit">ذخیرهٔ پیش‌نویس</button><button class="button button-outline" id="restore-news" type="button">بازگردانی خبرهای نمونه</button></div>
+              </form>
+            </section>
+            <section class="admin-panel admin-preview-panel" aria-labelledby="preview-title">
+              <div class="panel-heading"><h3 id="preview-title">پیش‌نمایش کارت خبر</h3></div>
+              <p class="muted small">پیش‌نمایش با داده‌های فرم به‌روز می‌شود؛ وضعیت انتشار با انتخاب فرم تعیین می‌شود.</p>
+              <div id="news-preview" class="admin-news-preview" aria-live="polite"></div>
+            </section>
+            <section class="admin-panel admin-list-panel" aria-labelledby="news-list-title">
+              <div class="panel-heading"><h3 id="news-list-title">فهرست خبرها</h3></div>
+              <div class="admin-filters">
+                <label>جست‌وجو<input id="admin-search" type="search" placeholder="عنوان، متن یا نویسنده"></label>
+                <label>دسته‌بندی<select id="admin-category-filter"><option value="all">همهٔ دسته‌ها</option></select></label>
+                <label>وضعیت<select id="admin-status-filter"><option value="all">همه</option><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option></select></label>
+                <label>مرتب‌سازی<select id="admin-sort-order"><option value="newest">جدیدترین</option><option value="oldest">قدیمی‌ترین</option></select></label>
+              </div>
+              <div id="admin-news-list" class="admin-news-list" aria-live="polite"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="admin-view" id="admin-view-categories" data-admin-section="categories" aria-labelledby="categories-title" hidden>
+          <div class="panel-heading"><div><span class="eyebrow">ساختار محتوا</span><h2 id="categories-title">مدیریت دسته‌بندی‌ها</h2></div></div>
+          <div class="admin-categories-layout">
+            <section class="admin-panel">
+              <h3 id="category-form-title">افزودن دسته‌بندی</h3>
+              <form id="category-form" class="admin-form">
+                <input id="category-id" type="hidden">
+                <label>نام دسته‌بندی<input id="category-name" maxlength="60" minlength="2" required></label>
+                <label>توضیحات<textarea id="category-description" rows="3" maxlength="240"></textarea></label>
+                <div class="form-actions"><button class="button button-primary" id="save-category" type="submit">افزودن دسته‌بندی</button><button class="button button-quiet hidden" id="cancel-category-edit" type="button">لغو ویرایش</button></div>
+              </form>
+            </section>
+            <section class="admin-panel"><h3>دسته‌های موجود</h3><div id="admin-category-list" class="admin-category-list"></div><p class="muted small">ده دستهٔ اصلی قابل حذف نیستند؛ دستهٔ دارای خبر نیز تا زمان انتقال خبرها حذف نمی‌شود.</p></section>
+          </div>
+        </section>
+
+        <section class="admin-view" id="admin-view-users" data-admin-section="users" aria-labelledby="users-title" hidden>
+          <div class="panel-heading"><h2 id="users-title">مدیریت کاربران</h2></div>
+          <div class="admin-panel" role="status"><h3>قابلیت آماده‌نشده</h3><p>ثبت‌نام عمومی و backend کاربران فعال نیست. اطلاعات کاربر یا آمار ساختگی نمایش داده نمی‌شود؛ برای مدیریت حساب‌ها به زیرساخت امن سروری نیاز است.</p></div>
+        </section>
+
+        <section class="admin-view" id="admin-view-staff" data-admin-section="staff" aria-labelledby="staff-title" hidden>
+          <div class="panel-heading"><h2 id="staff-title">کارکنان و نقش‌ها</h2></div>
+          <div class="admin-staff-layout">
+            <section class="admin-panel">
+              <div class="panel-heading"><h3 id="staff-form-title">افزودن حساب آزمایشی</h3><button class="button button-quiet hidden" id="cancel-staff-edit" type="button">لغو ویرایش</button></div>
+              <form id="staff-form" class="admin-form">
+                <input id="staff-current-email" type="hidden">
+                <label>ایمیل<input id="staff-account-email" type="email" maxlength="254" required></label>
+                <label>گذرواژهٔ محلی<input id="staff-account-password" type="password" minlength="8" autocomplete="new-password"><small class="muted">برای ویرایش، خالی بگذار تا گذرواژه تغییر نکند.</small></label>
+                <label>نقش<select id="staff-account-role" required><option value="manager">مدیر محتوا</option><option value="admin">مدیر اصلی</option></select></label>
+                <button class="button button-primary" type="submit">ذخیرهٔ حساب</button>
+              </form>
+            </section>
+            <section class="admin-panel"><h3>حساب‌های محلی کارکنان</h3><div id="admin-staff-list" class="admin-news-list"></div><p class="muted small">این حساب‌ها و گذرواژه‌ها در LocalStorage این مرورگر ذخیره می‌شوند و برای انتشار عمومی یا حفاظت واقعی مناسب نیستند. حساب جاری قابل حذف یا تغییر نقش نیست.</p></section>
+          </div>
+        </section>
+
+        <section class="admin-view" id="admin-view-settings" data-admin-section="settings" aria-labelledby="settings-title" hidden>
+          <div class="panel-heading"><h2 id="settings-title">تنظیمات عمومی سایت</h2></div>
+          <section class="admin-panel">
+            <form id="site-settings-form" class="admin-form">
+              <label>عنوان سایت<input id="site-title" maxlength="60" minlength="2" required></label>
+              <label>توضیحات سایت<textarea id="site-description" rows="3" maxlength="180" minlength="10" required></textarea></label>
+              <p class="muted small">تنظیمات ظاهری در LocalStorage همین مرورگر ذخیره می‌شوند. کلید API و دادهٔ امنیتی در این صفحه قرار نمی‌گیرد.</p>
+              <button class="button button-primary" type="submit">ذخیرهٔ تنظیمات</button>
+            </form>
+          </section>
+        </section>
+
+        <section class="admin-view" id="admin-view-activity" data-admin-section="activity" aria-labelledby="activity-title" hidden>
+          <div class="panel-heading"><h2 id="activity-title">گزارش فعالیت‌ها</h2></div>
+          <div class="admin-panel"><p class="muted small">گزارش آزمایشی محلی؛ فقط عملیات ثبت‌شده در همین مرورگر را نشان می‌دهد.</p><div id="admin-activity-list" class="admin-activity-list"></div></div>
+        </section>
+      </div>
     </div>
   </main>
   <footer id="site-footer"></footer><div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>

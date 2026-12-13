@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101b35">
+    <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <title>ورود مدیر | AI Radar</title>
+    <script src="js/theme-init.js"></script>
+    <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <script type="module" src="js/staff-login.js"></script>
+  </head>
+  <body class="auth-page-body">
+    <main class="auth-page wrap">
+      <section class="auth-page-card" aria-labelledby="staff-auth-title">
+        <a class="auth-back-link" href="index.html">← بازگشت به سایت</a>
+        <div class="auth-page-heading">
+          <span class="eyebrow">نسخهٔ آزمایشی محلی</span>
+          <h1 id="staff-auth-title">ورود مدیر و مدیر محتوا</h1>
+          <p>حساب‌های اولیه در <code>js/config/admin-config.js</code> تعریف می‌شوند؛ تغییرهای پنل در همین مرورگر می‌مانند. این روش برای انتشار عمومی امن نیست.</p>
+        </div>
+        <form class="auth-form" id="staff-auth-form">
+          <label class="auth-field" for="staff-email">
+            ایمیل سازمانی
+            <input id="staff-email" name="email" type="email" autocomplete="username" required>
+          </label>
+          <div class="auth-field">
+            <label for="staff-password">گذرواژه</label>
+            <div class="auth-password-control">
+              <input id="staff-password" name="password" type="password" autocomplete="current-password" required>
+              <button class="auth-password-toggle" id="toggle-staff-password" type="button" aria-label="نمایش گذرواژه" aria-pressed="false">نمایش</button>
+            </div>
+          </div>
+          <button class="button button-primary auth-submit" type="submit">ورود به داشبورد مدیریت</button>
+          <p id="staff-auth-status" class="auth-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        </form>
+        <p class="auth-note">نشست در sessionStorage و حساب‌های اضافه‌شده یا ویرایش‌شده در LocalStorage ذخیره می‌شوند؛ گذرواژه‌های محلی قابل مشاهده‌اند. فقط برای آزمایش محلی استفاده کنید.</p>
+      </section>
+    </main>
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>

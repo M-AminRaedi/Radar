@@ -2,7 +2,7 @@ import { authStore } from "./auth-store.js";
 import { migrateGuestFavorites } from "./storage.js";
 
 // فقط به این صفحه‌های هم‌مبدأ می‌توان بعد از ورود برگشت (جلوگیری از open redirect).
-const ALLOWED_NEXT = new Set(["index.html", "news.html", "favorites.html", "account.html", "admin.html"]);
+const ALLOWED_NEXT = new Set(["index.html", "news.html", "favorites.html", "account.html"]);
 
 function nextPage() {
   const next = new URLSearchParams(window.location.search).get("next");

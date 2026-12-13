@@ -58,12 +58,12 @@ export function validateRegistration({ name, email, password, confirmation }) {
 }
 
 function publicUser(user) {
-  return { id: user.id, name: user.name, email: user.email, role: user.role, createdAt: user.createdAt };
+  return { id: user.id, name: user.name, email: user.email, role: "user", createdAt: user.createdAt };
 }
 
 export function createAuthStore(
   storage = (() => { try { return globalThis.localStorage; } catch { return null; } })(),
-  { iterations = PBKDF2_ITERATIONS, now = () => Date.now() } = {}
+  { iterations = PBKDF2_ITERATIONS, now = () => Date.now(), allowRegistration = false } = {}
 ) {
   function readJson(key, fallback) {
     try {
@@ -113,6 +113,7 @@ export function createAuthStore(
   }
 
   async function register({ name, email, password, confirmation }) {
+    if (!allowRegistration) throw new AuthError("ثبت‌نام عمومی در این نسخه غیرفعال است.");
     const problem = validateRegistration({ name, email, password, confirmation });
     if (problem) throw new AuthError(problem);
     const users = getUsers();
@@ -124,8 +125,7 @@ export function createAuthStore(
       id: crypto.randomUUID(),
       name: String(name).trim(),
       email: cleanEmail,
-      // اولین حساب این مرورگر مدیر است؛ بقیه کاربر عادی‌اند.
-      role: users.length === 0 ? "admin" : "user",
+      role: "user",
       salt: toBase64(salt),
       hash: toBase64(hash),
       iterations,
@@ -167,7 +167,20 @@ export function createAuthStore(
     removeKey(SESSION_KEY);
   }
 
-  return { register, login, logout, getSessionUser, getUsers };
+  function updateProfile({ name }) {
+    const user = getSessionUser();
+    if (!user) throw new AuthError("نشست کاربری معتبر نیست؛ دوباره وارد شوید.");
+    const cleanName = String(name ?? "").trim();
+    if (cleanName.length < 2 || cleanName.length > 60) {
+      throw new AuthError("نام نمایشی باید بین ۲ تا ۶۰ نویسه باشد.");
+    }
+    const users = getUsers();
+    const updated = users.map((item) => item.id === user.id ? { ...item, name: cleanName } : item);
+    writeJson(USERS_KEY, updated);
+    return publicUser(updated.find((item) => item.id === user.id));
+  }
+
+  return { register, login, logout, getSessionUser, getUsers, updateProfile };
 }
 
 export const authStore = createAuthStore();

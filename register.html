@@ -1,54 +1,28 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#101b35" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="description" content="صفحهٔ نمایشی عضویت در AI Radar"><title>عضویت در AI Radar</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101b35">
+    <meta name="robots" content="noindex, nofollow">
+    <title>ثبت‌نام غیرفعال | AI Radar</title>
     <script src="js/theme-init.js"></script>
-    <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/responsive.css" />
-    <script type="module" src="js/app.js"></script>
+    <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
   </head>
-  <body class="auth-page-body" data-page="register">
+  <body class="auth-page-body">
     <main class="auth-page wrap">
-      <section class="auth-page-card" aria-labelledby="auth-page-title">
-        <a class="auth-back-link" href="index.html">← بازگشت به صفحه اصلی</a>
+      <section class="auth-page-card" aria-labelledby="registration-disabled-title">
+        <a class="auth-back-link" href="index.html">← بازگشت به صفحهٔ اصلی</a>
         <div class="auth-page-heading">
           <span class="eyebrow">حساب کاربری</span>
-          <h1 id="auth-page-title">عضویت در AI Radar</h1>
-          <p>برای ساخت حساب، فرم زیر را تکمیل کنید.</p>
-          <p class="auth-note">حساب‌ها فقط در همین مرورگر ذخیره می‌شوند و گذرواژه به‌صورت هش‌شده نگه‌داری می‌شود. اولین حساب ساخته‌شده مدیر سایت است.</p>
+          <h1 id="registration-disabled-title">ثبت‌نام عمومی غیرفعال است</h1>
+          <p>حساب‌های کاربران و کارکنان فقط از مسیرهای ازپیش‌تعریف‌شده ساخته می‌شوند.</p>
         </div>
-       
-        <form class="auth-form" id="auth-page-form" data-auth-mode="register">
-          <label class="auth-field" for="auth-name">
-            نام
-            <input id="auth-name" name="name" type="text" autocomplete="name" minlength="2" required />
-          </label>
-          <label class="auth-field" for="auth-email">
-            ایمیل
-            <input id="auth-email" name="email" type="email" autocomplete="email" required />
-          </label>
-          <label class="auth-field" for="auth-password">
-            گذرواژه
-            <input id="auth-password" name="password" type="password" autocomplete="new-password" minlength="8" required />
-            <small class="auth-help">دست‌کم ۸ نویسه، شامل حرف و عدد.</small>
-          </label>
-          <label class="auth-field" for="auth-confirm-password">
-            تکرار گذرواژه
-            <input id="auth-confirm-password" name="confirm-password" type="password" autocomplete="new-password" required />
-          </label>
-          <button class="button button-primary auth-submit" type="submit">ثبت‌نام</button>
-          <p id="auth-status" class="auth-status" role="status" aria-live="polite" aria-atomic="true"></p>
-        </form>
-        <p class="auth-page-switch">
-          قبلاً عضو شده‌اید؟
-          <a href="login.html">صفحه ورود</a>
-        </p>
+        <a class="button button-primary auth-submit" href="login.html">ورود کاربر</a>
+        <p class="auth-page-switch">مدیر یا مدیر محتوا هستید؟ <a href="admin-login.html">ورود کارکنان</a></p>
       </section>
     </main>
-    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
   </body>
 </html>

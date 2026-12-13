@@ -42,6 +42,7 @@
 
 @media (max-width: 640px) {
   .wrap { width: min(calc(100% - 30px), 500px); }
+  body[data-page="admin"] { padding-bottom: 0; }
   .header-inner { min-height: 64px; }
   #site-header { backdrop-filter: none; }
   body { padding-bottom: calc(94px + env(safe-area-inset-bottom)); }
@@ -158,6 +159,20 @@
   .newsletter-form input { width: 100%; }
   .footer-categories { gap: 8px 12px; }
   .subpage, .admin-page { padding-top: 35px; padding-bottom: 55px; }
+  .account-dashboard { grid-template-columns: 1fr; }
+  .account-welcome, .account-nav, .account-dashboard-stats, .account-recent-saved,
+  .account-history-card, .account-recommendations, .account-settings-grid, .account-quick-links { grid-column: auto; }
+  .account-dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .account-dashboard-stat:last-child { grid-column: 1 / -1; }
+  .account-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .account-nav-link { flex: 0 0 auto; white-space: nowrap; }
+  .account-saved-list { grid-template-columns: 1fr; }
+  .account-saved-list .news-card-compact { grid-template-columns: 34% minmax(0, 1fr); }
+  .account-saved-list .news-card-compact .news-card-image { height: auto; min-height: 150px; }
+  .account-dashboard-stat, .account-card, .account-recent-saved, .account-history-card, .account-recommendations { padding: 15px; }
+  .account-settings-grid { grid-template-columns: 1fr; }
+  .account-history-item { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .interest-list { grid-template-columns: 1fr; }
   .page-intro h1 { font-size: 26px; }
   .article-title { font-size: 26px; }
   .article-image { aspect-ratio: 1.4 / 1; margin-block: 18px; }

@@ -1,3 +1,6 @@
+import { getManagedCategories } from "./category-manager.js";
+import { userData } from "./user-data.js";
+
 export const CATEGORIES = [
   { id: "ai", name: "هوش مصنوعی", image: "assets/images/topic-ai.svg" },
   { id: "ml", name: "یادگیری ماشین", image: "assets/images/topic-ml.svg" },
@@ -10,6 +13,10 @@ export const CATEGORIES = [
   { id: "startups", name: "استارتاپ‌های هوش مصنوعی", image: "assets/images/topic-startups.svg" },
   { id: "research", name: "تحقیقات و پژوهش‌ها", image: "assets/images/topic-research.svg" }
 ];
+
+export function getCategories() {
+  return getManagedCategories(userData.getCategoryConfiguration(), CATEGORIES);
+}
 
 export async function loadNews() {
   const response = await fetch("data/news.json");
@@ -24,6 +31,9 @@ export async function loadNews() {
 export function isValidImageSource(value) {
   if (typeof value !== "string" || !value.trim()) return false;
   const source = value.trim();
+  if (/^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/]+=*$/i.test(source)) {
+    return source.length <= 1_400_000;
+  }
   try {
     const imageUrl = new URL(source, "https://ai-radar.invalid/");
     if (imageUrl.protocol !== "https:" && imageUrl.protocol !== "http:") return false;
@@ -56,8 +66,14 @@ export function validateNews(news) {
     if (article.views !== undefined && (!Number.isInteger(article.views) || article.views < 0)) {
       throw new Error(`شمار بازدید خبر ${article.id} باید عدد صحیح نامنفی باشد.`);
     }
-    if (!CATEGORIES.some((category) => category.id === article.category)) {
+    if (!getCategories().some((category) => category.id === article.category)) {
       throw new Error(`دسته‌بندی خبر ${article.id} معتبر نیست.`);
+    }
+    if (article.status !== undefined && !["draft", "published"].includes(article.status)) {
+      throw new Error(`وضعیت خبر ${article.id} معتبر نیست.`);
+    }
+    if (article.author !== undefined && typeof article.author !== "string") {
+      throw new Error(`نویسندهٔ خبر ${article.id} معتبر نیست.`);
     }
     const parsedDate = new Date(`${article.date}T00:00:00.000Z`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(article.date) || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== article.date) {
@@ -127,7 +143,28 @@ export function paginateNews(news, page, pageSize) {
 }
 
 export function categoryName(categoryId) {
-  return CATEGORIES.find((category) => category.id === categoryId)?.name ?? "بدون دسته‌بندی";
+  return getCategories().find((category) => category.id === categoryId)?.name ?? "بدون دسته‌بندی";
+}
+
+export function getNewsStatus(article) {
+  return article?.status === "draft" ? "draft" : "published";
+}
+
+export function getPublicNews(news) {
+  return news.filter((article) => getNewsStatus(article) === "published");
+}
+
+export function filterAdminNews(news, { query = "", category = "all", status = "all", order = "newest" } = {}) {
+  const normalizedQuery = normalizeText(query);
+  const filtered = news.filter((article) => {
+    const matchesText = !normalizedQuery || [
+      article.title, article.summary, article.content, article.author, article.source
+    ].some((value) => normalizeText(value).includes(normalizedQuery));
+    const matchesCategory = category === "all" || article.category === category;
+    const matchesStatus = status === "all" || getNewsStatus(article) === status;
+    return matchesText && matchesCategory && matchesStatus;
+  });
+  return sortNewsByDate(filtered, order);
 }
 
 export function formatDate(date) {

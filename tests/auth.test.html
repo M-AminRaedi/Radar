@@ -34,7 +34,7 @@
     }
     const good = { name: "علی", email: "Ali@Example.com ", password: "pass1234word", confirmation: "pass1234word" };
     const fresh = (clock = { t: 1_000_000 }) => ({ clock, storage: memoryStorage() });
-    const make = ({ storage, clock }) => createAuthStore(storage, { iterations: 1000, now: () => clock.t });
+    const make = ({ storage, clock }) => createAuthStore(storage, { iterations: 1000, now: () => clock.t, allowRegistration: true });
 
     await test("اعتبارسنجی ثبت‌نام ورودی ضعیف را رد می‌کند", () => {
       assert(validateRegistration(good) === null, "ورودی معتبر باید پذیرفته شود");
@@ -47,10 +47,10 @@
       assert(normalizeEmail("  A@B.Co ") === "a@b.co", "نرمال‌سازی ایمیل");
     });
 
-    await test("گذرواژه خام ذخیره نمی‌شود و اولین حساب مدیر است", async () => {
+    await test("گذرواژه خام ذخیره نمی‌شود و ثبت‌نام عمومی فقط کاربر می‌سازد", async () => {
       const env = fresh(); const store = make(env);
       const user = await store.register(good);
-      assert(user.role === "admin", "اولین حساب باید مدیر باشد");
+      assert(user.role === "user", "ثبت‌نام عمومی نباید نقش مدیر بدهد");
       const raw = env.storage.getItem(USERS_KEY);
       assert(!raw.includes("pass1234word"), "گذرواژه خام در storage است");
       assert(!("hash" in user) && !("salt" in user), "کاربر عمومی نباید هش را داشته باشد");
@@ -102,7 +102,7 @@
       const store = make(env);
       assert(store.getSessionUser() === null, "نشست خراب باید null باشد");
       const user = await store.register(good);
-      assert(user.role === "admin", "ثبت‌نام باید بعد از داده‌ی خراب کار کند");
+      assert(user.role === "user", "ثبت‌نام بعد از دادهٔ خراب هم نباید مدیر بسازد");
     });
 
     document.querySelector("#summary").textContent = `${passed} موفق، ${failed} ناموفق`;

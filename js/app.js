@@ -1,8 +1,18 @@
-import { CATEGORIES, applyNewsPatch, categoryName, diffNews, formatDate, formatNumber, loadNews, validateNews } from "./news.js";
+import {
+  applyNewsPatch, categoryName, diffNews, formatDate, formatNumber, getCategories,
+  getPublicNews, loadNews, validateNews
+} from "./news.js";
 import { getNewsPage } from "./search.js";
 import { removeFavorite, toggleFavorite } from "./favorites.js";
 import { setupAuthPage } from "./auth.js";
 import { SESSION_KEY, USERS_KEY, authStore } from "./auth-store.js";
+import { createUserDashboardModel } from "./dashboard.js";
+import { requireStaff } from "./auth-guard.js";
+import { PERMISSIONS } from "./permissions.js";
+import { STAFF_ACCOUNTS_KEY } from "./staff-auth.js";
+import {
+  CATEGORY_CONFIG_KEY, INTERESTS_KEY, READING_HISTORY_KEY, SITE_SETTINGS_KEY, userData
+} from "./user-data.js";
 import {
   FAVORITES_KEY, NEWS_PATCH_KEY, THEME_KEY, clearNewsOverride, getFavorites, getLegacyNews, getNewsPatch, getTheme, saveNewsPatch, saveTheme
 } from "./storage.js";
@@ -59,6 +69,8 @@ function makeNavigationIcon(name) {
 }
 
 function safeUrl(value, fallback = "") {
+  if (/^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/]+=*$/i.test(value)
+    && value.length <= 1_400_000) return value;
   try {
     const url = new URL(value, window.location.href);
     if (url.protocol === "https:" || url.protocol === "http:") return value;
@@ -98,18 +110,28 @@ function buildHeader() {
   const logo = element("span", "brand-mark", "AI");
   brand.append(logo);
   const brandName = element("span", "brand-name");
-  brandName.append(element("strong", "", "AI Radar"), element("small", "", "رادار هوش مصنوعی"));
+  const settings = userData.getSiteSettings();
+  brandName.append(element("strong", "", settings.title), element("small", "", "رادار هوش مصنوعی"));
   brand.append(brandName);
   const nav = element("nav", "navTopBar");
   nav.id = "site-navigation";
   nav.setAttribute("aria-label", "منوی اصلی");
-  const links = [
+  const currentUser = authStore.getSessionUser();
+  const links = page === "admin" ? [] : [
     { href: "index.html", label: "صفحه اصلی", mobileLabel: "خانه", icon: "home", active: page === "home" && !window.location.hash },
     { href: "news.html", label: "آخرین خبرها", mobileLabel: "خبرها", icon: "search", active: page === "news" },
     { href: "index.html#categories", label: "موضوعات روی رادار", mobileLabel: "موضوعات", icon: "topics", active: page === "home" && window.location.hash === "#categories" },
-    { href: "favorites.html", label: "علاقه‌مندی‌ها", mobileLabel: "ذخیره‌ها", icon: "favorites", active: page === "favorites" },
-    { href: authStore.getSessionUser() ? "account.html" : "login.html", label: "حساب کاربری", mobileLabel: "حساب", icon: "account", active: page === "login" || page === "register" || page === "account" }
+    { href: "favorites.html", label: "علاقه‌مندی‌ها", mobileLabel: "ذخیره‌ها", icon: "favorites", active: page === "favorites" }
   ];
+  if (page !== "admin") {
+    links.push({
+      href: currentUser ? "account.html" : "login.html",
+      label: currentUser ? "حساب کاربری" : "ورود کاربران",
+      mobileLabel: currentUser ? "حساب" : "ورود",
+      icon: "account",
+      active: page === "login" || page === "register" || page === "account"
+    });
+  }
   for (const item of links) {
     const active = item.active === true;
     const link = element("a", active ? "nav-link active" : "nav-link");
@@ -150,7 +172,8 @@ function buildHeader() {
       showToast(error.message, "error");
     }
   });
-  shell.append(brand, nav, theme);
+  if (page === "admin") shell.append(brand, theme);
+  else shell.append(brand, nav, theme);
   header.append(shell);
 }
 
@@ -166,20 +189,32 @@ function applyTheme(theme) {
   }
 }
 
+export function applySiteSettings() {
+  const settings = userData.getSiteSettings();
+  document.querySelectorAll(".brand-name strong").forEach((name) => {
+    name.textContent = settings.title;
+  });
+  document.querySelector('meta[name="description"]')?.setAttribute("content", settings.description);
+  if (document.title.endsWith(" | AI Radar")) {
+    document.title = document.title.replace(/ \| AI Radar$/, ` | ${settings.title}`);
+  }
+}
+
 function buildFooter() {
   const footer = document.querySelector("#site-footer");
-  if (!footer) return;
+  if (!footer || page === "admin") return;
   const inner = element("div", "footer-inner wrap");
   const logo = element("a", "brand footer-brand");
   logo.href = "index.html";
   const logoMark = element("span", "brand-mark", "AI");
   logoMark.setAttribute("aria-hidden", "true");
   const brandName = element("span", "brand-name");
-  brandName.append(element("strong", "", "AI Radar"), element("small", "", "رادار هوش مصنوعی"));
+  const settings = userData.getSiteSettings();
+  brandName.append(element("strong", "", settings.title), element("small", "", "رادار هوش مصنوعی"));
   logo.append(logoMark, brandName);
   const categories = element("nav", "footer-categories");
   categories.setAttribute("aria-label", "دسته‌بندی خبرها");
-  CATEGORIES.forEach((category) => {
+  getCategories().forEach((category) => {
     const link = element("a", "", category.name);
     link.href = `news.html?category=${encodeURIComponent(category.id)}`;
     categories.append(link);
@@ -299,7 +334,7 @@ export function renderNewsCardPreview(article, container) {
 function renderFeatured() {
   const container = document.querySelector("#featured-news");
   if (!container) return;
-  const featured = news.filter((article) => article.featured).slice(0, 4);
+  const featured = getPublicNews(news).filter((article) => article.featured).slice(0, 4);
   container.replaceChildren();
   if (!featured.length) {
     container.append(emptyState("هنوز خبری به‌عنوان ویژه انتخاب نشده است.", "خبرهای ویژه از پنل مدیریت انتخاب می‌شوند."));
@@ -315,7 +350,7 @@ function renderFeatured() {
 function renderCategories() {
   const categoryFilter = document.querySelector("#category-filter");
   if (categoryFilter && categoryFilter.options.length <= 1) {
-    CATEGORIES.forEach((category) => {
+    getCategories().forEach((category) => {
       const option = element("option", "", category.name);
       option.value = category.id;
       categoryFilter.append(option);
@@ -324,7 +359,7 @@ function renderCategories() {
   const categoryList = document.querySelector("#category-list");
   if (!categoryList) return;
   categoryList.replaceChildren();
-  CATEGORIES.forEach((category) => {
+  getCategories().forEach((category) => {
     const button = element("button", "category-tile");
     button.type = "button";
     button.dataset.category = category.id;
@@ -396,7 +431,7 @@ function renderLatest({ focusList = false } = {}) {
     order: document.querySelector("#sort-order")?.value ?? "newest",
     page: currentPage
   };
-  const result = getNewsPage(news, filters);
+  const result = getNewsPage(getPublicNews(news), filters);
   currentPage = result.currentPage;
   syncUrl({ ...filters, page: currentPage });
   const count = document.querySelector("#news-count");
@@ -423,7 +458,7 @@ function renderPopular() {
   const container = document.querySelector("#popular-news");
   if (!container) return;
   container.replaceChildren();
-  [...news].sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 6).forEach((article, index) => {
+  [...getPublicNews(news)].sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 6).forEach((article, index) => {
     const item = element("article", "popular-item");
     const rank = element("span", "popular-rank", formatNumber(index + 1));
     const imageLink = element("a", "popular-thumb");
@@ -455,11 +490,18 @@ function renderArticle() {
   if (!container) return;
   container.replaceChildren();
   const id = new URLSearchParams(window.location.search).get("id");
-  const article = news.find((item) => item.id === id);
+  const article = getPublicNews(news).find((item) => item.id === id);
   if (!article) {
     document.title = "خبر پیدا نشد | AI Radar";
     container.append(emptyState("این خبر در دسترس نیست.", "ممکن است حذف شده باشد یا پیوند آن معتبر نباشد.", "news.html", "بازگشت به خبرها"));
     return;
+  }
+  if (authStore.getSessionUser()) {
+    try {
+      userData.recordArticleView(article);
+    } catch (error) {
+      showToast(error.message, "error");
+    }
   }
   document.title = `${article.title} | AI Radar`;
   document.querySelector('meta[name="description"]')?.setAttribute("content", article.summary);
@@ -500,7 +542,7 @@ function renderRelated(article) {
   const container = document.querySelector("#related-news");
   if (!container) return;
   container.replaceChildren();
-  const related = news.filter((item) => item.id !== article.id && item.category === article.category).slice(0, 3);
+  const related = getPublicNews(news).filter((item) => item.id !== article.id && item.category === article.category).slice(0, 3);
   if (!related.length) {
     container.append(emptyState("خبر مرتبط دیگری نداریم.", "دسته‌بندی‌های دیگر را در فهرست خبرها ببینید.", "news.html", "رفتن به خبرها"));
     return;
@@ -513,7 +555,8 @@ function renderFavorites() {
   if (!container) return;
   try {
     const ids = getFavorites();
-    const saved = ids.map((id) => news.find((article) => article.id === id)).filter(Boolean);
+    const publicNews = getPublicNews(news);
+    const saved = ids.map((id) => publicNews.find((article) => article.id === id)).filter(Boolean);
     container.replaceChildren();
     if (!saved.length) {
       container.append(emptyState("فهرست شما هنوز خالی است.", "برای پیدا کردن خبرها، فهرست کامل را ببینید.", "news.html", "دیدن آخرین خبرها"));
@@ -573,7 +616,7 @@ function setupNewsPage() {
   renderCategories();
   const params = new URLSearchParams(window.location.search);
   const category = params.get("category");
-  if (CATEGORIES.some((item) => item.id === category)) {
+  if (getCategories().some((item) => item.id === category)) {
     document.querySelector("#category-filter").value = category;
   }
   document.querySelector("#news-search").value = params.get("q") ?? "";
@@ -617,50 +660,212 @@ function renderAccount() {
     container.append(emptyState("وارد حساب خود نشده‌اید.", "برای دیدن پروفایل ابتدا وارد شوید.", "login.html?next=account.html", "ورود به حساب"));
     return;
   }
-  const card = element("section", "account-card");
-  const list = element("dl", "account-list");
-  const rows = [
-    ["نام", user.name],
-    ["ایمیل", user.email],
-    ["نقش", user.role === "admin" ? "مدیر سایت" : "کاربر"],
-    ["عضویت از", formatDate(String(user.createdAt).slice(0, 10))],
-    ["خبرهای ذخیره‌شده", formatNumber(getFavorites().length)]
-  ];
-  rows.forEach(([label, value]) => {
-    const term = element("dt", "", label);
-    const description = element("dd", "", value);
-    if (label === "ایمیل") description.dir = "ltr";
-    list.append(term, description);
-  });
-  const actions = element("div", "account-actions");
-  const saved = element("a", "button button-outline", "خبرهای ذخیره‌شده");
-  saved.href = "favorites.html";
-  actions.append(saved);
-  if (user.role === "admin") {
-    const admin = element("a", "button button-outline", "پنل مدیریت");
-    admin.href = "admin.html";
-    actions.append(admin);
+
+  let dashboard;
+  let history;
+  let interests;
+  try {
+    history = userData.getReadingHistory();
+    interests = userData.getInterests();
+    dashboard = createUserDashboardModel(getPublicNews(news), getFavorites(), history, interests);
+  } catch (error) {
+    container.append(emptyState("بارگیری داشبورد ناموفق بود.", error.message, "index.html", "بازگشت به خانه"));
+    return;
   }
+
+  const layout = element("div", "account-dashboard");
+  const welcome = element("section", "account-welcome");
+  welcome.append(
+    element("span", "eyebrow", "فضای شخصی شما"),
+    element("h2", "", `خوش آمدی، ${user.name}`),
+    element("p", "", "خبرهای ذخیره‌شده، مطالعه‌ها و موضوع‌های موردعلاقه‌ات را مدیریت کن.")
+  );
+  const personalNav = element("nav", "account-nav");
+  personalNav.setAttribute("aria-label", "بخش‌های داشبورد کاربر");
+  [
+    ["#user-overview", "نمای کلی"],
+    ["favorites.html", "علاقه‌مندی‌ها"],
+    ["#user-history", "تاریخچه مطالعه"],
+    ["#user-interests", "موضوع‌های من"],
+    ["#user-profile", "تنظیمات حساب"]
+  ].forEach(([href, label]) => {
+    const link = element("a", "account-nav-link", label);
+    link.href = href;
+    personalNav.append(link);
+  });
+
+  const stats = element("section", "account-dashboard-stats");
+  stats.setAttribute("aria-label", "آمار حساب کاربری");
+  [
+    ["خبرهای منتشرشده", dashboard.newsCount],
+    ["علاقه‌مندی‌ها", dashboard.savedCount],
+    ["مطالعه‌های ثبت‌شده", dashboard.readCount]
+  ].forEach(([label, value]) => {
+    const card = element("article", "account-dashboard-stat");
+    card.append(element("span", "", label), element("strong", "", formatNumber(value)));
+    stats.append(card);
+  });
+
+  const recent = element("section", "account-recent-saved");
+  recent.id = "user-overview";
+  const recentHeading = element("div", "section-heading");
+  const recentHeadingCopy = element("div");
+  recentHeadingCopy.append(element("span", "eyebrow", "برای مطالعهٔ بعدی"), element("h2", "", "آخرین خبرهای ذخیره‌شده"));
+  const allFavorites = element("a", "text-link", "مشاهدهٔ همه");
+  allFavorites.href = "favorites.html";
+  recentHeading.append(recentHeadingCopy, allFavorites);
+  const savedList = element("div", "account-saved-list");
+  if (!dashboard.latestSaved.length) {
+    savedList.append(emptyState("هنوز خبری ذخیره نکرده‌ای.", "برای پیدا کردن خبرها، فهرست کامل را ببین.", "news.html", "مرور خبرها"));
+  } else {
+    dashboard.latestSaved.forEach((article) => savedList.append(makeNewsCard(article, { compact: true })));
+  }
+  recent.append(recentHeading, savedList);
+
+  const historyPanel = element("section", "account-card account-history-card");
+  historyPanel.id = "user-history";
+  const historyHeading = element("div", "section-heading");
+  historyHeading.append(element("h2", "", "تاریخچهٔ مطالعه"));
+  const clearHistory = element("button", "button button-quiet", "پاک‌کردن تاریخچه");
+  clearHistory.type = "button";
+  historyHeading.append(clearHistory);
+  const historyList = element("ol", "account-history-list");
+  const publicArticles = getPublicNews(news);
+  if (!dashboard.latestHistory.length) {
+    historyList.append(emptyState("تاریخچه‌ای نداریم.", "وقتی خبری را باز کنی، آخرین مطالعه‌ها اینجا ثبت می‌شوند.", "news.html", "رفتن به خبرها"));
+  } else {
+    dashboard.latestHistory.forEach((entry) => {
+      const item = element("li", "account-history-item");
+      const article = publicArticles.find((candidate) => candidate.id === entry.articleId);
+      const title = article ? makeArticleLink(article, "account-history-title") : element("span", "account-history-title", entry.title);
+      const metadata = element("span", "account-history-meta",
+        `${categoryName(entry.category)} · ${new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(entry.viewedAt))}`);
+      item.append(title, metadata);
+      historyList.append(item);
+    });
+  }
+  clearHistory.addEventListener("click", () => {
+    if (!window.confirm("تاریخچهٔ مطالعه پاک شود؟")) return;
+    try {
+      userData.clearReadingHistory();
+      showToast("تاریخچه پاک شد.");
+      renderAccount();
+    } catch (error) {
+      showToast(error.message, "error");
+    }
+  });
+  historyPanel.append(historyHeading, historyList);
+
+  const recommendations = element("section", "account-recommendations");
+  recommendations.id = "user-recommendations";
+  const recommendationHeading = element("div", "section-heading");
+  const recommendationHeadingCopy = element("div");
+  recommendationHeadingCopy.append(element("span", "eyebrow", "بر اساس موضوع‌های تو"), element("h2", "", "پیشنهاد خبر"));
+  recommendationHeading.append(recommendationHeadingCopy);
+  const recommendationList = element("div", "account-saved-list");
+  if (!interests.length) {
+    recommendationList.append(emptyState("موضوعی انتخاب نشده است.", "دسته‌های موردعلاقه‌ات را تعیین کن تا خبرهای مرتبط پیشنهاد شوند.", "#user-interests", "انتخاب موضوع‌ها"));
+  } else if (!dashboard.recommendations.length) {
+    recommendationList.append(emptyState("خبر تازه‌ای در موضوع‌های انتخابی نیست.", "بعداً دوباره به این بخش سر بزن."));
+  } else {
+    dashboard.recommendations.forEach((article) => recommendationList.append(makeNewsCard(article, { compact: true })));
+  }
+  recommendations.append(recommendationHeading, recommendationList);
+
+  const settingsGrid = element("div", "account-settings-grid");
+  const profile = element("section", "account-card account-profile-card");
+  profile.id = "user-profile";
+  profile.append(element("h2", "", "تنظیمات حساب"));
+  const profileForm = element("form", "account-form");
+  profileForm.id = "user-profile-form";
+  const nameLabel = element("label", "", "نام نمایشی");
+  const nameInput = element("input");
+  nameInput.name = "name";
+  nameInput.value = user.name;
+  nameInput.minLength = 2;
+  nameInput.maxLength = 60;
+  nameInput.required = true;
+  nameLabel.append(nameInput);
+  const emailLabel = element("label", "", "ایمیل");
+  const emailInput = element("input");
+  emailInput.type = "email";
+  emailInput.value = user.email;
+  emailInput.readOnly = true;
+  emailInput.dir = "ltr";
+  emailLabel.append(emailInput);
+  const saveProfile = element("button", "button button-primary", "ذخیرهٔ نام");
+  saveProfile.type = "submit";
+  profileForm.append(nameLabel, emailLabel, saveProfile);
+  profileForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!profileForm.reportValidity()) return;
+    try {
+      authStore.updateProfile({ name: nameInput.value });
+      showToast("نام نمایشی به‌روزرسانی شد.");
+      renderAccount();
+    } catch (error) {
+      showToast(error.message, "error");
+    }
+  });
+  const passwordNote = element("p", "muted small", "تغییر گذرواژه غیرفعال است؛ این نسخه بک‌اند امن برای تغییر اعتبارنامه ندارد.");
   const logout = element("button", "button button-danger", "خروج از حساب");
   logout.type = "button";
   logout.addEventListener("click", () => {
     authStore.logout();
     window.location.replace("index.html");
   });
-  actions.append(logout);
-  card.append(list, actions);
-  container.append(card);
+  profile.append(profileForm, passwordNote, logout);
+
+  const interestPanel = element("section", "account-card account-interests");
+  interestPanel.id = "user-interests";
+  interestPanel.append(element("h2", "", "دسته‌های موردعلاقه"));
+  const interestForm = element("form", "account-form");
+  const interestList = element("div", "interest-list");
+  getCategories().forEach((category) => {
+    const label = element("label", "interest-option");
+    const checkbox = element("input");
+    checkbox.type = "checkbox";
+    checkbox.name = "interest";
+    checkbox.value = category.id;
+    checkbox.checked = interests.includes(category.id);
+    label.append(checkbox, element("span", "", category.name));
+    interestList.append(label);
+  });
+  const saveInterests = element("button", "button button-primary", "ذخیرهٔ موضوع‌ها");
+  saveInterests.type = "submit";
+  interestForm.append(interestList, saveInterests);
+  interestForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    try {
+      const selected = [...interestForm.querySelectorAll('input[name="interest"]:checked')].map((input) => input.value);
+      userData.saveInterests(selected, getCategories().map((category) => category.id));
+      showToast("موضوع‌های موردعلاقه ذخیره شدند.");
+      renderAccount();
+    } catch (error) {
+      showToast(error.message, "error");
+    }
+  });
+  interestPanel.append(interestForm);
+  settingsGrid.append(profile, interestPanel);
+
+  const quickLinks = element("section", "account-quick-links");
+  quickLinks.setAttribute("aria-label", "دسترسی سریع");
+  const favoritesLink = element("a", "button button-outline", "دیدن علاقه‌مندی‌ها");
+  favoritesLink.href = "favorites.html";
+  const newsLink = element("a", "button button-outline", "مرور آخرین خبرها");
+  newsLink.href = "news.html";
+  quickLinks.append(favoritesLink, newsLink);
+
+  layout.append(welcome, personalNav, stats, recent, historyPanel, recommendations, settingsGrid, quickLinks);
+  container.append(layout);
 }
 
-function renderAdminBlocked(user) {
+function renderAdminBlocked(message) {
   const main = document.querySelector("main");
   if (!main) return;
-  const state = user
-    ? emptyState("دسترسی ندارید.", "پنل مدیریت فقط برای حساب مدیر در دسترس است.", "index.html", "بازگشت به خانه")
-    : emptyState("برای ورود به پنل ابتدا وارد شوید.", "پنل مدیریت فقط برای حساب مدیر است؛ اولین حساب ساخته‌شده در این مرورگر مدیر است.", "login.html?next=admin.html", "ورود به حساب");
-  const heading = element("h1", "", state.querySelector("h2").textContent);
-  state.querySelector("h2").replaceWith(heading);
-  main.replaceChildren(state);
+  main.replaceChildren(
+    emptyState("تأیید دسترسی مدیر ناموفق بود.", message, "admin-login.html", "ورود مدیر")
+  );
 }
 
 function rerenderForNews() {
@@ -682,7 +887,7 @@ export function onExternalNewsChange(listener) {
 function setupStorageSync() {
   window.addEventListener("storage", (event) => {
     const key = event.key;
-    if (key === null || key === SESSION_KEY || key === USERS_KEY) {
+    if (key === null || key === SESSION_KEY || key === USERS_KEY || key === STAFF_ACCOUNTS_KEY) {
       window.location.reload();
       return;
     }
@@ -692,6 +897,10 @@ function setupStorageSync() {
       if (page === "favorites") renderFavorites();
       if (page === "article") renderArticle();
       if (page === "account") renderAccount();
+    } else if (key.startsWith(READING_HISTORY_KEY) || key.startsWith(INTERESTS_KEY)) {
+      if (page === "account") renderAccount();
+    } else if (key === CATEGORY_CONFIG_KEY || key === SITE_SETTINGS_KEY) {
+      window.location.reload();
     } else if (key === NEWS_PATCH_KEY && baseNews.length) {
       news = computeLocalNews();
       rerenderForNews();
@@ -703,6 +912,7 @@ function setupStorageSync() {
 async function initialize() {
   buildHeader();
   buildFooter();
+  applySiteSettings();
   try {
     applyTheme(getTheme());
   } catch (error) {
@@ -714,14 +924,11 @@ async function initialize() {
     setupAuthPage();
     return;
   }
-  if (page === "account") {
-    renderAccount();
-    return;
-  }
   if (page === "admin") {
-    const user = authStore.getSessionUser();
-    if (!user || user.role !== "admin") {
-      renderAdminBlocked(user);
+    try {
+      if (!requireStaff(PERMISSIONS.DASHBOARD_ACCESS)) return;
+    } catch (error) {
+      renderAdminBlocked(error.message);
       return;
     }
   }
@@ -732,6 +939,7 @@ async function initialize() {
     if (page === "news") setupNewsPage();
     if (page === "article") renderArticle();
     if (page === "favorites") renderFavorites();
+    if (page === "account") renderAccount();
     if (page === "admin") await import("./admin.js");
   } catch (error) {
     showToast(error.message, "error");
