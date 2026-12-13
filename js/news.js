@@ -1,14 +1,14 @@
 export const CATEGORIES = [
-  { id: "ai", name: "هوش مصنوعی", symbol: "🧠" },
-  { id: "ml", name: "یادگیری ماشین", symbol: "⚙️" },
-  { id: "deep-learning", name: "یادگیری عمیق", symbol: "🔗" },
-  { id: "genai", name: "هوش مصنوعی مولد", symbol: "✨" },
-  { id: "llm", name: "مدل‌های زبانی بزرگ (LLM)", symbol: "💬" },
-  { id: "robotics", name: "رباتیک", symbol: "🤖" },
-  { id: "nlp", name: "پردازش زبان طبیعی", symbol: "🗣️" },
-  { id: "vision", name: "بینایی ماشین", symbol: "👁️" },
-  { id: "startups", name: "استارتاپ‌های هوش مصنوعی", symbol: "🚀" },
-  { id: "research", name: "تحقیقات و پژوهش‌ها", symbol: "🔬" }
+  { id: "ai", name: "هوش مصنوعی", image: "assets/images/topic-ai.svg" },
+  { id: "ml", name: "یادگیری ماشین", image: "assets/images/topic-ml.svg" },
+  { id: "deep-learning", name: "یادگیری عمیق", image: "assets/images/topic-deep-learning.svg" },
+  { id: "genai", name: "هوش مصنوعی مولد", image: "assets/images/topic-genai.svg" },
+  { id: "llm", name: "مدل‌های زبانی بزرگ (LLM)", image: "assets/images/topic-llm.svg" },
+  { id: "robotics", name: "رباتیک", image: "assets/images/topic-robotics.svg" },
+  { id: "nlp", name: "پردازش زبان طبیعی", image: "assets/images/topic-nlp.svg" },
+  { id: "vision", name: "بینایی ماشین", image: "assets/images/topic-vision.svg" },
+  { id: "startups", name: "استارتاپ‌های هوش مصنوعی", image: "assets/images/topic-startups.svg" },
+  { id: "research", name: "تحقیقات و پژوهش‌ها", image: "assets/images/topic-research.svg" }
 ];
 
 export async function loadNews() {

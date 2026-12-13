@@ -65,9 +65,6 @@
             <span class="eyebrow">انتخاب سردبیر</span>
             <h2 id="featured-title">روی رادار ما</h2>
           </div>
-          <a class="text-link" href="#latest"
-            >همه خبرها <span aria-hidden="true">←</span></a
-          >
         </div>
         <div id="featured-news" class="featured-grid" aria-live="polite"></div>
       </section>
@@ -82,7 +79,11 @@
             <span class="eyebrow">تازه از دنیای فناوری</span>
             <h2 id="latest-title">آخرین خبرها</h2>
           </div>
-          <span id="news-count" class="muted small"></span>
+          <div class="latest-heading-actions">
+            <a class="text-link" href="news.html"
+              >همه خبرها <span class="link-arrow" aria-hidden="true">←</span></a
+            >
+          </div>
         </div>
         <form class="filter-bar" id="news-filters" role="search">
           <label class="select-field category-field"
@@ -91,17 +92,6 @@
               <option value="all">همه دسته‌ها</option>
             </select>
           </label>
-          <label class="search-field">
-            <span class="sr-only">جست‌وجو در خبرها</span>
-            <span class="search-icon" aria-hidden="true">⌕</span>
-            <input
-              id="news-search"
-              type="search"
-              placeholder="عنوان یا متن خبر را جست‌وجو کنید"
-              autocomplete="off"
-            />
-            <kbd>جست‌وجو</kbd>
-          </label>
           <label class="select-field sort-field"
             ><span class="sr-only">مرتب‌سازی</span>
             <select id="sort-order">
@@ -109,13 +99,18 @@
               <option value="oldest">قدیمی‌ترین</option>
             </select>
           </label>
+          <label class="search-field">
+            <span class="sr-only">جست‌وجو در خبرها</span>
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input
+              id="news-search"
+              type="search"
+              placeholder="جست‌وجو در خبرها"
+              autocomplete="off"
+            />
+          </label>
         </form>
         <div id="latest-news" class="news-grid" aria-live="polite"></div>
-        <nav
-          id="pagination"
-          class="pagination"
-          aria-label="صفحه‌بندی خبرها"
-        ></nav>
       </section>
 
       <section class="category-band" id="categories">

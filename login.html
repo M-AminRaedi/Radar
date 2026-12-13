@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101b35" />
+    <title>ورود به حساب کاربری | AI Radar</title>
+    <script>
+      try {
+        if (localStorage.getItem("ai-radar-theme-v1") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (error) {
+        console.error("خواندن تنظیم تم ذخیره‌شده ناموفق بود.", error);
+      }
+    </script>
+    <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body class="auth-page-body" data-page="login">
+    <main class="auth-page wrap">
+      <section class="auth-page-card" aria-labelledby="auth-page-title">
+        <a class="auth-back-link" href="index.html">← بازگشت به صفحه اصلی</a>
+        <div class="auth-page-heading">
+          <span class="eyebrow">حساب کاربری</span>
+          <h1 id="auth-page-title">ورود به AI Radar</h1>
+          <p>برای ادامه، اطلاعات ورود خود را وارد کنید.</p>
+        </div>
+
+        <form class="auth-form" id="auth-page-form" data-auth-mode="login">
+          <label class="auth-field" for="auth-email">
+            ایمیل
+            <input id="auth-email" name="email" type="email" autocomplete="email" required />
+          </label>
+          <label class="auth-field" for="auth-password">
+            گذرواژه
+            <input id="auth-password" name="password" type="password" autocomplete="current-password" required />
+          </label>
+          <button class="button button-primary auth-submit" type="submit">ورود نمایشی</button>
+          <p id="auth-status" class="auth-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        </form>
+        <p class="auth-page-switch">
+          حساب کاربری ندارید؟
+          <a href="register.html">صفحه عضویت</a>
+        </p>
+      </section>
+    </main>
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>

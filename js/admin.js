@@ -55,7 +55,6 @@ function renderList() {
     const details = node("div", "admin-news-details");
     details.append(node("strong", "", article.title));
     details.append(node("span", "muted small", `${categoryName(article.category)} · ${article.date}${article.featured ? " · ویژه" : ""}`));
-    if (article.isSample) details.append(node("span", "sample-label", "نمونه آموزشی"));
     const actions = node("div", "admin-item-actions");
     const edit = node("button", "button button-quiet", "ویرایش");
     edit.type = "button";
@@ -76,7 +75,7 @@ function fillForm(article) {
   document.querySelector("#news-content").value = article.content;
   document.querySelector("#news-category").value = article.category;
   document.querySelector("#news-date").value = article.date;
-  document.querySelector("#news-source").value = article.source;
+  document.querySelector("#news-source").value = article.isSample ? "منبع نمایشی AI Radar" : article.source;
   document.querySelector("#news-source-url").value = article.sourceUrl;
   document.querySelector("#news-image").value = article.image === "assets/images/cover.svg" ? "" : article.image;
   document.querySelector("#news-featured").checked = Boolean(article.featured);

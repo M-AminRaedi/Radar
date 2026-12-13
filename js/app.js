@@ -1,7 +1,7 @@
 import { CATEGORIES, categoryName, formatDate, loadNews, validateNews } from "./news.js";
 import { getNewsPage } from "./search.js";
 import { removeFavorite, toggleFavorite } from "./favorites.js";
-import { setupAuthDialog } from "./auth.js";
+import { setupAuthPage } from "./auth.js";
 import {
   clearNewsOverride, getFavorites, getNewsOverride, getTheme, saveNews, saveTheme
 } from "./storage.js";
@@ -41,7 +41,7 @@ function makeNavigationIcon(name) {
       ["circle", { cx: "12", cy: "12", r: "2.5" }]
     ],
     favorites: [
-      ["path", { d: "M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11a4.6 4.6 0 0 1 8.8-1.7 4.6 4.6 0 0 1 8.8 1.7Z" }]
+      ["path", { d: "M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v15L12 16l-7.5 4v-15A1.5 1.5 0 0 1 6 3.5Z" }]
     ],
     account: [
       ["circle", { cx: "12", cy: "8", r: "3.5" }],
@@ -90,23 +90,17 @@ function buildHeader() {
   const nav = element("nav", "navTopBar");
   nav.id = "site-navigation";
   nav.setAttribute("aria-label", "منوی اصلی");
-  const auth = setupAuthDialog();
   const links = [
     { href: "index.html", label: "صفحه اصلی", mobileLabel: "خانه", icon: "home", active: page === "home" && !window.location.hash },
-    { href: "index.html#latest", label: "آخرین خبرها", mobileLabel: "خبرها", icon: "search", active: page === "home" && window.location.hash === "#latest" },
+    { href: "news.html", label: "آخرین خبرها", mobileLabel: "خبرها", icon: "search", active: page === "news" },
     { href: "index.html#categories", label: "موضوعات روی رادار", mobileLabel: "موضوعات", icon: "topics", active: page === "home" && window.location.hash === "#categories" },
     { href: "favorites.html", label: "علاقه‌مندی‌ها", mobileLabel: "ذخیره‌ها", icon: "favorites", active: page === "favorites" },
-    { label: "حساب کاربری", mobileLabel: "حساب", icon: "account", action: () => auth.open("login") }
+    { href: "login.html", label: "حساب کاربری", mobileLabel: "حساب", icon: "account", active: page === "login" || page === "register" }
   ];
   for (const item of links) {
     const active = item.active === true;
-    const link = element(item.href ? "a" : "button", active ? "nav-link active" : "nav-link");
-    if (item.href) link.href = item.href;
-    else {
-      link.type = "button";
-      link.setAttribute("aria-haspopup", "dialog");
-      link.addEventListener("click", item.action);
-    }
+    const link = element("a", active ? "nav-link active" : "nav-link");
+    link.href = item.href;
     link.setAttribute("aria-label", item.label);
     const iconElement = element("span", "nav-icon");
     iconElement.setAttribute("aria-hidden", "true");
@@ -115,14 +109,6 @@ function buildHeader() {
     if (active) link.setAttribute("aria-current", "page");
     nav.append(link);
   }
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    const openDialog = document.querySelector("dialog[open]");
-    if (openDialog) {
-      event.preventDefault();
-      openDialog.close();
-    }
-  });
   const theme = element("button", "theme-toggle");
   theme.type = "button";
   theme.setAttribute("role", "switch");
@@ -130,7 +116,10 @@ function buildHeader() {
   const themeTrack = element("span", "theme-track");
   themeTrack.setAttribute("aria-hidden", "true");
   const themeThumb = element("span", "theme-thumb");
-  themeThumb.append(element("span", "theme-thumb-icon", "☀️"));
+  const themeIcon = element("img", "theme-thumb-icon");
+  themeIcon.src = "assets/icons/sun.svg";
+  themeIcon.alt = "";
+  themeThumb.append(themeIcon);
   themeTrack.append(themeThumb);
   theme.append(element("span", "theme-label"), themeTrack);
   theme.addEventListener("click", () => {
@@ -158,7 +147,7 @@ function applyTheme(theme) {
   if (button) {
     const isDark = theme === "dark";
     button.querySelector(".theme-label").textContent = isDark ? "تاریک" : "روشن";
-    button.querySelector(".theme-thumb-icon").textContent = isDark ? "🌙" : "☀️";
+    button.querySelector(".theme-thumb-icon").src = isDark ? "assets/icons/moon.svg" : "assets/icons/sun.svg";
     button.setAttribute("aria-checked", String(isDark));
     button.setAttribute("aria-label", `تغییر به تم ${isDark ? "روشن" : "تاریک"}`);
     button.title = `تغییر به تم ${isDark ? "روشن" : "تاریک"}`;
@@ -169,18 +158,26 @@ function buildFooter() {
   const footer = document.querySelector("#site-footer");
   if (!footer) return;
   const inner = element("div", "footer-inner wrap");
-  const about = element("div", "footer-about");
-  const logo = element("a", "brand footer-brand", "AI Radar");
+  const logo = element("a", "brand footer-brand");
   logo.href = "index.html";
-  about.append(logo, element("p", "", "نبض تازه‌ترین تحولات دنیای هوش مصنوعی."));
-  const footerLinks = element("div", "footer-links");
-  for (const [href, label] of [["index.html", "خانه"], ["favorites.html", "علاقه‌مندی‌ها"]]) {
-    const link = element("a", "", label);
-    link.href = href;
-    footerLinks.append(link);
-  }
-  const note = element("p", "footer-note", "این پروژه آموزشی است؛ خبرها و منابع نمایش‌داده‌شده نمونه‌اند.");
-  inner.append(about, footerLinks, note);
+  const logoMark = element("span", "brand-mark", "AI");
+  logoMark.setAttribute("aria-hidden", "true");
+  const brandName = element("span", "brand-name");
+  brandName.append(element("strong", "", "AI Radar"), element("small", "", "رادار هوش مصنوعی"));
+  logo.append(logoMark, brandName);
+  const categories = element("nav", "footer-categories");
+  categories.setAttribute("aria-label", "دسته‌بندی خبرها");
+  CATEGORIES.forEach((category) => {
+    const link = element("a", "", category.name);
+    link.href = `news.html?category=${encodeURIComponent(category.id)}`;
+    categories.append(link);
+  });
+  const copyright = element(
+    "p",
+    "footer-copyright",
+    `© ${new Date().getFullYear()} AI Radar · همهٔ حقوق محفوظ است`
+  );
+  inner.append(logo, categories, copyright);
   footer.append(inner);
 }
 
@@ -200,14 +197,14 @@ function makeImage(article, className = "news-image") {
 
 function makeFavoriteButton(article, favorites = []) {
   const saved = favorites.includes(article.id);
-  const button = element("button", saved ? "favorite-button is-saved" : "favorite-button", saved ? "♥" : "♡");
+  const button = element("button", saved ? "favorite-button is-saved" : "favorite-button", saved ? "ذخیره‌شده" : "ذخیره");
   button.type = "button";
   button.setAttribute("aria-label", saved ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها");
   button.setAttribute("aria-pressed", String(saved));
   button.addEventListener("click", () => {
     try {
       const isSaved = toggleFavorite(article.id);
-      button.textContent = isSaved ? "♥" : "♡";
+      button.textContent = isSaved ? "ذخیره‌شده" : "ذخیره";
       button.classList.toggle("is-saved", isSaved);
       button.setAttribute("aria-label", isSaved ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها");
       button.setAttribute("aria-pressed", String(isSaved));
@@ -250,7 +247,6 @@ function makeNewsStats(article, className = "news-stats") {
 }
 
 function makeNewsCard(article, options = {}) {
-  const favorites = options.favorites ?? [];
   const card = element("article", options.compact ? "news-card news-card-compact" : "news-card");
   const imageWrap = element("div", "news-card-image");
   const imageLink = element("a");
@@ -258,21 +254,27 @@ function makeNewsCard(article, options = {}) {
   imageLink.setAttribute("aria-label", `خواندن خبر: ${article.title}`);
   imageLink.append(makeImage(article));
   imageWrap.append(imageLink);
-  if (article.featured) imageWrap.append(element("span", "featured-tag", "ویژه"));
-  if (options.showFavorite !== false) imageWrap.append(makeFavoriteButton(article, favorites));
   const body = element("div", "news-card-body");
   const meta = element("div", "news-meta");
+  const metaTags = element("div", "news-meta-tags");
   const categoryBadge = element("span", "category-tag", categoryName(article.category));
   categoryBadge.dataset.category = article.category;
-  meta.append(categoryBadge, element("time", "", formatDate(article.date)));
+  metaTags.append(categoryBadge);
+  if (article.featured) metaTags.append(element("span", "featured-tag", "ویژه"));
+  meta.append(metaTags, element("time", "", formatDate(article.date)));
   const title = makeArticleLink(article);
+  const titleRow = element("div", "news-title-row");
+  titleRow.append(title);
   const summary = element("p", "news-summary", article.summary);
   const footer = element("div", "news-card-footer");
-  footer.append(element("span", "sample-label", "نمونه آموزشی"));
-  const readLink = element("a", "read-link", "ادامه خبر ←");
+  const readLink = element("a", "read-link");
   readLink.href = `article.html?id=${encodeURIComponent(article.id)}`;
+  const readLabel = element("span", "", "ادامه خبر");
+  const readArrow = element("span", "link-arrow", "←");
+  readArrow.setAttribute("aria-hidden", "true");
+  readLink.append(readLabel, readArrow);
   footer.append(readLink);
-  body.append(meta, makeNewsStats(article), title, summary, footer);
+  body.append(meta, makeNewsStats(article), titleRow, summary, footer);
   card.append(imageWrap, body);
   return card;
 }
@@ -286,9 +288,8 @@ function renderFeatured() {
     container.append(emptyState("هنوز خبری به‌عنوان ویژه انتخاب نشده است.", "خبرهای ویژه از پنل مدیریت انتخاب می‌شوند."));
     return;
   }
-  const favorites = getFavorites();
   featured.forEach((article, index) => {
-    const card = makeNewsCard(article, { compact: index > 0, favorites });
+    const card = makeNewsCard(article, { compact: index > 0 });
     if (index === 0) card.classList.add("featured-main");
     container.append(card);
   });
@@ -311,18 +312,11 @@ function renderCategories() {
     button.type = "button";
     button.dataset.category = category.id;
     button.setAttribute("aria-pressed", "false");
-    const categoryArticle = news.find((article) => article.category === category.id);
     const imageWrap = element("span", "category-image-wrap");
-    const image = makeImage(categoryArticle ?? { image: "assets/images/cover.svg" }, "category-image");
+    const image = makeImage(category, "category-image");
     image.alt = "";
     imageWrap.append(image);
-    const symbol = element("span", "category-symbol", category.symbol);
-    symbol.setAttribute("aria-hidden", "true");
-    const title = element("span", "category-title");
-    const arrow = element("span", "category-arrow", "←");
-    arrow.setAttribute("aria-hidden", "true");
-    title.append(symbol, element("span", "category-name", category.name), arrow);
-    button.append(imageWrap, title);
+    button.append(imageWrap, element("span", "category-title", category.name));
     button.addEventListener("click", () => {
       const filter = document.querySelector("#category-filter");
       if (filter) {
@@ -378,8 +372,7 @@ function renderLatest() {
   if (!result.items.length) {
     container.append(emptyState("خبری پیدا نشد.", "عبارت جست‌وجو یا دسته‌بندی را تغییر دهید."));
   } else {
-    const favorites = getFavorites();
-    result.items.forEach((article) => container.append(makeNewsCard(article, { favorites })));
+    result.items.forEach((article) => container.append(makeNewsCard(article)));
   }
   const pagination = document.querySelector("#pagination");
   if (pagination) renderPagination(pagination, result.currentPage, result.totalPages, (nextPage) => {
@@ -395,7 +388,7 @@ function renderPopular() {
   container.replaceChildren();
   [...news].sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 6).forEach((article, index) => {
     const item = element("article", "popular-item");
-    const rank = element("span", "popular-rank", new Intl.NumberFormat("fa-IR", { minimumIntegerDigits: 2 }).format(index + 1));
+    const rank = element("span", "popular-rank", new Intl.NumberFormat("fa-IR").format(index + 1));
     const imageLink = element("a", "popular-thumb");
     imageLink.href = `article.html?id=${encodeURIComponent(article.id)}`;
     imageLink.setAttribute("aria-label", `خواندن خبر پربازدید: ${article.title}`);
@@ -437,7 +430,7 @@ function renderArticle() {
   meta.append(categoryBadge);
   const date = element("time", "", formatDate(article.date));
   date.dateTime = article.date;
-  meta.append(date, element("span", "", `منبع: ${article.source}`), element("span", "sample-label", "نمونه آموزشی"));
+  meta.append(date, element("span", "", article.isSample ? "منبع نمایشی" : `منبع: ${article.source}`));
   meta.append(makeNewsStats(article, "article-stats"));
   const image = makeImage(article, "article-image");
   image.alt = `تصویر نمونه برای خبر: ${article.title}`;
@@ -445,11 +438,11 @@ function renderArticle() {
   const actions = element("div", "article-actions");
   actions.append(makeFavoriteButton(article, favorites));
   const backLink = element("a", "button button-outline", "بازگشت به خبرها");
-  backLink.href = "index.html#latest";
+  backLink.href = "news.html";
   actions.append(backLink);
   const source = safeUrl(article.sourceUrl);
   if (source) {
-    const sourceLink = element("a", "button button-outline", "پیوند منبع نمونه ↗");
+    const sourceLink = element("a", "button button-outline", "مشاهدهٔ پیوند منبع ↗");
     sourceLink.href = source;
     sourceLink.target = "_blank";
     sourceLink.rel = "noopener noreferrer";
@@ -457,7 +450,7 @@ function renderArticle() {
   }
   const content = element("div", "article-copy");
   article.content.split(/\n{2,}/).filter(Boolean).forEach((paragraph) => content.append(element("p", "", paragraph)));
-  const note = element("aside", "sample-notice", "توجه: این مطلب و پیوند منبع، داده نمونه آموزشی هستند و نباید به‌عنوان گزارش واقعی یا تأییدشده نقل شوند.");
+  const note = element("aside", "sample-notice", "توجه: این مطلب و پیوند منبع برای نمایش رابط کاربری تهیه شده‌اند و گزارش واقعی یا تأییدشده نیستند.");
   container.append(meta, title, image, summary, actions, content, note);
   renderRelated(article);
 }
@@ -467,11 +460,10 @@ function renderRelated(article) {
   if (!container) return;
   const related = news.filter((item) => item.id !== article.id && item.category === article.category).slice(0, 3);
   if (!related.length) {
-    container.append(emptyState("خبر مرتبط دیگری نداریم.", "دسته‌بندی‌های دیگر را در صفحه اصلی ببینید.", "index.html#latest", "رفتن به خبرها"));
+    container.append(emptyState("خبر مرتبط دیگری نداریم.", "دسته‌بندی‌های دیگر را در فهرست خبرها ببینید.", "news.html", "رفتن به خبرها"));
     return;
   }
-  const favorites = getFavorites();
-  related.forEach((item) => container.append(makeNewsCard(item, { favorites, compact: true })));
+  related.forEach((item) => container.append(makeNewsCard(item, { compact: true })));
 }
 
 function renderFavorites() {
@@ -482,11 +474,11 @@ function renderFavorites() {
     const saved = ids.map((id) => news.find((article) => article.id === id)).filter(Boolean);
     container.replaceChildren();
     if (!saved.length) {
-      container.append(emptyState("فهرست شما هنوز خالی است.", "با انتخاب نشان قلب روی هر خبر، آن را اینجا نگه دارید.", "index.html#latest", "دیدن آخرین خبرها"));
+      container.append(emptyState("فهرست شما هنوز خالی است.", "برای پیدا کردن خبرها، فهرست کامل را ببینید.", "news.html", "دیدن آخرین خبرها"));
       return;
     }
     saved.forEach((article) => {
-      const card = makeNewsCard(article, { favorites: ids });
+      const card = makeNewsCard(article);
       const button = element("button", "button button-quiet remove-favorite", "حذف از ذخیره‌شده‌ها");
       button.type = "button";
       button.addEventListener("click", () => {
@@ -506,10 +498,7 @@ function renderFavorites() {
   }
 }
 
-function setupHome() {
-  renderCategories();
-  renderFeatured();
-  renderLatest();
+function setupNewsFilters() {
   document.querySelector("#news-filters")?.addEventListener("submit", (event) => event.preventDefault());
   document.querySelector("#news-search")?.addEventListener("input", () => {
     currentPage = 1;
@@ -524,11 +513,33 @@ function setupHome() {
     currentPage = 1;
     renderLatest();
   });
+}
+
+function setupHome() {
+  renderCategories();
+  renderFeatured();
+  renderLatest();
+  setupNewsFilters();
   document.querySelector("#newsletter-form")?.addEventListener("submit", (event) => {
     event.preventDefault();
     showToast("این فرم نمایشی است؛ ایمیلی ارسال یا ذخیره نشد.");
     event.currentTarget.reset();
   });
+}
+
+function setupNewsPage() {
+  renderCategories();
+  const params = new URLSearchParams(window.location.search);
+  const category = params.get("category");
+  if (CATEGORIES.some((item) => item.id === category)) {
+    document.querySelector("#category-filter").value = category;
+  }
+  document.querySelector("#news-search").value = params.get("q") ?? "";
+  document.querySelector("#sort-order").value = params.get("sort") === "oldest" ? "oldest" : "newest";
+  const requestedPage = Number(params.get("page"));
+  currentPage = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  setupNewsFilters();
+  renderLatest();
 }
 
 async function initialize() {
@@ -540,11 +551,16 @@ async function initialize() {
     applyTheme("light");
     showToast(error.message, "error");
   }
+  if (page === "login" || page === "register") {
+    setupAuthPage();
+    return;
+  }
   try {
     const baseNews = await loadNews();
     const override = getNewsOverride();
     news = override === null ? baseNews : validateNews(override);
     if (page === "home") setupHome();
+    if (page === "news") setupNewsPage();
     if (page === "article") renderArticle();
     if (page === "favorites") renderFavorites();
     if (page === "admin") await import("./admin.js");
@@ -567,6 +583,7 @@ export function replaceNews(updatedNews) {
     renderFeatured();
     renderLatest();
   }
+  if (page === "news") renderLatest();
   if (page === "favorites") renderFavorites();
   if (page === "article") renderArticle();
 }
