@@ -10,7 +10,7 @@
   .featured-grid .news-card-body, .featured-grid .news-card-compact .news-card-body { align-self: stretch; justify-content: center; padding: 13px; }
   .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .popular-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .filter-bar { grid-template-columns: 220px 150px 250px; }
+  .filter-bar { grid-template-columns: minmax(0, 220px) minmax(0, 150px) minmax(0, 250px); }
   .category-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .newsletter { grid-template-columns: 56px 1fr; }
   .newsletter-form { grid-column: 2; }

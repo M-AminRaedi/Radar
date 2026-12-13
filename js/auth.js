@@ -1,3 +1,14 @@
+import { authStore } from "./auth-store.js";
+import { migrateGuestFavorites } from "./storage.js";
+
+// فقط به این صفحه‌های هم‌مبدأ می‌توان بعد از ورود برگشت (جلوگیری از open redirect).
+const ALLOWED_NEXT = new Set(["index.html", "news.html", "favorites.html", "account.html", "admin.html"]);
+
+function nextPage() {
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next && ALLOWED_NEXT.has(next) ? next : "index.html";
+}
+
 export function setupAuthPage() {
   const form = document.querySelector("#auth-page-form");
   const status = document.querySelector("#auth-status");
@@ -6,8 +17,21 @@ export function setupAuthPage() {
   }
   form.noValidate = true;
 
+  if (authStore.getSessionUser()) {
+    window.location.replace(nextPage());
+    return;
+  }
+
+  const mode = form.dataset.authMode;
+  const submit = form.querySelector(".auth-submit");
   const password = document.querySelector("#auth-password");
   const confirmation = document.querySelector("#auth-confirm-password");
+
+  function showStatus(message, type) {
+    status.textContent = message;
+    status.classList.toggle("is-error", type === "error");
+    status.classList.toggle("is-info", type === "info");
+  }
 
   function updateConfirmationValidity() {
     if (!password || !confirmation) return;
@@ -20,19 +44,31 @@ export function setupAuthPage() {
 
   password?.addEventListener("input", updateConfirmationValidity);
   confirmation?.addEventListener("input", updateConfirmationValidity);
-  form.addEventListener("input", () => {
-    status.textContent = "";
-    status.classList.remove("is-info");
-  });
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("input", () => showStatus("", null));
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     form.classList.add("was-validated");
     updateConfirmationValidity();
     if (!form.reportValidity()) return;
-
-    status.textContent = form.dataset.authMode === "register"
-      ? "فرم معتبر است؛ حساب واقعی ساخته نشد و اطلاعاتی ذخیره نشده است."
-      : "این نسخه به سامانه احراز هویت متصل نیست؛ ورود واقعی انجام نشد.";
-    status.classList.add("is-info");
+    const data = new FormData(form);
+    submit.disabled = true;
+    showStatus(mode === "register" ? "در حال ساخت حساب…" : "در حال بررسی…", "info");
+    try {
+      const user = mode === "register"
+        ? await authStore.register({
+          name: data.get("name"),
+          email: data.get("email"),
+          password: data.get("password"),
+          confirmation: data.get("confirm-password")
+        })
+        : await authStore.login({ email: data.get("email"), password: data.get("password") });
+      migrateGuestFavorites(user.id);
+      window.location.replace(nextPage());
+    } catch (error) {
+      showStatus(error.message, "error");
+      if (password) password.value = "";
+      if (confirmation) confirmation.value = "";
+      submit.disabled = false;
+    }
   });
 }

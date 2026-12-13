@@ -4,16 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#101b35" />
-    <title>عضویت در AI Radar</title>
-    <script>
-      try {
-        if (localStorage.getItem("ai-radar-theme-v1") === "dark") {
-          document.documentElement.dataset.theme = "dark";
-        }
-      } catch (error) {
-        console.error("خواندن تنظیم تم ذخیره‌شده ناموفق بود.", error);
-      }
-    </script>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="description" content="صفحهٔ نمایشی عضویت در AI Radar"><title>عضویت در AI Radar</title>
+    <script src="js/theme-init.js"></script>
     <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/responsive.css" />
@@ -26,7 +18,8 @@
         <div class="auth-page-heading">
           <span class="eyebrow">حساب کاربری</span>
           <h1 id="auth-page-title">عضویت در AI Radar</h1>
-          <p>برای ساخت حساب نمایشی، فرم زیر را تکمیل کنید.</p>
+          <p>برای ساخت حساب، فرم زیر را تکمیل کنید.</p>
+          <p class="auth-note">حساب‌ها فقط در همین مرورگر ذخیره می‌شوند و گذرواژه به‌صورت هش‌شده نگه‌داری می‌شود. اولین حساب ساخته‌شده مدیر سایت است.</p>
         </div>
        
         <form class="auth-form" id="auth-page-form" data-auth-mode="register">
@@ -41,13 +34,13 @@
           <label class="auth-field" for="auth-password">
             گذرواژه
             <input id="auth-password" name="password" type="password" autocomplete="new-password" minlength="8" required />
-            <small class="auth-help">گذرواژه باید دست‌کم ۸ نویسه باشد.</small>
+            <small class="auth-help">دست‌کم ۸ نویسه، شامل حرف و عدد.</small>
           </label>
           <label class="auth-field" for="auth-confirm-password">
             تکرار گذرواژه
             <input id="auth-confirm-password" name="confirm-password" type="password" autocomplete="new-password" required />
           </label>
-          <button class="button button-primary auth-submit" type="submit">ثبت‌نام نمایشی</button>
+          <button class="button button-primary auth-submit" type="submit">ثبت‌نام</button>
           <p id="auth-status" class="auth-status" role="status" aria-live="polite" aria-atomic="true"></p>
         </form>
         <p class="auth-page-switch">

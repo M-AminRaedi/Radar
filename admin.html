@@ -3,16 +3,8 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101b35"><meta name="description" content="مدیریت محلی خبرهای نمونه AI Radar">
-  <title>مدیریت خبرها | AI Radar</title>
-  <script>
-    try {
-      if (localStorage.getItem("ai-radar-theme-v1") === "dark") {
-        document.documentElement.dataset.theme = "dark";
-      }
-    } catch (error) {
-      console.error("خواندن تنظیم تم ذخیره‌شده ناموفق بود.", error);
-    }
-  </script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="robots" content="noindex, nofollow"><title>مدیریت خبرها | AI Radar</title>
+  <script src="js/theme-init.js"></script>
   <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/admin.css">
   <script type="module" src="js/app.js"></script>
@@ -43,10 +35,17 @@
             <label>نام منبع<input id="news-source" name="source" maxlength="80" required></label>
             <label>لینک منبع<input id="news-source-url" name="sourceUrl" type="url" placeholder="https://example.com/..." required></label>
           </div>
-          <label>نشانی تصویر (اختیاری)<input id="news-image" name="image" type="url" placeholder="در صورت خالی بودن، تصویر پیش‌فرض استفاده می‌شود"></label>
+          <label>نشانی تصویر (اختیاری)<input id="news-image" name="image" type="text" inputmode="url" dir="ltr" placeholder="https://… یا assets/images/…؛ خالی = تصویر پیش‌فرض"></label>
           <label class="check-label"><input id="news-featured" name="featured" type="checkbox"><span>نمایش به‌عنوان خبر ویژه</span></label>
           <div class="form-actions"><button class="button button-primary" id="save-news" type="submit">افزودن خبر</button><button class="button button-outline" id="restore-news" type="button">بازگردانی نمونه‌ها</button></div>
         </form>
+      </section>
+      <section class="admin-panel admin-preview-panel" aria-labelledby="preview-title">
+        <div class="panel-heading">
+          <div><span class="eyebrow">پیش‌نمایش زنده</span><h2 id="preview-title">کارت خبر</h2></div>
+        </div>
+        <p class="muted small">با تغییر فیلدهای فرم، ظاهر کارت به‌روزرسانی می‌شود؛ این پیش‌نمایش هنوز منتشر نشده است.</p>
+        <div id="news-preview" class="admin-news-preview" aria-live="polite"></div>
       </section>
       <section class="admin-panel admin-list-panel" aria-labelledby="manage-title">
         <div class="panel-heading"><div><span class="eyebrow">فهرست محتوا</span><h2 id="manage-title">مدیریت خبرها</h2></div></div>

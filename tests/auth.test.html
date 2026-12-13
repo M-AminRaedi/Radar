@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>آزمون‌های حساب کاربری AI Radar</title>
+  <style>
+    body { font-family: sans-serif; max-width: 760px; margin: 3rem auto; padding: 0 1rem; }
+    li { margin-block: .5rem; }
+    .pass { color: #16794b; }
+    .fail { color: #b42318; }
+  </style>
+</head>
+<body>
+  <h1>آزمون‌های حساب کاربری</h1>
+  <p id="summary" aria-live="polite">در حال اجرا…</p>
+  <ol id="results"></ol>
+  <script type="module">
+    // همهٔ آزمون‌ها روی یک storage ساختگی در حافظه اجرا می‌شوند؛ به داده‌های واقعی مرورگر دست نمی‌زنند.
+    import { createAuthStore, validateRegistration, normalizeEmail, USERS_KEY, SESSION_KEY, MAX_FAILED_ATTEMPTS, LOCK_MS } from "../js/auth-store.js";
+    const results = document.querySelector("#results");
+    let passed = 0, failed = 0;
+    function memoryStorage() {
+      const map = new Map();
+      return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => map.set(k, String(v)), removeItem: (k) => map.delete(k) };
+    }
+    function assert(condition, message) { if (!condition) throw new Error(message); }
+    async function rejects(promise) { try { await promise; return false; } catch { return true; } }
+    async function test(name, fn) {
+      const item = document.createElement("li");
+      try { await fn(); item.textContent = `موفق: ${name}`; item.className = "pass"; passed += 1; }
+      catch (error) { item.textContent = `ناموفق: ${name} — ${error.message}`; item.className = "fail"; failed += 1; }
+      results.append(item);
+    }
+    const good = { name: "علی", email: "Ali@Example.com ", password: "pass1234word", confirmation: "pass1234word" };
+    const fresh = (clock = { t: 1_000_000 }) => ({ clock, storage: memoryStorage() });
+    const make = ({ storage, clock }) => createAuthStore(storage, { iterations: 1000, now: () => clock.t });
+
+    await test("اعتبارسنجی ثبت‌نام ورودی ضعیف را رد می‌کند", () => {
+      assert(validateRegistration(good) === null, "ورودی معتبر باید پذیرفته شود");
+      assert(validateRegistration({ ...good, password: "short1", confirmation: "short1" }), "گذرواژهٔ کوتاه");
+      assert(validateRegistration({ ...good, password: "onlyletters", confirmation: "onlyletters" }), "بدون عدد");
+      assert(validateRegistration({ ...good, password: "12345678", confirmation: "12345678" }), "بدون حرف");
+      assert(validateRegistration({ ...good, confirmation: "other1234" }), "تکرار ناهمسان");
+      assert(validateRegistration({ ...good, email: "bad" }), "ایمیل نامعتبر");
+      assert(validateRegistration({ ...good, name: "ع" }), "نام کوتاه");
+      assert(normalizeEmail("  A@B.Co ") === "a@b.co", "نرمال‌سازی ایمیل");
+    });
+
+    await test("گذرواژه خام ذخیره نمی‌شود و اولین حساب مدیر است", async () => {
+      const env = fresh(); const store = make(env);
+      const user = await store.register(good);
+      assert(user.role === "admin", "اولین حساب باید مدیر باشد");
+      const raw = env.storage.getItem(USERS_KEY);
+      assert(!raw.includes("pass1234word"), "گذرواژه خام در storage است");
+      assert(!("hash" in user) && !("salt" in user), "کاربر عمومی نباید هش را داشته باشد");
+      const second = await store.register({ ...good, email: "b@example.com" });
+      assert(second.role === "user", "حساب دوم باید کاربر عادی باشد");
+      const stored = JSON.parse(raw);
+      assert(stored[0].salt !== undefined && stored[0].hash.length > 20, "نمک و هش باید ذخیره شوند");
+    });
+
+    await test("ایمیل تکراری رد می‌شود (بدون حساسیت به حروف)", async () => {
+      const store = make(fresh()); await store.register(good);
+      assert(await rejects(store.register({ ...good, email: "ALI@example.COM" })), "ایمیل تکراری پذیرفته شد");
+    });
+
+    await test("ورود با گذرواژهٔ درست موفق و با نادرست ناموفق با پیام یکسان است", async () => {
+      const store = make(fresh()); await store.register(good); store.logout();
+      assert(store.getSessionUser() === null, "بعد از خروج نباید نشست باشد");
+      const user = await store.login({ email: "ali@example.com", password: "pass1234word" });
+      assert(user.email === "ali@example.com" && store.getSessionUser()?.id === user.id, "ورود درست");
+      let wrongMessage, unknownMessage;
+      try { await store.login({ email: "ali@example.com", password: "wrong12345" }); } catch (e) { wrongMessage = e.message; }
+      try { await store.login({ email: "nobody@example.com", password: "wrong12345" }); } catch (e) { unknownMessage = e.message; }
+      assert(wrongMessage && wrongMessage === unknownMessage, "پیام خطا نباید وجود ایمیل را لو بدهد");
+    });
+
+    await test("بعد از چند تلاش ناموفق حساب موقتاً قفل می‌شود و بعد باز می‌شود", async () => {
+      const env = fresh(); const store = make(env); await store.register(good); store.logout();
+      for (let i = 0; i < MAX_FAILED_ATTEMPTS; i += 1) {
+        assert(await rejects(store.login({ email: good.email, password: "bad-pass-1" })), "ورود نادرست باید رد شود");
+      }
+      assert(await rejects(store.login({ email: good.email, password: good.password })), "حساب قفل‌شده نباید حتی با گذرواژهٔ درست وارد شود");
+      env.clock.t += LOCK_MS + 1000;
+      const user = await store.login({ email: good.email, password: good.password });
+      assert(user, "بعد از پایان قفل باید ورود ممکن باشد");
+    });
+
+    await test("نشست منقضی می‌شود و نشست کاربر حذف‌شده معتبر نیست", async () => {
+      const env = fresh(); const store = make(env); await store.register(good);
+      assert(store.getSessionUser(), "نشست باید فعال باشد");
+      env.clock.t += 8 * 24 * 3600 * 1000;
+      assert(store.getSessionUser() === null, "نشست باید منقضی شده باشد");
+      const env2 = fresh(); const store2 = make(env2); await store2.register(good);
+      env2.storage.setItem(USERS_KEY, "[]");
+      assert(store2.getSessionUser() === null, "نشست بدون کاربر باید نامعتبر باشد");
+    });
+
+    await test("داده‌های خراب storage باعث خطا نمی‌شوند", async () => {
+      const env = fresh(); env.storage.setItem(USERS_KEY, "{broken"); env.storage.setItem(SESSION_KEY, "oops");
+      const store = make(env);
+      assert(store.getSessionUser() === null, "نشست خراب باید null باشد");
+      const user = await store.register(good);
+      assert(user.role === "admin", "ثبت‌نام باید بعد از داده‌ی خراب کار کند");
+    });
+
+    document.querySelector("#summary").textContent = `${passed} موفق، ${failed} ناموفق`;
+    document.querySelector("#summary").className = failed ? "fail" : "pass";
+  </script>
+</body>
+</html>

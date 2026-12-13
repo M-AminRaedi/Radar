@@ -5,16 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#101b35" />
     <meta name="description" content="فهرست کامل خبرهای هوش مصنوعی در AI Radar" />
-    <title>همه خبرها | AI Radar</title>
-    <script>
-      try {
-        if (localStorage.getItem("ai-radar-theme-v1") === "dark") {
-          document.documentElement.dataset.theme = "dark";
-        }
-      } catch (error) {
-        console.error("خواندن تنظیم تم ذخیره‌شده ناموفق بود.", error);
-      }
-    </script>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><title>همه خبرها | AI Radar</title>
+    <script src="js/theme-init.js"></script>
     <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/responsive.css" />
@@ -28,7 +20,7 @@
         <h1>همه خبرها</h1>
         <p>خبرها را بر اساس موضوع و زمان انتشار پیدا کنید.</p>
       </div>
-      <div class="news-page-count muted small" id="news-count"></div>
+      <div class="news-page-count muted small" id="news-count" role="status"></div>
       <form class="filter-bar" id="news-filters" role="search">
         <label class="select-field category-field">
           <span class="sr-only">دسته‌بندی</span>
@@ -54,7 +46,7 @@
           />
         </label>
       </form>
-      <div id="latest-news" class="news-grid" aria-live="polite"></div>
+      <div id="latest-news" class="news-grid" tabindex="-1"></div>
       <nav id="pagination" class="pagination" aria-label="صفحه‌بندی خبرها"></nav>
     </main>
     <footer id="site-footer"></footer>

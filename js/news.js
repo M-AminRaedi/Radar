@@ -21,6 +21,23 @@ export async function loadNews() {
   return news;
 }
 
+export function isValidImageSource(value) {
+  if (typeof value !== "string" || !value.trim()) return false;
+  const source = value.trim();
+  try {
+    const imageUrl = new URL(source, "https://ai-radar.invalid/");
+    if (imageUrl.protocol !== "https:" && imageUrl.protocol !== "http:") return false;
+    if (imageUrl.origin === "https://ai-radar.invalid") {
+      return source.startsWith("assets/images/")
+        && imageUrl.pathname.startsWith("/assets/images/")
+        && imageUrl.pathname !== "/assets/images/";
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function validateNews(news) {
   if (!Array.isArray(news)) throw new Error("ساختار فهرست خبرها معتبر نیست.");
   const ids = new Set();
@@ -31,6 +48,14 @@ export function validateNews(news) {
     }
     if (ids.has(article.id)) throw new Error(`شناسه خبر تکراری است: ${article.id}`);
     ids.add(article.id);
+    for (const flag of ["featured", "isSample"]) {
+      if (article[flag] !== undefined && typeof article[flag] !== "boolean") {
+        throw new Error(`مقدار ${flag} در خبر ${article.id} باید درست/نادرست باشد.`);
+      }
+    }
+    if (article.views !== undefined && (!Number.isInteger(article.views) || article.views < 0)) {
+      throw new Error(`شمار بازدید خبر ${article.id} باید عدد صحیح نامنفی باشد.`);
+    }
     if (!CATEGORIES.some((category) => category.id === article.category)) {
       throw new Error(`دسته‌بندی خبر ${article.id} معتبر نیست.`);
     }
@@ -47,25 +72,41 @@ export function validateNews(news) {
     if (sourceUrl.protocol !== "https:" && sourceUrl.protocol !== "http:") {
       throw new Error(`پیوند منبع خبر ${article.id} باید از نوع http یا https باشد.`);
     }
-    try {
-      const imageUrl = new URL(article.image, "https://ai-radar.invalid/");
-      if (imageUrl.protocol !== "https:" && imageUrl.protocol !== "http:") {
-        throw new Error("پروتکل تصویر نامعتبر است.");
-      }
-    } catch {
+    if (!isValidImageSource(article.image)) {
       throw new Error(`نشانی تصویر خبر ${article.id} معتبر نیست.`);
     }
   }
   return news;
 }
 
+const DIGITS = { "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4", "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9",
+  "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9" };
+
+// یکسان‌سازی متن فارسی برای جست‌وجو: ی/ک عربی، نیم‌فاصله، ارقام، اعراب و کشیده.
+export function normalizeText(value) {
+  return String(value ?? "")
+    .replace(/[يى]/g, "ی")
+    .replace(/ك/g, "ک")
+    .replace(/[ۀة]/g, "ه")
+    .replace(/[٠-٩۰-۹]/g, (digit) => DIGITS[digit])
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[\u200c\u200f\u200e\u00a0]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLocaleLowerCase("fa");
+}
+
 export function searchNews(news, query) {
-  const normalized = query.trim().toLocaleLowerCase("fa");
+  const normalized = normalizeText(query);
   if (!normalized) return [...news];
   return news.filter((article) =>
     [article.title, article.summary, article.content]
-      .some((value) => value.toLocaleLowerCase("fa").includes(normalized))
+      .some((value) => normalizeText(value).includes(normalized))
   );
+}
+
+export function formatNumber(value) {
+  return new Intl.NumberFormat("fa-IR").format(value);
 }
 
 export function filterNews(news, category) {
@@ -92,4 +133,35 @@ export function categoryName(categoryId) {
 export function formatDate(date) {
   return new Intl.DateTimeFormat("fa-IR", { year: "numeric", month: "long", day: "numeric" })
     .format(new Date(`${date}T00:00:00`));
+}
+
+function stable(value) {
+  return JSON.stringify(value, (_key, item) =>
+    item && typeof item === "object" && !Array.isArray(item)
+      ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b)))
+      : item);
+}
+
+// تفاوت خبرهای فعلی با news.json: فقط همین تفاوت ذخیره می‌شود، نه کل فهرست؛
+// پس خبرهای تازه یا اصلاح‌شدهٔ news.json به کاربران قبلی هم می‌رسند.
+export function diffNews(baseNews, currentNews) {
+  const baseById = new Map(baseNews.map((article) => [article.id, article]));
+  const currentIds = new Set(currentNews.map((article) => article.id));
+  return {
+    added: currentNews.filter((article) => !baseById.has(article.id)),
+    edited: currentNews.filter((article) => baseById.has(article.id) && stable(article) !== stable(baseById.get(article.id))),
+    deleted: baseNews.filter((article) => !currentIds.has(article.id)).map((article) => article.id)
+  };
+}
+
+export function applyNewsPatch(baseNews, patch) {
+  if (!patch || typeof patch !== "object") return [...baseNews];
+  const added = Array.isArray(patch.added) ? patch.added : [];
+  const edited = new Map((Array.isArray(patch.edited) ? patch.edited : []).map((article) => [article.id, article]));
+  const deleted = new Set(Array.isArray(patch.deleted) ? patch.deleted : []);
+  const baseIds = new Set(baseNews.map((article) => article.id));
+  return [
+    ...added.filter((article) => !baseIds.has(article.id)),
+    ...baseNews.filter((article) => !deleted.has(article.id)).map((article) => edited.get(article.id) ?? article)
+  ];
 }

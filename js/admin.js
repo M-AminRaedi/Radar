@@ -1,11 +1,10 @@
-import { CATEGORIES, categoryName, validateNews } from "./news.js";
-import { getFavorites } from "./storage.js";
-import { getCurrentNews, replaceNews, restoreSampleNews } from "./app.js";
+import { CATEGORIES, categoryName, isValidImageSource, validateNews } from "./news.js";
+import { getFavorites, saveFavorites } from "./storage.js";
+import { getCurrentNews, onExternalNewsChange, renderNewsCardPreview, replaceNews, restoreSampleNews, showToast } from "./app.js";
 
 const form = document.querySelector("#news-form");
 const list = document.querySelector("#admin-news-list");
-const toastRegion = document.querySelector("#toast-region");
-let toastTimer;
+const preview = document.querySelector("#news-preview");
 
 function node(tag, className, text) {
   const result = document.createElement(tag);
@@ -14,13 +13,7 @@ function node(tag, className, text) {
   return result;
 }
 
-function notify(message, type = "success") {
-  toastRegion.replaceChildren();
-  const toast = node("div", `toast toast-${type}`, message);
-  toastRegion.append(toast);
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast.remove(), 3800);
-}
+const notify = showToast;
 
 function populateCategories() {
   const select = document.querySelector("#news-category");
@@ -35,7 +28,8 @@ function updateStats(news) {
   document.querySelector("#admin-total").textContent = String(news.length);
   document.querySelector("#admin-featured").textContent = String(news.filter((article) => article.featured).length);
   try {
-    document.querySelector("#admin-favorites").textContent = String(getFavorites().length);
+    const ids = new Set(news.map((article) => article.id));
+    document.querySelector("#admin-favorites").textContent = String(getFavorites().filter((id) => ids.has(id)).length);
   } catch (error) {
     document.querySelector("#admin-favorites").textContent = "!";
     notify(error.message, "error");
@@ -75,15 +69,35 @@ function fillForm(article) {
   document.querySelector("#news-content").value = article.content;
   document.querySelector("#news-category").value = article.category;
   document.querySelector("#news-date").value = article.date;
-  document.querySelector("#news-source").value = article.isSample ? "منبع نمایشی AI Radar" : article.source;
+  document.querySelector("#news-source").value = article.source;
   document.querySelector("#news-source-url").value = article.sourceUrl;
   document.querySelector("#news-image").value = article.image === "assets/images/cover.svg" ? "" : article.image;
   document.querySelector("#news-featured").checked = Boolean(article.featured);
   document.querySelector("#form-title").textContent = "ویرایش خبر";
   document.querySelector("#save-news").textContent = "ذخیره تغییرات";
   document.querySelector("#cancel-edit").classList.remove("hidden");
+  renderPreview();
   document.querySelector("#news-title").focus();
   window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+function renderPreview() {
+  const imageInput = document.querySelector("#news-image").value.trim();
+  const dateInput = document.querySelector("#news-date").value;
+  const today = new Date();
+  const defaultDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const article = {
+    id: document.querySelector("#news-id").value || "preview",
+    title: document.querySelector("#news-title").value.trim() || "عنوان خبر شما",
+    summary: document.querySelector("#news-summary").value.trim() || "خلاصهٔ خبر در این قسمت نمایش داده می‌شود.",
+    content: document.querySelector("#news-content").value.trim() || "متن خبر را وارد کنید تا زمان تقریبی مطالعه نمایش داده شود.",
+    category: document.querySelector("#news-category").value || CATEGORIES[0].id,
+    date: dateInput || defaultDate,
+    image: isValidImageSource(imageInput) ? imageInput : "assets/images/cover.svg",
+    featured: document.querySelector("#news-featured").checked,
+    views: 0
+  };
+  renderNewsCardPreview(article, preview);
 }
 
 function resetForm() {
@@ -95,6 +109,7 @@ function resetForm() {
   document.querySelector("#cancel-edit").classList.add("hidden");
   const today = new Date();
   document.querySelector("#news-date").value = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  renderPreview();
 }
 
 function isHttpUrl(value) {
@@ -112,8 +127,8 @@ function submitForm(event) {
   const sourceUrl = document.querySelector("#news-source-url").value.trim();
   const imageInput = document.querySelector("#news-image").value.trim();
   if (!form.reportValidity()) return;
-  if (!isHttpUrl(sourceUrl) || (imageInput && !isHttpUrl(imageInput))) {
-    notify("پیوند منبع و تصویر باید نشانی معتبر http یا https باشند.", "error");
+  if (!isHttpUrl(sourceUrl) || (imageInput && !isValidImageSource(imageInput))) {
+    notify("پیوند منبع باید http/https باشد و تصویر باید نشانی http/https یا مسیری داخل assets/images باشد.", "error");
     return;
   }
   const article = {
@@ -132,14 +147,19 @@ function submitForm(event) {
   };
   const current = getCurrentNews();
   const updated = id
-    ? current.map((item) => item.id === id ? { ...item, ...article, isSample: item.isSample ?? false } : item)
+    ? current.map((item) => item.id === id
+      ? { ...item, ...article, isSample: item.isSample ?? false, views: Number.isFinite(item.views) ? item.views : 0 }
+      : item)
     : [article, ...current];
   try {
     validateNews(updated);
     replaceNews(updated);
     resetForm();
     renderList();
-    notify(id ? "تغییرات خبر ذخیره شد." : "خبر تازه اضافه شد.");
+    const featuredCount = updated.filter((item) => item.featured).length;
+    notify(featuredCount > 4
+      ? `${id ? "تغییرات ذخیره شد" : "خبر اضافه شد"}؛ اما فقط ۴ خبر ویژه در صفحه اصلی نمایش داده می‌شود.`
+      : id ? "تغییرات خبر ذخیره شد." : "خبر تازه اضافه شد.");
   } catch (error) {
     notify(error.message, "error");
   }
@@ -150,6 +170,7 @@ function deleteNews(id) {
   if (!article || !window.confirm(`خبر «${article.title}» حذف شود؟`)) return;
   try {
     replaceNews(getCurrentNews().filter((item) => item.id !== id));
+    saveFavorites(getFavorites().filter((favoriteId) => favoriteId !== id));
     resetForm();
     renderList();
     notify("خبر حذف شد.");
@@ -169,8 +190,14 @@ function restoreSamples() {
 }
 
 populateCategories();
+form.addEventListener("input", renderPreview);
+form.addEventListener("change", renderPreview);
 form.addEventListener("submit", submitForm);
 document.querySelector("#cancel-edit").addEventListener("click", resetForm);
 document.querySelector("#restore-news").addEventListener("click", restoreSamples);
 resetForm();
 renderList();
+onExternalNewsChange(() => {
+  renderList();
+  notify("خبرها در تب دیگری تغییر کرد و فهرست به‌روز شد.");
+});

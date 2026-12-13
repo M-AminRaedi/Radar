@@ -4,16 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#101b35" />
-    <title>ورود به حساب کاربری | AI Radar</title>
-    <script>
-      try {
-        if (localStorage.getItem("ai-radar-theme-v1") === "dark") {
-          document.documentElement.dataset.theme = "dark";
-        }
-      } catch (error) {
-        console.error("خواندن تنظیم تم ذخیره‌شده ناموفق بود.", error);
-      }
-    </script>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="description" content="صفحهٔ نمایشی ورود به AI Radar"><title>ورود به حساب کاربری | AI Radar</title>
+    <script src="js/theme-init.js"></script>
     <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/responsive.css" />
@@ -27,6 +19,7 @@
           <span class="eyebrow">حساب کاربری</span>
           <h1 id="auth-page-title">ورود به AI Radar</h1>
           <p>برای ادامه، اطلاعات ورود خود را وارد کنید.</p>
+          <p class="auth-note">حساب‌ها فقط در همین مرورگر ذخیره می‌شوند و گذرواژه به‌صورت هش‌شده نگه‌داری می‌شود.</p>
         </div>
 
         <form class="auth-form" id="auth-page-form" data-auth-mode="login">
@@ -38,7 +31,7 @@
             گذرواژه
             <input id="auth-password" name="password" type="password" autocomplete="current-password" required />
           </label>
-          <button class="button button-primary auth-submit" type="submit">ورود نمایشی</button>
+          <button class="button button-primary auth-submit" type="submit">ورود</button>
           <p id="auth-status" class="auth-status" role="status" aria-live="polite" aria-atomic="true"></p>
         </form>
         <p class="auth-page-switch">

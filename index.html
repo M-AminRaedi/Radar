@@ -8,16 +8,8 @@
       name="description"
       content="رادار هوش مصنوعی؛ نبض تازه‌ترین تحولات دنیای هوش مصنوعی"
     />
-    <title>AI Radar | رادار هوش مصنوعی</title>
-    <script>
-      try {
-        if (localStorage.getItem("ai-radar-theme-v1") === "dark") {
-          document.documentElement.dataset.theme = "dark";
-        }
-      } catch (error) {
-        console.error("خواندن تنظیم تم ذخیره‌شده ناموفق بود.", error);
-      }
-    </script>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><title>AI Radar | رادار هوش مصنوعی</title>
+    <script src="js/theme-init.js"></script>
     <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/responsive.css" />
@@ -66,7 +58,7 @@
             <h2 id="featured-title">روی رادار ما</h2>
           </div>
         </div>
-        <div id="featured-news" class="featured-grid" aria-live="polite"></div>
+        <div id="featured-news" class="featured-grid"></div>
       </section>
 
       <section
@@ -110,7 +102,7 @@
             />
           </label>
         </form>
-        <div id="latest-news" class="news-grid" aria-live="polite"></div>
+        <div id="latest-news" class="news-grid" tabindex="-1"></div>
       </section>
 
       <section class="category-band" id="categories">
@@ -129,7 +121,7 @@
         <div class="section-heading">
           <div>
             <span class="eyebrow">بیشتر خوانده‌شده‌ها</span>
-            <h2 id="popular-title">پربازدیدهای این هفته</h2>
+            <h2 id="popular-title">پربازدیدترین خبرها</h2>
           </div>
         </div>
         <div id="popular-news" class="popular-list"></div>
