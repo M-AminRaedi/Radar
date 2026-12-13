@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b35"><meta name="description" content="مدیریت محلی خبرهای نمونه AI Radar">
+  <title>مدیریت خبرها | AI Radar</title>
+  <script>
+    try {
+      if (localStorage.getItem("ai-radar-theme-v1") === "dark") {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch (error) {
+      console.error("خواندن تنظیم تم ذخیره‌شده ناموفق بود.", error);
+    }
+  </script>
+  <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/admin.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body data-page="admin">
+  <header id="site-header"></header>
+  <main class="wrap admin-page">
+    <div class="page-intro admin-intro"><div><span class="eyebrow">مدیریت محلی</span><h1>اتاق خبر</h1><p>مدیریت خبرهای این مرورگر؛ تغییرات شما در LocalStorage ذخیره می‌شوند.</p></div><span class="local-badge">● فقط روی این دستگاه</span></div>
+    <div class="admin-notice" role="note">این پنل آموزشی است و احراز هویت یا همگام‌سازی بین دستگاه‌ها ندارد. خبرهای نمونه پس از هر تغییر در مرورگر ذخیره می‌شوند.</div>
+    <section class="admin-stats" aria-label="آمار خبرها">
+      <article class="stat-card"><span>کل خبرها</span><strong id="admin-total">—</strong></article>
+      <article class="stat-card"><span>خبرهای ویژه</span><strong id="admin-featured">—</strong></article>
+      <article class="stat-card"><span>علاقه‌مندی‌های کاربران این مرورگر</span><strong id="admin-favorites">—</strong></article>
+    </section>
+    <div class="admin-layout">
+      <section class="admin-panel" aria-labelledby="form-title">
+        <div class="panel-heading"><div><span class="eyebrow">فرم خبر</span><h2 id="form-title">افزودن خبر تازه</h2></div><button id="cancel-edit" class="button button-quiet hidden" type="button">لغو ویرایش</button></div>
+        <form id="news-form" class="admin-form" novalidate>
+          <input id="news-id" type="hidden">
+          <label>عنوان خبر<input id="news-title" name="title" maxlength="140" required></label>
+          <label>خلاصه خبر<textarea id="news-summary" name="summary" rows="3" maxlength="300" required></textarea></label>
+          <label>متن کامل خبر<textarea id="news-content" name="content" rows="7" required></textarea></label>
+          <div class="form-row">
+            <label>دسته‌بندی<select id="news-category" name="category" required></select></label>
+            <label>تاریخ انتشار<input id="news-date" name="date" type="date" required></label>
+          </div>
+          <div class="form-row">
+            <label>نام منبع<input id="news-source" name="source" maxlength="80" required></label>
+            <label>لینک منبع<input id="news-source-url" name="sourceUrl" type="url" placeholder="https://example.com/..." required></label>
+          </div>
+          <label>نشانی تصویر (اختیاری)<input id="news-image" name="image" type="url" placeholder="در صورت خالی بودن، تصویر پیش‌فرض استفاده می‌شود"></label>
+          <label class="check-label"><input id="news-featured" name="featured" type="checkbox"><span>نمایش به‌عنوان خبر ویژه</span></label>
+          <div class="form-actions"><button class="button button-primary" id="save-news" type="submit">افزودن خبر</button><button class="button button-outline" id="restore-news" type="button">بازگردانی نمونه‌ها</button></div>
+        </form>
+      </section>
+      <section class="admin-panel admin-list-panel" aria-labelledby="manage-title">
+        <div class="panel-heading"><div><span class="eyebrow">فهرست محتوا</span><h2 id="manage-title">مدیریت خبرها</h2></div></div>
+        <div id="admin-news-list" class="admin-news-list" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+  <footer id="site-footer"></footer><div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

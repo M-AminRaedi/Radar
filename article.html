@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b35">
+  <title>جزئیات خبر | AI Radar</title>
+  <script>
+    try {
+      if (localStorage.getItem("ai-radar-theme-v1") === "dark") {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch (error) {
+      console.error("خواندن تنظیم تم ذخیره‌شده ناموفق بود.", error);
+    }
+  </script>
+  <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body data-page="article">
+  <header id="site-header"></header>
+  <main class="wrap article-page">
+    <nav class="breadcrumbs" aria-label="مسیر صفحه"><a href="index.html">خانه</a><span aria-hidden="true">/</span><span>جزئیات خبر</span></nav>
+    <div id="article-content" aria-live="polite"></div>
+    <section class="related-section" aria-labelledby="related-title"><div class="section-heading"><div><span class="eyebrow">برای ادامه مطالعه</span><h2 id="related-title">خبرهای مرتبط</h2></div></div><div id="related-news" class="news-grid"></div></section>
+  </main>
+  <footer id="site-footer"></footer><div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
