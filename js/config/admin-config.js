@@ -1,14 +1,3 @@
-// Local demo credentials only. Anyone can read this file in the browser.
-// Change these sample values for local testing and never reuse a real password.
-export const ADMIN_USERS = [
-  {
-    email: "admin@example.test",
-    password: "local-admin-demo-only",
-    role: "admin"
-  },
-  {
-    email: "manager@example.test",
-    password: "local-manager-demo-only",
-    role: "manager"
-  }
-];
+// Staff passwords are not shipped to the browser.
+// Sign in through the Node server. This list stays empty on purpose.
+export const ADMIN_USERS = [];

@@ -18,9 +18,9 @@
       <section class="auth-page-card" aria-labelledby="staff-auth-title">
         <a class="auth-back-link" href="index.html">← بازگشت به سایت</a>
         <div class="auth-page-heading">
-          <span class="eyebrow">نسخهٔ آزمایشی محلی</span>
+          <span class="eyebrow">ورود کارکنان</span>
           <h1 id="staff-auth-title">ورود مدیر و مدیر محتوا</h1>
-          <p>حساب‌های اولیه در <code>js/config/admin-config.js</code> تعریف می‌شوند؛ تغییرهای پنل در همین مرورگر می‌مانند. این روش برای انتشار عمومی امن نیست.</p>
+          <p>با سرور Node، نشست یک کوکی HttpOnly به نام radar_session است و هشت ساعت اعتبار دارد. گذرواژه در مرورگر ذخیره نمی‌شود. بدون سرور، ورود کارکنان غیرفعال است.</p>
         </div>
         <form class="auth-form" id="staff-auth-form">
           <label class="auth-field" for="staff-email">
@@ -37,7 +37,7 @@
           <button class="button button-primary auth-submit" type="submit">ورود به داشبورد مدیریت</button>
           <p id="staff-auth-status" class="auth-status" role="status" aria-live="polite" aria-atomic="true"></p>
         </form>
-        <p class="auth-note">نشست در sessionStorage و حساب‌های اضافه‌شده یا ویرایش‌شده در LocalStorage ذخیره می‌شوند؛ گذرواژه‌های محلی قابل مشاهده‌اند. فقط برای آزمایش محلی استفاده کنید.</p>
+        <p class="auth-note">در حالت سرور، خروج کوکی نشست را باطل می‌کند. علاقه‌مندی و تاریخچهٔ مطالعهٔ بازدیدکنندگان فقط در همین مرورگر می‌ماند و روی سرور ذخیره نمی‌شود.</p>
       </section>
     </main>
     <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>

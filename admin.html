@@ -17,6 +17,7 @@
         <span class="eyebrow" id="staff-role-label">فضای مدیریت</span>
         <h1>مدیریت AI Radar</h1>
         <p class="admin-identity" id="staff-identity"></p>
+        <p class="admin-access-note" id="staff-access-note"></p>
       </div>
       <div class="admin-intro-actions">
         <span class="local-badge">نسخهٔ آزمایشی محلی</span>
@@ -29,6 +30,8 @@
       <nav class="admin-sidebar" aria-label="بخش‌های پنل مدیریت">
         <button class="admin-nav-link is-active" type="button" data-admin-view="overview" aria-current="page">نمای کلی</button>
         <button class="admin-nav-link" type="button" data-admin-view="news">مدیریت خبرها</button>
+        <button class="admin-nav-link" type="button" data-admin-view="sources" data-permission="sources:manage">منابع خبر</button>
+        <button class="admin-nav-link" type="button" data-admin-view="reports" data-permission="reports:view">گزارش‌ها</button>
         <button class="admin-nav-link" type="button" data-admin-view="categories" data-permission="categories:manage">دسته‌بندی‌ها</button>
         <button class="admin-nav-link" type="button" data-admin-view="users" data-permission="users:manage">کاربران</button>
         <button class="admin-nav-link" type="button" data-admin-view="staff" data-permission="staff:manage">کارکنان و نقش‌ها</button>
@@ -43,8 +46,16 @@
             <article class="stat-card"><span>منتشرشده</span><strong id="admin-published">۰</strong></article>
             <article class="stat-card"><span>پیش‌نویس</span><strong id="admin-drafts">۰</strong></article>
             <article class="stat-card"><span>دارای دسته‌بندی</span><strong id="admin-categorized">۰</strong></article>
-            <article class="stat-card"><span>کاربران</span><strong id="admin-user-count">—</strong><small>آمار سروری در دسترس نیست</small></article>
+            <article class="stat-card"><span>در انتظار بازبینی</span><strong id="admin-pending">۰</strong></article>
+            <article class="stat-card"><span>ردشده</span><strong id="admin-rejected">۰</strong></article>
+            <article class="stat-card"><span>ناموفق</span><strong id="admin-failed">۰</strong></article>
+            <article class="stat-card"><span>منابع فعال</span><strong id="admin-sources">—</strong></article>
+            <article class="stat-card"><span>خبر امروز</span><strong id="admin-collected-today">—</strong></article>
+            <article class="stat-card"><span>آخرین گردآوری موفق</span><strong id="admin-last-collection">—</strong></article>
+            <article class="stat-card"><span>وضعیت پردازش</span><strong id="admin-processor">—</strong></article>
+            <article class="stat-card"><span>کاربران</span><strong id="admin-user-count">—</strong><small id="admin-ai-status">آمار سرور پس از ورود با پایگاه داده دیده می‌شود.</small></article>
           </div>
+          <div id="admin-daily-stats" class="admin-panel"></div>
           <div class="admin-overview-grid">
             <section class="admin-panel"><h3>خبرهای اخیر</h3><div id="admin-recent-news" class="admin-news-list"></div></section>
             <section class="admin-panel"><h3>فعالیت مدیریتی اخیر</h3><div id="admin-recent-activity" class="admin-activity-list"></div><p class="muted small">این گزارش محلی و آزمایشی است.</p></section>
@@ -67,7 +78,7 @@
                 <label>متن کامل خبر<textarea id="news-content" name="content" rows="7" required></textarea></label>
                 <div class="form-row">
                   <label>دسته‌بندی<select id="news-category" name="category" required></select></label>
-                  <label>وضعیت خبر<select id="news-status" name="status" required><option value="draft">پیش‌نویس</option><option value="published">منتشرشده</option></select></label>
+                  <label>وضعیت خبر<select id="news-status" name="status" required><option value="draft">پیش‌نویس</option><option value="pending_review">در انتظار بازبینی</option><option value="approved">تأییدشده</option><option value="published">منتشرشده</option><option value="rejected">ردشده</option><option value="failed">ناموفق</option></select></label>
                 </div>
                 <div class="form-row">
                   <label>تاریخ انتشار<input id="news-date" name="date" type="date" required></label>
@@ -80,6 +91,11 @@
                 <label>نشانی تصویر (اختیاری)<input id="news-image-url" name="imageUrl" type="text" inputmode="url" dir="ltr" placeholder="https://… یا assets/images/…"></label>
                 <label>انتخاب تصویر از دستگاه<input id="news-image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small class="muted">حداکثر ۱ مگابایت؛ فایل در همین مرورگر نگه‌داری می‌شود.</small></label>
                 <p id="news-image-status" class="muted small" role="status"></p>
+                <div class="form-row">
+                  <label>منطقه<select id="news-region"><option value="international">بین‌المللی</option><option value="iran">ایران</option></select></label>
+                  <label>برچسب‌ها<input id="news-keywords" maxlength="180" placeholder="با ویرگول جدا کنید"></label>
+                </div>
+                <p id="news-original" class="muted small"></p>
                 <label class="check-label"><input id="news-featured" name="featured" type="checkbox"><span>نمایش به‌عنوان خبر ویژه</span></label>
                 <div class="form-actions"><button class="button button-primary" id="save-news" type="submit">ذخیرهٔ پیش‌نویس</button><button class="button button-outline" id="restore-news" type="button">بازگردانی خبرهای نمونه</button></div>
               </form>
@@ -94,7 +110,7 @@
               <div class="admin-filters">
                 <label>جست‌وجو<input id="admin-search" type="search" placeholder="عنوان، متن یا نویسنده"></label>
                 <label>دسته‌بندی<select id="admin-category-filter"><option value="all">همهٔ دسته‌ها</option></select></label>
-                <label>وضعیت<select id="admin-status-filter"><option value="all">همه</option><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option></select></label>
+                <label>وضعیت<select id="admin-status-filter"><option value="all">همه</option><option value="published">منتشرشده</option><option value="pending_review">در انتظار بازبینی</option><option value="approved">تأییدشده</option><option value="draft">پیش‌نویس</option><option value="rejected">ردشده</option><option value="failed">ناموفق</option></select></label>
                 <label>مرتب‌سازی<select id="admin-sort-order"><option value="newest">جدیدترین</option><option value="oldest">قدیمی‌ترین</option></select></label>
               </div>
               <div id="admin-news-list" class="admin-news-list" aria-live="polite"></div>
@@ -152,6 +168,32 @@
           </section>
         </section>
 
+        <section class="admin-view" id="admin-view-sources" data-admin-section="sources" aria-labelledby="sources-title" hidden>
+          <div class="panel-heading"><div><span class="eyebrow">گردآوری</span><h2 id="sources-title">منابع خبر</h2></div>
+            <button class="button button-primary" id="collect-all" type="button">گردآوری همهٔ منابع فعال</button>
+          </div>
+          <section class="admin-panel">
+            <h3>افزودن خوراک RSS یا Atom</h3>
+            <form id="source-form" class="admin-form">
+              <label>نام<input id="source-name" maxlength="80" required></label>
+              <label>نشانی خوراک<input id="source-url" type="url" dir="ltr" required></label>
+              <div class="form-row">
+                <label>منطقه<select id="source-region"><option value="international">بین‌المللی</option><option value="iran">ایران</option></select></label>
+                <label>دستهٔ پیش‌فرض<select id="source-category"></select></label>
+              </div>
+              <label class="check-label"><input id="source-keywords" type="checkbox"><span>فقط مطالبی که به هوش مصنوعی مربوط‌اند</span></label>
+              <button class="button button-primary" type="submit">ذخیرهٔ منبع</button>
+            </form>
+          </section>
+          <section class="admin-panel"><h3>منابع ثبت‌شده</h3><div id="admin-source-list" class="admin-news-list"></div></section>
+        </section>
+        <section class="admin-view" id="admin-view-reports" data-admin-section="reports" aria-labelledby="reports-title" hidden>
+          <div class="panel-heading"><h2 id="reports-title">گزارش‌ها</h2></div>
+          <section class="admin-panel"><h3>گردآوری</h3><div id="admin-collection-logs" class="admin-activity-list"></div></section>
+          <section class="admin-panel"><h3>پردازش</h3><div id="admin-processing-logs" class="admin-activity-list"></div></section>
+          <section class="admin-panel"><h3>انتشار</h3><div id="admin-publication-logs" class="admin-activity-list"></div></section>
+          <section class="admin-panel"><h3>تکراری‌ها</h3><div id="admin-duplicate-logs" class="admin-activity-list"></div></section>
+        </section>
         <section class="admin-view" id="admin-view-activity" data-admin-section="activity" aria-labelledby="activity-title" hidden>
           <div class="panel-heading"><h2 id="activity-title">گزارش فعالیت‌ها</h2></div>
           <div class="admin-panel"><p class="muted small">گزارش آزمایشی محلی؛ فقط عملیات ثبت‌شده در همین مرورگر را نشان می‌دهد.</p><div id="admin-activity-list" class="admin-activity-list"></div></div>

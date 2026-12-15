@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hasPermission, PERMISSIONS } from "../js/permissions.js";
+import { getAdminNavViews, hasPermission, PERMISSIONS } from "../js/permissions.js";
 
 test("admin has full content and administration permissions", () => {
   for (const permission of Object.values(PERMISSIONS)) {
@@ -22,4 +22,10 @@ test("manager can manage and publish news but cannot delete or manage sensitive 
 test("unknown roles do not receive permissions", () => {
   assert.equal(hasPermission("user", PERMISSIONS.NEWS_CREATE), false);
   assert.equal(hasPermission("unknown", PERMISSIONS.SETTINGS_MANAGE), false);
+});
+
+test("admin and manager navigation expose the editorial sections for their role", () => {
+  assert.deepEqual(getAdminNavViews("admin"), ["overview", "news", "sources", "reports", "activity", "staff"]);
+  assert.deepEqual(getAdminNavViews("manager"), ["overview", "news", "reports", "activity"]);
+  assert.deepEqual(getAdminNavViews("unknown"), []);
 });

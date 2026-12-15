@@ -1,6 +1,6 @@
 import {
   applyNewsPatch, categoryName, diffNews, formatDate, formatNumber, getCategories,
-  getPublicNews, loadNews, validateNews
+  getNewsBackend, getPublicNews, loadAdminNews, loadNews, validateNews
 } from "./news.js";
 import { getNewsPage } from "./search.js";
 import { removeFavorite, toggleFavorite } from "./favorites.js";
@@ -10,6 +10,7 @@ import { createUserDashboardModel } from "./dashboard.js";
 import { requireStaff } from "./auth-guard.js";
 import { PERMISSIONS } from "./permissions.js";
 import { STAFF_ACCOUNTS_KEY } from "./staff-auth.js";
+import { bootstrapServerStaff } from "./server-api.js";
 import {
   CATEGORY_CONFIG_KEY, INTERESTS_KEY, READING_HISTORY_KEY, SITE_SETTINGS_KEY, userData
 } from "./user-data.js";
@@ -24,6 +25,10 @@ let baseNews = [];
 let currentPage = 1;
 let toastTimer;
 let themeTransitionTimer;
+
+function activeSiteSettings() {
+  return globalThis.__AI_RADAR_SETTINGS || userData.getSiteSettings();
+}
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -110,7 +115,7 @@ function buildHeader() {
   const logo = element("span", "brand-mark", "AI");
   brand.append(logo);
   const brandName = element("span", "brand-name");
-  const settings = userData.getSiteSettings();
+  const settings = activeSiteSettings();
   brandName.append(element("strong", "", settings.title), element("small", "", "رادار هوش مصنوعی"));
   brand.append(brandName);
   const nav = element("nav", "navTopBar");
@@ -190,7 +195,7 @@ function applyTheme(theme) {
 }
 
 export function applySiteSettings() {
-  const settings = userData.getSiteSettings();
+  const settings = activeSiteSettings();
   document.querySelectorAll(".brand-name strong").forEach((name) => {
     name.textContent = settings.title;
   });
@@ -208,7 +213,7 @@ function buildFooter() {
   const logoMark = element("span", "brand-mark", "AI");
   logoMark.setAttribute("aria-hidden", "true");
   const brandName = element("span", "brand-name");
-  const settings = userData.getSiteSettings();
+  const settings = activeSiteSettings();
   brandName.append(element("strong", "", settings.title), element("small", "", "رادار هوش مصنوعی"));
   logo.append(logoMark, brandName);
   const categories = element("nav", "footer-categories");
@@ -306,6 +311,9 @@ function makeNewsCard(article, options = {}) {
   categoryBadge.dataset.category = article.category;
   metaTags.append(categoryBadge);
   if (article.featured) metaTags.append(element("span", "featured-tag", "ویژه"));
+  if (article.isSample) metaTags.append(element("span", "featured-tag", "نمونه"));
+  if (article.region === "iran") metaTags.append(element("span", "category-tag", "ایران"));
+  if (article.region === "international") metaTags.append(element("span", "category-tag", "بین‌المللی"));
   meta.append(metaTags, element("time", "", formatDate(article.date)));
   const title = makeArticleLink(article);
   const titleRow = element("div", "news-title-row");
@@ -407,11 +415,12 @@ function renderPagination(container, current, total, onChange) {
   container.append(previous, label, next);
 }
 
-function syncUrl({ query, category, order, page: pageNumber }) {
+function syncUrl({ query, category, region = "all", order, page: pageNumber }) {
   if (page !== "news") return;
   const params = new URLSearchParams();
   if (query.trim()) params.set("q", query.trim());
   if (category !== "all") params.set("category", category);
+  if (region !== "all") params.set("region", region);
   if (order !== "newest") params.set("sort", order);
   if (pageNumber > 1) params.set("page", String(pageNumber));
   const search = params.toString();
@@ -427,6 +436,7 @@ function renderLatest({ focusList = false } = {}) {
   const filters = {
     query: document.querySelector("#news-search")?.value ?? "",
     category: document.querySelector("#category-filter")?.value ?? "all",
+    region: document.querySelector("#region-filter")?.value ?? "all",
     order: document.querySelector("#sort-order")?.value ?? "newest",
     page: currentPage
   };
@@ -491,7 +501,7 @@ function renderArticle() {
   const id = new URLSearchParams(window.location.search).get("id");
   const article = getPublicNews(news).find((item) => item.id === id);
   if (!article) {
-    document.title = `خبر پیدا نشد | ${userData.getSiteSettings().title}`;
+    document.title = `خبر پیدا نشد | ${activeSiteSettings().title}`;
     container.append(emptyState("این خبر در دسترس نیست.", "ممکن است حذف شده باشد یا پیوند آن معتبر نباشد.", "news.html", "بازگشت به خبرها"));
     return;
   }
@@ -502,7 +512,7 @@ function renderArticle() {
       showToast(error.message, "error");
     }
   }
-  document.title = `${article.title} | ${userData.getSiteSettings().title}`;
+  document.title = `${article.title} | ${activeSiteSettings().title}`;
   document.querySelector('meta[name="description"]')?.setAttribute("content", article.summary);
   const favorites = getFavorites();
   const title = element("h1", "article-title", article.title);
@@ -519,6 +529,22 @@ function renderArticle() {
   const summary = element("p", "article-lead", article.summary);
   const actions = element("div", "article-actions");
   actions.append(makeFavoriteButton(article, favorites));
+  const share = element("button", "button button-outline", "اشتراک‌گذاری");
+  share.type = "button";
+  share.addEventListener("click", async () => {
+    const payload = { title: article.title, url: window.location.href };
+    try {
+      if (navigator.share) {
+        await navigator.share(payload);
+        return;
+      }
+      await navigator.clipboard.writeText(payload.url);
+      showToast("پیوند خبر کپی شد.");
+    } catch (error) {
+      if (error?.name !== "AbortError") showToast("اشتراک‌گذاری در این مرورگر انجام نشد.", "error");
+    }
+  });
+  actions.append(share);
   const backLink = element("a", "button button-outline", "بازگشت به خبرها");
   backLink.href = "news.html";
   actions.append(backLink);
@@ -532,8 +558,16 @@ function renderArticle() {
   }
   const content = element("div", "article-copy");
   article.content.split(/\n{2,}/).filter(Boolean).forEach((paragraph) => content.append(element("p", "", paragraph)));
-  const note = element("aside", "sample-notice", "توجه: این مطلب و پیوند منبع برای نمایش رابط کاربری تهیه شده‌اند و گزارش واقعی یا تأییدشده نیستند.");
+  const noteText = article.isSample
+    ? "توجه: این مطلب نمونه است و گزارش تأییدشده محسوب نمی‌شود."
+    : article.aiGenerated
+      ? "عنوان و خلاصه با کمک هوش مصنوعی و فقط از متن منبع تهیه شده‌اند. این صفحه بازنشر کامل مقاله نیست؛ متن اصلی در پیوند منبع است."
+      : "این صفحه خلاصه و انتساب منبع را نشان می‌دهد، نه متن کامل مقاله. برای زمینهٔ اصلی پیوند منبع را ببینید.";
+  const note = element("aside", "sample-notice", noteText);
   container.append(meta, title, image, summary, actions, content, note);
+  if (getNewsBackend() === "sqlite") {
+    fetch(`/api/public/articles/${encodeURIComponent(article.id)}/view`, { method: "POST", credentials: "same-origin" }).catch(() => {});
+  }
   renderRelated(article);
 }
 
@@ -541,7 +575,10 @@ function renderRelated(article) {
   const container = document.querySelector("#related-news");
   if (!container) return;
   container.replaceChildren();
-  const related = getPublicNews(news).filter((item) => item.id !== article.id && item.category === article.category).slice(0, 3);
+  const sameCategory = getPublicNews(news).filter((item) => item.id !== article.id && item.category === article.category);
+  const related = (article.region
+    ? [...sameCategory.filter((item) => item.region === article.region), ...sameCategory.filter((item) => item.region !== article.region)]
+    : sameCategory).slice(0, 3);
   if (!related.length) {
     container.append(emptyState("خبر مرتبط دیگری نداریم.", "دسته‌بندی‌های دیگر را در فهرست خبرها ببینید.", "news.html", "رفتن به خبرها"));
     return;
@@ -597,6 +634,10 @@ function setupNewsFilters() {
     currentPage = 1;
     renderLatest();
   });
+  document.querySelector("#region-filter")?.addEventListener("change", () => {
+    currentPage = 1;
+    renderLatest();
+  });
 }
 
 function setupHome() {
@@ -620,6 +661,9 @@ function setupNewsPage() {
   }
   document.querySelector("#news-search").value = params.get("q") ?? "";
   document.querySelector("#sort-order").value = params.get("sort") === "oldest" ? "oldest" : "newest";
+  const region = params.get("region");
+  const regionFilter = document.querySelector("#region-filter");
+  if (regionFilter && (region === "iran" || region === "international")) regionFilter.value = region;
   const requestedPage = Number(params.get("page"));
   currentPage = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   setupNewsFilters();
@@ -628,6 +672,7 @@ function setupNewsPage() {
 
 // خبرهای نمایش‌داده‌شده = news.json + تفاوت‌های محلی (با مهاجرت قالب قدیمی و بازگشت امن در صورت خرابی).
 function computeLocalNews() {
+  if (getNewsBackend() === "sqlite") return baseNews;
   try {
     let patch = getNewsPatch();
     if (patch === null) {
@@ -911,7 +956,21 @@ function setupStorageSync() {
   });
 }
 
+async function loadServerSettings() {
+  try {
+    const response = await fetch("/api/public/settings", { headers: { Accept: "application/json" } });
+    if (!response.ok) return;
+    const body = await response.json();
+    if (body?.backend === "sqlite" && body.settings?.title && body.settings?.description) {
+      globalThis.__AI_RADAR_SETTINGS = body.settings;
+    }
+  } catch {
+    /* اجرای ایستا بدون سرور */
+  }
+}
+
 async function initialize() {
+  await loadServerSettings();
   buildHeader();
   buildFooter();
   applySiteSettings();
@@ -926,8 +985,10 @@ async function initialize() {
     setupAuthPage();
     return;
   }
+  let serverStaff = false;
   if (page === "admin") {
     try {
+      serverStaff = await bootstrapServerStaff();
       if (!requireStaff(PERMISSIONS.DASHBOARD_ACCESS)) return;
     } catch (error) {
       renderAdminBlocked(error.message);
@@ -935,8 +996,13 @@ async function initialize() {
     }
   }
   try {
-    baseNews = await loadNews();
-    news = computeLocalNews();
+    if (serverStaff) {
+      baseNews = await loadAdminNews();
+      news = baseNews;
+    } else {
+      baseNews = await loadNews();
+      news = computeLocalNews();
+    }
     if (page === "home") setupHome();
     if (page === "news") setupNewsPage();
     if (page === "article") renderArticle();
@@ -952,6 +1018,13 @@ async function initialize() {
 
 export function getCurrentNews() {
   return news;
+}
+
+export function adoptServerNews(updatedNews) {
+  validateNews(updatedNews);
+  baseNews = updatedNews;
+  news = updatedNews;
+  rerenderForNews();
 }
 
 export function replaceNews(updatedNews) {

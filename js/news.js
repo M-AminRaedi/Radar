@@ -18,7 +18,39 @@ export function getCategories() {
   return getManagedCategories(userData.getCategoryConfiguration(), CATEGORIES);
 }
 
+let newsBackend = "file";
+
+export function getNewsBackend() {
+  return newsBackend;
+}
+
 export async function loadNews() {
+  try {
+    const response = await fetch("/api/public/news", { headers: { Accept: "application/json" } });
+    if (response.ok) {
+      const body = await response.json();
+      if (body?.backend === "sqlite" && Array.isArray(body.articles)) {
+        newsBackend = "sqlite";
+        const articles = [...body.articles];
+        let offset = articles.length;
+        const total = Number.isInteger(body.total) ? body.total : articles.length;
+        while (offset < total && offset < 500) {
+          const next = await fetch(`/api/public/news?limit=100&offset=${offset}`, { headers: { Accept: "application/json" } });
+          if (!next.ok) break;
+          const page = await next.json();
+          if (!Array.isArray(page.articles) || !page.articles.length) break;
+          articles.push(...page.articles);
+          offset += page.articles.length;
+        }
+        return validateNews(articles);
+      }
+    } else if (response.status !== 404) {
+      throw new Error(`بارگیری خبرها از سرور ناموفق بود (HTTP ${response.status}).`);
+    }
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+  }
+  newsBackend = "file";
   const response = await fetch("data/news.json");
   if (!response.ok) {
     throw new Error(`بارگیری خبرهای نمونه ناموفق بود (HTTP ${response.status}).`);
@@ -26,6 +58,33 @@ export async function loadNews() {
   const news = await response.json();
   validateNews(news);
   return news;
+}
+
+export async function loadAdminNews() {
+  const articles = [];
+  let offset = 0;
+  let total = 1;
+  while (offset < total && offset < 500) {
+    const response = await fetch(`/api/admin/articles?limit=100&offset=${offset}`, {
+      credentials: "same-origin",
+      headers: { Accept: "application/json" }
+    });
+    if (!response.ok) {
+      let message = `بارگیری خبرهای مدیریت ناموفق بود (HTTP ${response.status}).`;
+      try {
+        const body = await response.json();
+        if (body?.message) message = body.message;
+      } catch { /* پاسخ JSON نیست */ }
+      throw new Error(message);
+    }
+    const body = await response.json();
+    articles.push(...body.articles);
+    total = Number.isInteger(body.total) ? body.total : articles.length;
+    if (!body.articles.length) break;
+    offset += body.articles.length;
+  }
+  newsBackend = "sqlite";
+  return validateNews(articles);
 }
 
 export function isValidImageSource(value) {
@@ -69,8 +128,15 @@ export function validateNews(news) {
     if (!getCategories().some((category) => category.id === article.category)) {
       throw new Error(`دسته‌بندی خبر ${article.id} معتبر نیست.`);
     }
-    if (article.status !== undefined && !["draft", "published"].includes(article.status)) {
+    const statuses = ["draft", "published", "fetched", "pending_processing", "processing", "pending_review", "approved", "rejected", "failed"];
+    if (article.status !== undefined && !statuses.includes(article.status)) {
       throw new Error(`وضعیت خبر ${article.id} معتبر نیست.`);
+    }
+    if (article.region !== undefined && !["iran", "international"].includes(article.region)) {
+      throw new Error(`منطقهٔ خبر ${article.id} معتبر نیست.`);
+    }
+    if (article.aiGenerated !== undefined && typeof article.aiGenerated !== "boolean") {
+      throw new Error(`نشانهٔ تولید هوش مصنوعی در خبر ${article.id} معتبر نیست.`);
     }
     if (article.author !== undefined && typeof article.author !== "string") {
       throw new Error(`نویسندهٔ خبر ${article.id} معتبر نیست.`);
@@ -116,7 +182,7 @@ export function searchNews(news, query) {
   const normalized = normalizeText(query);
   if (!normalized) return [...news];
   return news.filter((article) =>
-    [article.title, article.summary, article.content]
+    [article.title, article.summary, article.content, ...(Array.isArray(article.keywords) ? article.keywords : [])]
       .some((value) => normalizeText(value).includes(normalized))
   );
 }
@@ -146,8 +212,10 @@ export function categoryName(categoryId) {
   return getCategories().find((category) => category.id === categoryId)?.name ?? "بدون دسته‌بندی";
 }
 
+const STORED_STATUSES = new Set(["draft", "published", "fetched", "pending_processing", "processing", "pending_review", "approved", "rejected", "failed"]);
+
 export function getNewsStatus(article) {
-  return article?.status === "draft" ? "draft" : "published";
+  return STORED_STATUSES.has(article?.status) ? article.status : "published";
 }
 
 export function getPublicNews(news) {

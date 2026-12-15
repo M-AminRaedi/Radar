@@ -9,7 +9,9 @@ export const PERMISSIONS = Object.freeze({
   STAFF_MANAGE: "staff:manage",
   SETTINGS_MANAGE: "settings:manage",
   ACTIVITY_VIEW: "activity:view",
-  NEWS_RESET: "news:reset"
+  NEWS_RESET: "news:reset",
+  SOURCES_MANAGE: "sources:manage",
+  REPORTS_VIEW: "reports:view"
 });
 
 const ROLE_PERMISSIONS = Object.freeze({
@@ -19,10 +21,20 @@ const ROLE_PERMISSIONS = Object.freeze({
     PERMISSIONS.NEWS_CREATE,
     PERMISSIONS.NEWS_UPDATE,
     PERMISSIONS.NEWS_PUBLISH,
-    PERMISSIONS.ACTIVITY_VIEW
+    PERMISSIONS.ACTIVITY_VIEW,
+    PERMISSIONS.REPORTS_VIEW
   ])
+});
+
+const ADMIN_NAV_VIEWS = Object.freeze({
+  admin: ["overview", "news", "sources", "reports", "activity", "staff"],
+  manager: ["overview", "news", "reports", "activity"]
 });
 
 export function hasPermission(role, permission) {
   return ROLE_PERMISSIONS[role]?.has(permission) ?? false;
+}
+
+export function getAdminNavViews(role) {
+  return [...(ADMIN_NAV_VIEWS[role] ?? [])];
 }

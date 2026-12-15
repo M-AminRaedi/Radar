@@ -1,4 +1,5 @@
 import { ADMIN_USERS } from "./config/admin-config.js";
+import { api } from "./server-api.js";
 
 export const STAFF_SESSION_KEY = "ai-radar-staff-session-v1";
 export const STAFF_ACCOUNTS_KEY = "ai-radar-local-staff-accounts-v1";
@@ -115,6 +116,13 @@ export function createStaffAuth(options = {}) {
   }
 
   function getStaffUser() {
+    if (globalThis.__AI_RADAR_SERVER === true) {
+      const serverUser = globalThis.__AI_RADAR_SERVER_USER;
+      if (!serverUser || (serverUser.role !== "admin" && serverUser.role !== "manager") || typeof serverUser.email !== "string") {
+        return null;
+      }
+      return { email: serverUser.email, role: serverUser.role };
+    }
     const session = readSession();
     if (!session) return null;
     if (session.expiresAt <= now()) {
@@ -143,6 +151,9 @@ export function createStaffAuth(options = {}) {
     }
 
     const configuredAccounts = getAccounts();
+    if (!configuredAccounts.length) {
+      throw new StaffAuthError("ورود کارکنان فقط از طریق سرور انجام می‌شود. گذرواژه داخل فایل‌های سایت قرار ندارد.");
+    }
     const account = Array.isArray(configuredAccounts)
       ? configuredAccounts.find((item) => normalizeEmail(item?.email) === cleanEmail)
       : null;
@@ -167,7 +178,15 @@ export function createStaffAuth(options = {}) {
     return { email: cleanEmail, role: account.role };
   }
 
-  function signOut() {
+  async function signOut() {
+    if (globalThis.__AI_RADAR_SERVER === true) {
+      globalThis.__AI_RADAR_SERVER_USER = null;
+      try {
+        await api("/api/auth/logout", { method: "POST" });
+      } catch {
+        /* خروج محلی ادامه پیدا می‌کند */
+      }
+    }
     clearSession();
   }
 

@@ -1,4 +1,5 @@
 import { staffAuth } from "./staff-auth.js";
+import { detectServer, api } from "./server-api.js";
 
 export function setupStaffLogin() {
   const form = document.querySelector("#staff-auth-form");
@@ -38,9 +39,17 @@ export function setupStaffLogin() {
     const data = new FormData(form);
     submit.disabled = true;
     form.setAttribute("aria-busy", "true");
-    showStatus("در حال بررسی حساب آزمایشی…", "info");
+    const server = await detectServer();
+    showStatus(server ? "در حال بررسی حساب سرور…" : "در حال بررسی حساب آزمایشی…", "info");
     try {
-      await staffAuth.signInWithPassword(data.get("email"), data.get("password"));
+      if (server) {
+        await api("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ email: data.get("email"), password: data.get("password") })
+        });
+      } else {
+        await staffAuth.signInWithPassword(data.get("email"), data.get("password"));
+      }
       window.location.replace("admin.html");
     } catch (error) {
       showStatus(error.message, "error");

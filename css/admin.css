@@ -68,6 +68,7 @@
 .admin-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .admin-heading h1 { margin: 3px 0; font-size: 28px; }
 .admin-identity { margin: 2px 0 0; color: var(--text-muted); font-size: 12px; direction: ltr; text-align: right; }
+.admin-access-note { margin: 5px 0 0; color: var(--text-secondary); font-size: 12px; }
 .admin-page > .admin-notice { border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-secondary); background: var(--surface); }
 .admin-shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; gap: 18px; }
 .admin-sidebar { position: sticky; top: 16px; display: grid; gap: 4px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-sm); }
