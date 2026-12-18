@@ -9,7 +9,13 @@
     "test": "node --test tests/*.mjs tests/server/*.test.mjs",
     "db:backup": "node server/scripts/db-tool.mjs backup",
     "db:verify": "node server/scripts/db-tool.mjs verify",
-    "db:restore": "node server/scripts/db-tool.mjs restore"
+    "db:restore": "node server/scripts/db-tool.mjs restore",
+    "build:css": "tailwindcss -c tailwind.config.js -i input.css -o tailwind.css --minify",
+    "build": "npm run build:css",
+    "watch": "tailwindcss -c tailwind.config.js -i input.css -o tailwind.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.19"
   },
   "engines": {
     "node": ">=22.13"

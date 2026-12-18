@@ -1,45 +1,45 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#101b35">
-    <meta name="robots" content="noindex, nofollow">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
-    <title>ورود مدیر | AI Radar</title>
-    <script src="js/theme-init.js"></script>
-    <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/responsive.css">
-    <script type="module" src="js/staff-login.js"></script>
-  </head>
-  <body class="auth-page-body">
-    <main class="auth-page wrap">
-      <section class="auth-page-card" aria-labelledby="staff-auth-title">
-        <a class="auth-back-link" href="index.html">← بازگشت به سایت</a>
-        <div class="auth-page-heading">
-          <span class="eyebrow">ورود کارکنان</span>
-          <h1 id="staff-auth-title">ورود مدیر و مدیر محتوا</h1>
-          <p>با سرور Node، نشست یک کوکی HttpOnly به نام radar_session است و هشت ساعت اعتبار دارد. گذرواژه در مرورگر ذخیره نمی‌شود. بدون سرور، ورود کارکنان غیرفعال است.</p>
-        </div>
-        <form class="auth-form" id="staff-auth-form">
-          <label class="auth-field" for="staff-email">
+
+<html class="scroll-smooth scroll-pt-24 font-sans" dir="rtl" lang="fa">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#101b35" name="theme-color"/>
+<meta content="noindex, nofollow" name="robots"/>
+<meta content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" http-equiv="Content-Security-Policy"/>
+<title>ورود مدیر | AI Radar</title>
+<script src="js/theme-init.js"></script>
+<link href="assets/icons/radar.svg" rel="icon" type="image/svg+xml"/>
+<script src="js/staff-login.js" type="module"></script>
+<link href="tailwind.css" rel="stylesheet"/>
+</head>
+<body class="m-0 min-w-[320px] bg-page text-base leading-[1.8] text-ink" data-ui="auth-page-body">
+<main class="grid min-h-screen place-items-center py-11 sm-down:pb-10 sm-down:pt-[26px] mx-auto w-[min(var(--content-width),calc(100%-48px))] sm-down:w-[min(calc(100%-30px),500px)]" data-ui="auth-page wrap">
+<section aria-labelledby="staff-auth-title" class="w-[min(100%,520px)] rounded-ui-lg border border-line bg-surface p-[clamp(22px,5vw,36px)] shadow-soft sm-down:rounded-ui-md sm-down:p-5" data-ui="auth-page-card">
+<a class="inline-flex min-h-9 items-center text-[13px] font-[650] text-primary" data-ui="auth-back-link" href="index.html">← بازگشت به سایت</a>
+<div class="mt-4" data-ui="auth-page-heading">
+<span class="inline-flex items-center gap-2 text-xs font-[750] tracking-[.02em] text-cyan-text" data-ui="eyebrow">ورود کارکنان</span>
+<h1 class="mt-1.5 text-2xl font-bold leading-snug tracking-tight text-ink" id="staff-auth-title">ورود مدیر و مدیر محتوا</h1>
+<p class="mt-2 text-sm leading-normal text-ink-soft">با سرور Node، نشست یک کوکی HttpOnly به نام radar_session است و هشت ساعت اعتبار دارد. گذرواژه در مرورگر ذخیره نمی‌شود. بدون سرور، ورود کارکنان غیرفعال است.</p>
+</div>
+<form class="mt-5 grid gap-3.5" data-ui="auth-form" id="staff-auth-form">
+<label class="grid gap-1.5 text-[15px] font-[650] text-ink" data-ui="auth-field" for="staff-email">
             ایمیل سازمانی
-            <input id="staff-email" name="email" type="email" autocomplete="username" required>
-          </label>
-          <div class="auth-field">
-            <label for="staff-password">گذرواژه</label>
-            <div class="auth-password-control">
-              <input id="staff-password" name="password" type="password" autocomplete="current-password" required>
-              <button class="auth-password-toggle" id="toggle-staff-password" type="button" aria-label="نمایش گذرواژه" aria-pressed="false">نمایش</button>
-            </div>
-          </div>
-          <button class="button button-primary auth-submit" type="submit">ورود به داشبورد مدیریت</button>
-          <p id="staff-auth-status" class="auth-status" role="status" aria-live="polite" aria-atomic="true"></p>
-        </form>
-        <p class="auth-note">در حالت سرور، خروج کوکی نشست را باطل می‌کند. علاقه‌مندی و تاریخچهٔ مطالعهٔ بازدیدکنندگان فقط در همین مرورگر می‌ماند و روی سرور ذخیره نمی‌شود.</p>
-      </section>
-    </main>
-    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  </body>
+            <input autocomplete="username" class="min-h-12 w-full rounded-ui-sm border border-line bg-surface px-[13px] py-2.5 outline-none focus:border-primary focus:shadow-focus invalid:border-danger" id="staff-email" name="email" required="" type="email"/>
+</label>
+<div class="grid gap-1.5 text-[15px] font-[650] text-ink" data-ui="auth-field">
+<label for="staff-password">گذرواژه</label>
+<div class="relative" data-ui="auth-password-control">
+<input autocomplete="current-password" class="min-h-12 w-full rounded-ui-sm border border-line bg-surface px-[13px] py-2.5 outline-none focus:border-primary focus:shadow-focus invalid:border-danger pe-[78px]" id="staff-password" name="password" required="" type="password"/>
+<button aria-label="نمایش گذرواژه" aria-pressed="false" class="absolute end-2 top-1/2 min-h-[34px] min-w-[58px] -translate-y-1/2 rounded-[7px] border-0 bg-surface-alt px-2 py-[3px] text-xs font-bold text-primary" data-ui="auth-password-toggle" id="toggle-staff-password" type="button">نمایش</button>
+</div>
+</div>
+<button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 bg-btn-primary text-btn-primary-text hover:bg-primary-hover w-full disabled:cursor-wait disabled:opacity-[.65]" data-ui="button button-primary auth-submit" type="submit">ورود به داشبورد مدیریت</button>
+<p aria-atomic="true" aria-live="polite" class="rounded-[9px] px-3 py-2.5 text-[13px] empty:hidden" data-ui="auth-status" id="staff-auth-status" role="status"></p>
+</form>
+<p class="mt-2 text-xs text-ink-muted" data-ui="auth-note">در حالت سرور، خروج کوکی نشست را باطل می‌کند. علاقه‌مندی و تاریخچهٔ مطالعهٔ بازدیدکنندگان فقط در همین مرورگر می‌ماند و روی سرور ذخیره نمی‌شود.</p>
+</section>
+</main>
+<div aria-atomic="true" aria-live="polite" class="fixed bottom-5 right-5 z-50 grid gap-2 sm-down:bottom-3 sm-down:left-3 sm-down:right-3" data-ui="toast-region" id="toast-region"></div>
+</body>
 </html>

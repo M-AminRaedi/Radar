@@ -2,7 +2,7 @@ import { PERMISSIONS } from "../../js/permissions.js";
 import { asyncRoute, httpError } from "../utils/http-errors.js";
 import { requireCsrf, requirePermission } from "../middleware/auth.js";
 import { hasPermission } from "../../js/permissions.js";
-import { hashPassword } from "../utils/passwords.js";
+import { hashPassword, isValidStaffPassword } from "../utils/passwords.js";
 import { plainText } from "../utils/text.js";
 import { parseFeed } from "../services/rss.js";
 import { fetchPublicText } from "../utils/ssrf.js";
@@ -17,6 +17,16 @@ import { processArticle, processQueue, retryArticle } from "../services/pipeline
 
 function actor(req) {
   return req.user.email;
+}
+
+const SQLITE_CONSTRAINT_UNIQUE = 2067;
+const STAFF_EMAIL_CONFLICT = "این ایمیل قبلاً ثبت شده است.";
+
+function emailConflict(error) {
+  if (error?.errcode === SQLITE_CONSTRAINT_UNIQUE) {
+    return httpError(409, STAFF_EMAIL_CONFLICT);
+  }
+  return error;
 }
 
 function recordAdminEvent(req, action, target, detail) {
@@ -208,15 +218,19 @@ export function adminRoutes(router) {
     const email = String(req.body?.email || "").trim().toLowerCase();
     const password = String(req.body?.password || "");
     const role = req.body?.role === "admin" ? "admin" : "manager";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || password.length < 8) {
-      throw httpError(400, "ایمیل یا گذرواژهٔ کارکنان معتبر نیست.");
-    }
-    if (req.app.locals.db.prepare("SELECT id FROM users WHERE email = ?").get(email)) {
-      throw httpError(409, "این ایمیل قبلاً ثبت شده است.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw httpError(400, "ایمیل کارکنان معتبر نیست.");
+    if (!isValidStaffPassword(password)) throw httpError(400, "گذرواژه باید بین ۸ تا ۲۰۰ نویسه باشد.");
+    if (req.app.locals.db.prepare("SELECT id FROM users WHERE lower(email) = ?").get(email)) {
+      throw httpError(409, STAFF_EMAIL_CONFLICT);
     }
     const timestamp = new Date().toISOString();
-    const result = req.app.locals.db.prepare(`INSERT INTO users (email, password_hash, display_name, role_id, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?)`).run(email, await hashPassword(password), plainText(req.body?.displayName, 60) || email, role, timestamp, timestamp);
+    let result;
+    try {
+      result = req.app.locals.db.prepare(`INSERT INTO users (email, password_hash, display_name, role_id, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?)`).run(email, await hashPassword(password), plainText(req.body?.displayName, 60) || email, role, timestamp, timestamp);
+    } catch (error) {
+      throw emailConflict(error);
+    }
     recordAdminEvent(req, "create-staff", email, role);
     res.status(201).json({ id: Number(result.lastInsertRowid), email, role });
   }));
@@ -228,16 +242,25 @@ export function adminRoutes(router) {
     const password = String(req.body?.password || "");
     const user = req.app.locals.db.prepare("SELECT id, role_id FROM users WHERE email = ?").get(email);
     if (!user) throw httpError(404, "حساب کارکنان پیدا نشد.");
-    if (password && password.length < 8) throw httpError(400, "گذرواژه باید حداقل ۸ نویسه باشد.");
+    if (password && !isValidStaffPassword(password)) {
+      throw httpError(400, "گذرواژه باید بین ۸ تا ۲۰۰ نویسه باشد.");
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(nextEmail)) throw httpError(400, "ایمیل کارکنان معتبر نیست.");
+    if (req.app.locals.db.prepare("SELECT id FROM users WHERE lower(email) = ? AND id != ?").get(nextEmail, user.id)) {
+      throw httpError(409, STAFF_EMAIL_CONFLICT);
+    }
     if (user.role_id === "admin" && role !== "admin") {
       const admins = req.app.locals.db.prepare("SELECT COUNT(*) AS n FROM users WHERE role_id = 'admin'").get().n;
       if (admins <= 1) throw httpError(400, "آخرین مدیر اصلی را نمی‌توان تنزل داد.");
     }
     const timestamp = new Date().toISOString();
     const hash = password ? await hashPassword(password) : null;
-    req.app.locals.db.prepare(`UPDATE users SET email = ?, role_id = ?, display_name = ?, password_hash = COALESCE(?, password_hash), updated_at = ?
-      WHERE id = ?`).run(nextEmail, role, plainText(req.body?.displayName, 60) || nextEmail, hash, timestamp, user.id);
+    try {
+      req.app.locals.db.prepare(`UPDATE users SET email = ?, role_id = ?, display_name = ?, password_hash = COALESCE(?, password_hash), updated_at = ?
+        WHERE id = ?`).run(nextEmail, role, plainText(req.body?.displayName, 60) || nextEmail, hash, timestamp, user.id);
+    } catch (error) {
+      throw emailConflict(error);
+    }
     req.app.locals.db.prepare("DELETE FROM sessions WHERE user_id = ?").run(user.id);
     recordAdminEvent(req, "update-staff", nextEmail, role);
     res.json({ id: user.id, email: nextEmail, role });

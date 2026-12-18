@@ -1,3 +1,4 @@
+import { addUtilityClass, removeUtilityClass } from "./tailwind-utilities.js";
 import {
   CATEGORIES, categoryName, filterAdminNews, formatNumber, getCategories, getNewsStatus, isValidImageSource, loadAdminNews, validateNews
 } from "./news.js";
@@ -19,17 +20,22 @@ const form = document.querySelector("#news-form");
 const list = document.querySelector("#admin-news-list");
 const preview = document.querySelector("#news-preview");
 let selectedImage = "";
+let serverStats = null;
+let currentNewsPreset = "all";
+let currentNewsPage = 1;
+let staffSearchTerm = "";
 const currentStaff = staffAuth.getStaffUser();
 if (!currentStaff) throw new Error("نشست آزمایشی مدیر منقضی شده است.");
-document.querySelector("#staff-role-label").textContent = isServerMode()
+const staffRoleLabel = document.querySelector("#staff-role-label");
+staffRoleLabel.textContent = isServerMode()
   ? (currentStaff.role === "admin" ? "مدیر اصلی" : "مدیر محتوا")
   : (currentStaff.role === "admin" ? "مدیر اصلی · محلی" : "مدیر محتوا · محلی");
 document.querySelector("#staff-identity").textContent = currentStaff.email;
 const visibleAdminViews = new Set(getAdminNavViews(currentStaff.role));
 const staffAccessNote = document.querySelector("#staff-access-note");
 staffAccessNote.textContent = currentStaff.role === "admin"
-  ? "مدیر اصلی · منوی پنل شامل نمای کلی، خبرها، منابع، گزارش‌ها، فعالیت‌های سرور و کارکنان است."
-  : "مدیر محتوا · دسترسی به نمای کلی، خبرها، گزارش‌ها و فعالیت‌ها.";
+  ? "مدیر اصلی · دسترسی کامل به محتوای تحریریه و تنظیمات مدیریتی."
+  : "مدیر محتوا · مدیریت و انتشار خبرها، گزارش‌ها و رویدادهای تحریریه.";
 document.querySelectorAll("[data-admin-view]").forEach((item) => {
   item.hidden = !visibleAdminViews.has(item.dataset.adminView);
 });
@@ -37,24 +43,124 @@ document.querySelectorAll("[data-open-admin-view]").forEach((item) => {
   item.hidden = !visibleAdminViews.has(item.dataset.openAdminView);
 });
 if (!hasPermission(currentStaff.role, PERMISSIONS.NEWS_RESET) || isServerMode()) {
-  document.querySelector("#restore-news").classList.add("hidden");
+addUtilityClass(document.querySelector("#restore-news"), "hidden", "[display:none]");
 }
 if (isServerMode()) {
-  const notice = document.querySelector(".admin-notice");
-  if (notice) notice.textContent = "نشست و خبرها سمت سرور نگه داشته می‌شوند. خبر جمع‌آوری‌شده تا بازبینی مدیر منتشر نمی‌شود.";
-  const badge = document.querySelector(".local-badge");
-  if (badge) badge.textContent = "پایگاه SQLite";
-  document.querySelector("#staff-role-label").textContent = currentStaff.role === "admin" ? "مدیر اصلی · سرور" : "مدیر محتوا · سرور";
+  document.querySelectorAll("[data-local-only]").forEach((item) => { item.hidden = true; });
+  const notice = document.querySelector("[data-ui~='admin-notice']");
+  if (notice) notice.textContent = "اطلاعات مدیریتی سرور از پایگاه SQLite خوانده می‌شود؛ دسترسی‌ها در هر درخواست سمت سرور بررسی می‌شوند.";
+  staffRoleLabel.textContent = currentStaff.role === "admin" ? "مدیر اصلی · سرور" : "مدیر محتوا · سرور";
 }
 document.querySelectorAll("[data-permission]").forEach((item) => {
   if (!hasPermission(currentStaff.role, item.dataset.permission)) item.hidden = true;
 });
 
-function node(tag, className, text) {
+function node(tag, className, text, markers = "") {
   const result = document.createElement(tag);
   if (className) result.className = className;
+  if (markers) result.dataset.ui = markers;
   if (text !== undefined) result.textContent = text;
   return result;
+}
+
+function dateLabel(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium" }).format(date);
+}
+
+function dateTimeLabel(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
+function renderEmpty(container, title, description = "") {
+  container.replaceChildren();
+  const empty = node("div", "[display:grid] [justify-items:center] [gap:6px] [padding:28px_14px] [color:var(--text-secondary)] [text-align:center] [font-size:11px] [margin:0]", undefined, "admin-empty-state");
+  empty.append(node("strong", "", title));
+  if (description) empty.append(node("p", "", description));
+  container.append(empty);
+}
+
+function renderError(container, message) {
+  container.replaceChildren(node("p", "[padding:12px] [border:1px_solid_color-mix(in_srgb,_var(--danger)_22%,_var(--border))] [border-radius:6px] [color:var(--danger)] [background:color-mix(in_srgb,_var(--danger)_5%,_var(--surface))] [font-size:11px]", message, "admin-error-state"));
+}
+
+function renderTable(container, columns, rows, emptyMessage = "موردی برای نمایش نیست.") {
+  container.replaceChildren();
+  if (!rows.length) {
+    renderEmpty(container, emptyMessage);
+    return;
+  }
+  const scroll = node("div", "[width:100%] [overflow-x:auto] [border:1px_solid_var(--border)] [border-radius:7px] [scrollbar-width:thin]", undefined, "admin-table-scroll");
+  const table = node("table", "[width:100%] [border-collapse:separate] [border-spacing:0] [color:var(--primary)] [font-size:10px] [line-height:1.7] [text-align:right] [padding:9px_11px] [border-bottom:1px_solid_var(--border)] [background:color-mix(in_srgb,_var(--background)_48%,_var(--surface))] [font-weight:750] [white-space:nowrap] [min-width:78px] [vertical-align:middle] last:[border-bottom:0] hover:[background:color-mix(in_srgb,_var(--primary)_5%,_var(--surface))] hover:[text-decoration:underline] [@media(max-width:480px)]:[min-width:0] [@media(max-width:480px)]:[padding:8px]", undefined, "admin-table");
+  const head = node("thead");
+  const headingRow = node("tr");
+  columns.forEach((column) => {
+    const th = node("th", "", column.label);
+    th.scope = "col";
+    headingRow.append(th);
+  });
+  head.append(headingRow);
+  const body = node("tbody");
+  rows.forEach((cells) => {
+    const row = node("tr");
+    cells.forEach((value, index) => {
+      const cell = node("td");
+      if (columns[index]?.className) cell.className = columns[index].className;
+      if (value instanceof Node) cell.append(value);
+      else cell.textContent = value === undefined || value === null ? "—" : String(value);
+      row.append(cell);
+    });
+    body.append(row);
+  });
+  table.append(head, body);
+  scroll.append(table);
+  container.append(scroll);
+}
+
+function statusBadge(status) {
+  const statusStyles = {
+    published: ["منتشرشده", "[color:var(--success)] [background:color-mix(in_srgb,_var(--success)_10%,_var(--surface))]"],
+    pending_review: ["در انتظار بررسی", "[color:var(--warning)] [background:color-mix(in_srgb,_var(--warning)_11%,_var(--surface))]"],
+    draft: ["پیش‌نویس", "[color:var(--text-muted)] [background:var(--surface-secondary)]"],
+    rejected: ["ردشده", "[color:var(--danger)] [background:color-mix(in_srgb,_var(--danger)_9%,_var(--surface))]"],
+    processing: ["در حال پردازش", "[color:var(--info)] [background:color-mix(in_srgb,_var(--info)_9%,_var(--surface))]"],
+    pending_processing: ["در انتظار پردازش", "[color:var(--info)] [background:color-mix(in_srgb,_var(--info)_9%,_var(--surface))]"],
+    scheduled: ["زمان‌بندی‌شده", "[color:var(--info)] [background:color-mix(in_srgb,_var(--info)_9%,_var(--surface))]"],
+    fetched: ["دریافت‌شده", "[color:var(--info)] [background:color-mix(in_srgb,_var(--info)_9%,_var(--surface))]"],
+    approved: ["تأییدشده", "[color:var(--info)] [background:color-mix(in_srgb,_var(--info)_9%,_var(--surface))]"],
+    failed: ["ناموفق", "[color:var(--danger)] [background:color-mix(in_srgb,_var(--danger)_9%,_var(--surface))]"],
+    success: ["موفق", "[color:var(--success)] [background:color-mix(in_srgb,_var(--success)_10%,_var(--surface))]"],
+    error: ["خطا", "[color:var(--danger)] [background:color-mix(in_srgb,_var(--danger)_9%,_var(--surface))]"],
+    running: ["در حال اجرا", "[color:var(--info)] [background:color-mix(in_srgb,_var(--info)_9%,_var(--surface))]"],
+    pending: ["در صف", "[color:var(--warning)] [background:color-mix(in_srgb,_var(--warning)_11%,_var(--surface))]"],
+    done: ["انجام‌شده", "[color:var(--success)] [background:color-mix(in_srgb,_var(--success)_10%,_var(--surface))]"]
+  };
+  const [label, style] = statusStyles[status] || [status || "نامشخص", "[color:var(--text-muted)] [background:var(--surface-secondary)]"];
+  return node("span", `[display:inline-flex] [align-items:center] [gap:5px] [padding:3px_8px] [border-radius:999px] [font-size:10px] [font-weight:700] [white-space:nowrap] ${style}`, label, "status-badge");
+}
+
+function actionMenu(actions, label = "عملیات") {
+  const details = node("details", "[position:relative] [display:none] [min-width:34px] [padding:3px_8px] [border:1px_solid_var(--border)] [border-radius:5px] [color:var(--text-secondary)] [list-style:none] [cursor:pointer] [content:\"•••\"] [letter-spacing:1px]", undefined, "table-actions");
+  const summary = node("summary", "", "عملیات");
+  summary.setAttribute("aria-label", label);
+  const menu = node("div", "[position:absolute] [z-index:12] [inset-inline-end:0] [top:calc(100%_+_4px)] [min-width:150px] [display:grid] [gap:2px] [padding:5px] [border:1px_solid_var(--border)] [border-radius:7px] [background:var(--surface)] [box-shadow:var(--shadow-md)]", undefined, "table-actions-menu");
+  actions.forEach(({ label: actionLabel, onClick, danger = false, disabled = false }) => {
+    const button = node("button", `[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px]${danger ? "button-danger" : "button-quiet"}`, actionLabel, "button");
+    button.type = "button";
+    button.disabled = disabled;
+    button.addEventListener("click", () => {
+      details.open = false;
+      onClick();
+    });
+    menu.append(button);
+  });
+  details.append(summary, menu);
+  return details;
 }
 
 const notify = showToast;
@@ -105,115 +211,137 @@ function populateCategories() {
 }
 
 function updateStats(news) {
-  const published = news.filter((article) => getNewsStatus(article) === "published").length;
-  const categoryIds = new Set(getCategories().map((category) => category.id));
-  document.querySelector("#admin-total").textContent = String(news.length);
-  document.querySelector("#admin-published").textContent = String(published);
-  document.querySelector("#admin-drafts").textContent = String(news.length - published);
-  document.querySelector("#admin-categorized").textContent =
-    String(news.filter((article) => categoryIds.has(article.category)).length);
-  document.querySelector("#admin-user-count").textContent = "—";
   const setText = (id, value) => {
-    const node = document.querySelector(id);
-    if (node) node.textContent = value;
+    const element = document.querySelector(id);
+    if (element) element.textContent = String(value);
   };
-  setText("#admin-pending", formatNumber(news.filter((article) => getNewsStatus(article) === "pending_review").length));
-  setText("#admin-rejected", formatNumber(news.filter((article) => getNewsStatus(article) === "rejected").length));
-  setText("#admin-failed", formatNumber(news.filter((article) => getNewsStatus(article) === "failed").length));
-  if (!isServerMode()) return;
-  api("/api/admin/stats").then((stats) => {
-    setText("#admin-sources", formatNumber(stats.activeSources));
-    setText("#admin-last-collection", stats.lastSuccessfulCollection
-      ? new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(stats.lastSuccessfulCollection))
-      : "هنوز");
-    setText("#admin-processor", stats.processor === "running" ? "در حال اجرا" : "آماده");
-    setText("#admin-collected-today", formatNumber(stats.collectedToday));
-    setText("#admin-user-count", formatNumber(stats.users));
+  if (serverStats) {
+    setText("#admin-total", formatNumber(serverStats.total));
+    setText("#admin-published", formatNumber(serverStats.published));
+    setText("#admin-pending", formatNumber(serverStats.pendingReview));
+    setText("#admin-drafts", formatNumber(serverStats.drafts));
+    setText("#admin-rejected", formatNumber(serverStats.rejected));
+    setText("#admin-failed", formatNumber(serverStats.failed));
+    setText("#admin-sources", formatNumber(serverStats.activeSources));
+    setText("#admin-collected-today", `امروز: ${formatNumber(serverStats.collectedToday)}`);
+    setText("#admin-last-collection", dateTimeLabel(serverStats.lastSuccessfulCollection));
+    setText("#admin-ai-status", serverStats.aiConfigured
+      ? "سرویس هوشمند پیکربندی شده است."
+      : "سرویس هوشمند پیکربندی نشده؛ خبرها برای بازبینی نگه داشته می‌شوند.");
+    setText("#admin-processor", serverStats.processor === "running" ? "در حال پردازش" : "آماده");
     const daily = document.querySelector("#admin-daily-stats");
-    if (daily) {
-      daily.replaceChildren();
-      if (!stats.daily?.length) daily.append(node("p", "muted", "در شش روز اخیر خبر تازه‌ای جمع نشده است."));
-      else stats.daily.forEach((row) => daily.append(node("p", "", `${row.day}: ${formatNumber(row.n)} خبر`)));
-    }
-    const ai = document.querySelector("#admin-ai-status");
-    if (ai) ai.textContent = stats.aiConfigured ? "کلید سرویس هوشمند تنظیم شده است." : "کلید سرویس هوشمند تنظیم نشده؛ خلاصهٔ خام منبع برای بازبینی ذخیره می‌شود.";
-  }).catch((error) => notify(error.message, "error"));
+    daily.replaceChildren();
+    if (!serverStats.daily?.length) daily.append(node("p", "", "در شش روز اخیر خبر تازه‌ای جمع نشده است."));
+    else serverStats.daily.forEach((row) => daily.append(node("p", "", `${dateLabel(row.day)}: ${formatNumber(row.n)} خبر`)));
+    return;
+  }
+  const count = (status) => news.filter((article) => getNewsStatus(article) === status).length;
+  setText("#admin-total", formatNumber(news.length));
+  setText("#admin-published", formatNumber(count("published")));
+  setText("#admin-pending", formatNumber(count("pending_review")));
+  setText("#admin-drafts", formatNumber(count("draft")));
+  setText("#admin-rejected", formatNumber(count("rejected")));
+  setText("#admin-failed", formatNumber(count("failed")));
+  setText("#admin-sources", "—");
 }
 
 function renderList() {
   const news = getCurrentNews();
   updateStats(news);
-  list.replaceChildren();
   const visibleNews = filterAdminNews(news, {
     query: document.querySelector("#admin-search").value,
     category: document.querySelector("#admin-category-filter").value,
     status: document.querySelector("#admin-status-filter").value,
     order: document.querySelector("#admin-sort-order").value
   });
-  if (!visibleNews.length) {
-    list.append(node("p", "muted", news.length ? "خبری با این فیلترها پیدا نشد." : "هنوز خبری ثبت نشده است."));
+  const presetNews = currentNewsPreset === "scheduled"
+    ? visibleNews.filter((article) => getNewsStatus(article) === "approved" && article.scheduledAt)
+    : visibleNews;
+  const pageSize = Number(document.querySelector("#admin-page-size")?.value) || 25;
+  const pageCount = Math.max(1, Math.ceil(presetNews.length / pageSize));
+  currentNewsPage = Math.min(currentNewsPage, pageCount);
+  const pageNews = presetNews.slice((currentNewsPage - 1) * pageSize, currentNewsPage * pageSize);
+  const countLabel = document.querySelector("#admin-news-count");
+  if (countLabel) countLabel.textContent = `${formatNumber(presetNews.length)} خبر`;
+  if (!presetNews.length) {
+    renderEmpty(list, news.length ? "خبری با این فیلترها پیدا نشد." : "هنوز خبری ثبت نشده است.");
+    renderPagination(0, pageSize, pageCount);
     return;
   }
-  visibleNews.forEach((article) => {
-    const item = node("article", "admin-news-item");
-    const details = node("div", "admin-news-details");
-    details.append(node("strong", "", article.title));
+  const rows = pageNews.map((article) => {
     const status = getNewsStatus(article);
-    const statusLabel = STATUS_LABELS[status] || status;
-    details.append(node("span", "muted small", `${categoryName(article.category)} · ${article.date} · ${statusLabel}${article.featured ? " · ویژه" : ""}`));
-    if (article.reviewNote) details.append(node("span", "muted small", article.reviewNote));
-    if (article.duplicateOf) details.append(node("span", "muted small", "انتشار تا رفع تکرار مسدود است."));
-    const actions = node("div", "admin-item-actions");
-    const edit = node("button", "button button-quiet", "ویرایش");
-    edit.type = "button";
-    edit.addEventListener("click", () => fillForm(article));
-    actions.append(edit);
+    const scheduled = status === "approved" && Boolean(article.scheduledAt);
+    const title = node("div", "[min-width:180px] [max-width:350px] [color:var(--text-muted)] [font-weight:450] [display:block] [overflow:hidden] [text-overflow:ellipsis] [font-size:10px]", undefined, "table-primary");
+    title.append(node("strong", "", article.title));
+    const context = [article.originalTitle, article.reviewNote, article.duplicateOf ? "تکراری؛ انتشار مسدود است" : ""]
+      .filter(Boolean).join(" · ");
+    if (context) title.append(node("small", "", context));
+    const actions = [];
+    actions.push({ label: "ویرایش خبر", onClick: () => openArticleForm(article) });
     if (hasPermission(currentStaff.role, PERMISSIONS.NEWS_PUBLISH)) {
-      const publish = node("button", "button button-outline", status === "published" ? "انتقال به پیش‌نویس" : "انتشار");
-      publish.type = "button";
-      publish.addEventListener("click", () => changeNewsStatus(article, status === "published" ? "draft" : "published"));
-      actions.append(publish);
+      actions.push({
+        label: status === "published" ? "انتقال به پیش‌نویس" : "انتشار",
+        onClick: () => changeNewsStatus(article, status === "published" ? "draft" : "published")
+      });
       if (isServerMode() && ["pending_review", "approved", "draft"].includes(status)) {
-        const schedule = node("button", "button button-quiet", "زمان‌بندی");
-        schedule.type = "button";
-        schedule.addEventListener("click", () => scheduleArticle(article));
-        actions.append(schedule);
-        const approve = node("button", "button button-quiet", "تأیید بدون انتشار");
-        approve.type = "button";
-        approve.addEventListener("click", () => changeNewsStatus(article, "approved"));
-        actions.append(approve);
-        const reject = node("button", "button button-quiet", "رد");
-        reject.type = "button";
-        reject.addEventListener("click", () => changeNewsStatus(article, "rejected"));
-        actions.append(reject);
+        actions.push({ label: "زمان‌بندی انتشار", onClick: () => scheduleArticle(article) });
+        actions.push({ label: "تأیید بدون انتشار", onClick: () => changeNewsStatus(article, "approved") });
+        actions.push({ label: "رد خبر", onClick: () => changeNewsStatus(article, "rejected") });
       }
       if (isServerMode() && article.duplicateOf) {
-        const resolve = node("button", "button button-quiet", "رفع تکرار");
-        resolve.type = "button";
-        resolve.addEventListener("click", () => api(`/api/admin/articles/${article.id}/duplicate/clear`, { method: "POST" })
-          .then(async () => {
-            await reloadServerNews();
-            renderList();
-            notify("تعارض تکرار برداشته شد. خبر هنوز منتشر نشده است.");
-          }).catch((error) => notify(error.message, "error")));
-        actions.append(resolve);
+        actions.push({
+          label: "رفع نشان تکراری",
+          onClick: () => api(`/api/admin/articles/${article.id}/duplicate/clear`, { method: "POST" })
+            .then(async () => {
+              await reloadServerNews();
+              renderList();
+              notify("تعارض تکرار برداشته شد. خبر هنوز منتشر نشده است.");
+            }).catch((error) => notify(error.message, "error"))
+        });
       }
       if (isServerMode() && status === "failed") {
-        const retry = node("button", "button button-outline", "تلاش دوباره");
-        retry.type = "button";
-        retry.addEventListener("click", () => retryServerArticle(article.id));
-        actions.append(retry);
+        actions.push({ label: "تلاش دوباره", onClick: () => retryServerArticle(article.id) });
       }
     }
     if (hasPermission(staffAuth.getStaffUser()?.role, PERMISSIONS.NEWS_DELETE)) {
-      const remove = node("button", "button button-danger", "حذف");
-      remove.type = "button";
-      remove.addEventListener("click", () => deleteNews(article.id));
-      actions.append(remove);
+      actions.push({ label: "حذف خبر", danger: true, onClick: () => deleteNews(article.id) });
     }
-    item.append(details, actions);
-    list.append(item);
+    return [
+      title,
+      article.source,
+      categoryName(article.category),
+      statusBadge(scheduled ? "scheduled" : status),
+      scheduled ? dateTimeLabel(article.scheduledAt) : dateLabel(article.date),
+      dateLabel(article.collectedAt),
+      actionMenu(actions, `عملیات خبر ${article.title}`)
+    ];
   });
+  renderTable(list, [
+    { label: "عنوان و بازبینی", className: "[min-width:180px] [max-width:350px] [color:var(--text-muted)] [font-weight:450] [display:block] [overflow:hidden] [text-overflow:ellipsis] [font-size:10px]" },
+    { label: "منبع" },
+    { label: "دسته" },
+    { label: "وضعیت" },
+    { label: "تاریخ انتشار" },
+    { label: "ثبت در سامانه" },
+    { label: "عملیات", className: "[min-width:64px] [text-align:center]" }
+  ], rows);
+  renderPagination(presetNews.length, pageSize, pageCount);
+}
+
+function renderPagination(total, pageSize, pageCount) {
+  const container = document.querySelector("#admin-news-pagination");
+  if (!container) return;
+  container.replaceChildren();
+  if (total <= pageSize) return;
+  const previous = node("button", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [color:var(--text-secondary)] [background:var(--surface-secondary)] hover:[color:var(--text-primary)] hover:[background:var(--border)]", "صفحهٔ قبل", "button button-quiet");
+  previous.type = "button";
+  previous.disabled = currentNewsPage <= 1;
+  previous.addEventListener("click", () => { currentNewsPage -= 1; renderList(); });
+  const next = node("button", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [color:var(--text-secondary)] [background:var(--surface-secondary)] hover:[color:var(--text-primary)] hover:[background:var(--border)]", "صفحهٔ بعد", "button button-quiet");
+  next.type = "button";
+  next.disabled = currentNewsPage >= pageCount;
+  next.addEventListener("click", () => { currentNewsPage += 1; renderList(); });
+  container.append(previous, node("span", "", `صفحهٔ ${formatNumber(currentNewsPage)} از ${formatNumber(pageCount)} · ${formatNumber(total)} خبر`), next);
 }
 
 function recordActivity(action, title) {
@@ -267,6 +395,8 @@ function changeNewsStatus(article, status) {
     notify("نقش شما اجازهٔ تغییر وضعیت انتشار را نمی‌دهد.", "error");
     return;
   }
+  if (status === "published" && !window.confirm(`خبر «${article.title}» منتشر شود؟`)) return;
+  if (status === "rejected" && !window.confirm(`خبر «${article.title}» رد شود؟`)) return;
   if (isServerMode()) {
     api(`/api/admin/articles/${encodeURIComponent(article.id)}/status`, {
       method: "POST",
@@ -339,10 +469,25 @@ function fillForm(article) {
   }
   document.querySelector("#form-title").textContent = "ویرایش خبر";
   document.querySelector("#save-news").textContent = "ذخیره تغییرات";
-  document.querySelector("#cancel-edit").classList.remove("hidden");
+removeUtilityClass(document.querySelector("#cancel-edit"), "hidden", "[display:none]");
   renderPreview();
   document.querySelector("#news-title").focus();
-  window.scrollTo({ top: 0, behavior: "auto" });
+  document.querySelector("#news-form-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function openArticleForm(article = null) {
+  const permission = article ? PERMISSIONS.NEWS_UPDATE : PERMISSIONS.NEWS_CREATE;
+  if (!hasPermission(getActiveStaff()?.role, permission)) {
+    notify("نقش شما اجازهٔ این عملیات را نمی‌دهد.", "error");
+    return;
+  }
+  showAdminView("news");
+  if (article) fillForm(article);
+  else {
+    resetForm();
+    document.querySelector("#news-form-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector("#news-title").focus();
+  }
 }
 
 function renderPreview() {
@@ -375,7 +520,7 @@ function resetForm() {
   document.querySelector("#news-status").value = "draft";
   document.querySelector("#form-title").textContent = "افزودن خبر";
   document.querySelector("#save-news").textContent = "ذخیرهٔ پیش‌نویس";
-  document.querySelector("#cancel-edit").classList.add("hidden");
+addUtilityClass(document.querySelector("#cancel-edit"), "hidden", "[display:none]");
   const today = new Date();
   document.querySelector("#news-date").value = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   renderPreview();
@@ -568,59 +713,132 @@ async function renderActivityList(container, limit = 100) {
     try {
       const body = await api("/api/admin/logs/activity");
       const events = (body.events || []).slice(0, limit);
-      if (!events.length) {
-        container.append(node("p", "muted", "هنوز فعالیتی در پایگاه داده ثبت نشده است."));
-        return;
-      }
-      events.forEach((entry) => {
-        const item = node("article", "admin-activity-item");
-        const details = node("div", "admin-news-details");
-        details.append(node("strong", "", `${entry.action}: ${entry.target || ""}`));
-        details.append(node("span", "muted small", `${entry.actor_email} · ${entry.kind === "publication" ? "انتشار" : "مدیریت"}`));
-        item.append(details);
-        container.append(item);
-      });
+      renderTable(container, [
+        { label: "رویداد", className: "[min-width:180px] [max-width:350px] [color:var(--text-muted)] [font-weight:450] [display:block] [overflow:hidden] [text-overflow:ellipsis] [font-size:10px]" },
+        { label: "نوع" },
+        { label: "کاربر" },
+        { label: "زمان" }
+      ], events.map((entry) => [
+        `${entry.action}${entry.target ? ` · ${entry.target}` : ""}`,
+        entry.kind === "publication" ? "انتشار" : "مدیریت",
+        entry.actor_email,
+        dateTimeLabel(entry.created_at)
+      ]), "هنوز رویدادی در پایگاه داده ثبت نشده است.");
       return;
     } catch (error) {
-      container.append(node("p", "muted", error.message));
+      renderError(container, error.message);
       return;
     }
   }
   const entries = userData.getActivityLog().slice(0, limit);
-  if (!entries.length) {
-    container.append(node("p", "muted", "بدون سرور، فعالیت فقط در همین مرورگر می‌ماند و هنوز موردی ثبت نشده است."));
-    return;
-  }
-  entries.forEach((entry) => {
-    const item = node("article", "admin-activity-item");
-    const details = node("div", "admin-news-details");
-    details.append(node("strong", "", `${entry.action}: ${entry.entity}`));
-    details.append(node("span", "muted small",
-      `${entry.actor} · ${new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(entry.happenedAt))}`));
-    item.append(details);
-    container.append(item);
-  });
+  renderTable(container, [
+    { label: "رویداد", className: "[min-width:180px] [max-width:350px] [color:var(--text-muted)] [font-weight:450] [display:block] [overflow:hidden] [text-overflow:ellipsis] [font-size:10px]" },
+    { label: "کاربر" },
+    { label: "زمان" }
+  ], entries.map((entry) => [
+    `${entry.action}: ${entry.entity}`,
+    entry.actor,
+    dateTimeLabel(entry.happenedAt)
+  ]), "در این مرورگر هنوز فعالیتی ثبت نشده است.");
 }
 
 function renderOverview() {
   const news = getCurrentNews();
   const recent = document.querySelector("#admin-recent-news");
-  recent.replaceChildren();
   const latest = [...news].sort((a, b) =>
-    Date.parse(b.createdAt || b.date) - Date.parse(a.createdAt || a.date)).slice(0, 5);
-  if (!latest.length) {
-    recent.append(node("p", "muted", "خبری برای نمایش وجود ندارد."));
-  } else {
-    latest.forEach((article) => {
-      const item = node("article", "admin-news-item");
-      item.append(
-        node("strong", "", article.title),
-        node("span", "muted small", `${categoryName(article.category)} · ${article.date} · ${getNewsStatus(article) === "published" ? "منتشرشده" : "پیش‌نویس"}`)
-      );
-      recent.append(item);
-    });
+    Date.parse(b.collectedAt || b.date) - Date.parse(a.collectedAt || a.date)).slice(0, 5);
+  renderTable(recent, [
+    { label: "خبر", className: "[min-width:180px] [max-width:350px] [color:var(--text-muted)] [font-weight:450] [display:block] [overflow:hidden] [text-overflow:ellipsis] [font-size:10px]" },
+    { label: "منبع" },
+    { label: "وضعیت" }
+  ], latest.map((article) => [
+    article.title,
+    article.source,
+    statusBadge(getNewsStatus(article))
+  ]), "خبری برای نمایش وجود ندارد.");
+  if (!isServerMode()) {
+    renderTable(document.querySelector("#admin-recent-activity"), [
+      { label: "فعالیت", className: "[min-width:180px] [max-width:350px] [color:var(--text-muted)] [font-weight:450] [display:block] [overflow:hidden] [text-overflow:ellipsis] [font-size:10px]" },
+      { label: "کاربر" },
+      { label: "زمان" }
+    ], userData.getActivityLog().slice(0, 5).map((entry) => [
+      `${entry.action}: ${entry.entity}`,
+      entry.actor,
+      dateTimeLabel(entry.happenedAt)
+    ]), "در این مرورگر هنوز فعالیتی ثبت نشده است.");
+    const recentCollections = document.querySelector("#admin-recent-collections")
+      || document.querySelector("#admin-collection-logs");
+    if (recentCollections) renderEmpty(recentCollections, "گزارش گردآوری در حالت محلی در دسترس نیست.");
+    updateStats(news);
+    return;
   }
-  renderActivityList(document.querySelector("#admin-recent-activity"), 5);
+  loadServerOverview();
+}
+
+async function loadServerOverview() {
+  const recentActivity = document.querySelector("#admin-recent-activity");
+  const recentCollections = document.querySelector("#admin-recent-collections")
+    || document.querySelector("#admin-collection-logs");
+  const pending = node("div", "[height:34px] [border-radius:4px] [background:linear-gradient(90deg,_var(--surface-secondary),_color-mix(in_srgb,_var(--surface-secondary)_40%,_var(--surface)),_var(--surface-secondary))] [background-size:200%_100%] [animation:admin-shimmer_1.4s_ease_infinite] [@media(prefers-reduced-motion:reduce)]:[animation:none]", undefined, "admin-loading-row");
+  recentActivity.replaceChildren(pending.cloneNode());
+  recentCollections?.replaceChildren(pending.cloneNode());
+  const [statsResult, healthResult, publicationsResult, collectionsResult] = await Promise.allSettled([
+    api("/api/admin/stats"),
+    api("/api/health"),
+    api("/api/admin/logs/publications"),
+    api("/api/admin/logs/collection")
+  ]);
+  if (statsResult.status === "fulfilled") {
+    serverStats = statsResult.value;
+    updateStats(getCurrentNews());
+  } else {
+    renderError(document.querySelector("[data-ui~='admin-stats']"), statsResult.reason.message);
+  }
+  if (healthResult.status === "fulfilled") {
+    const health = healthResult.value;
+    const processor = document.querySelector("#admin-processor");
+    if (processor) {
+      processor.className = `[display:inline-flex] [align-items:center] [gap:5px] [padding:3px_8px] [border-radius:999px] [font-size:10px] [font-weight:700] [white-space:nowrap] ${health.ok ? "[color:var(--success)] [background:color-mix(in_srgb,_var(--success)_10%,_var(--surface))]" : "[color:var(--danger)] [background:color-mix(in_srgb,_var(--danger)_9%,_var(--surface))]"}`;
+      processor.dataset.ui = "status-badge";
+      processor.textContent = health.scheduler === "disabled" ? "زمان‌بند خاموش" : health.scheduler === "armed" ? "زمان‌بند آماده" : "در حال اجرا";
+    }
+    const queue = Object.entries(health.queue || {});
+    const daily = document.querySelector("#admin-daily-stats");
+    daily.replaceChildren();
+    if (!queue.length) daily.append(node("p", "", "صف پردازش خالی است."));
+    else queue.forEach(([status, count]) => {
+      const item = node("p", "", `${STATUS_LABELS[status] || status}: ${formatNumber(count)}`);
+      daily.append(item);
+    });
+  } else {
+    const healthContainer = document.querySelector("#admin-health") || document.querySelector("#admin-daily-stats");
+    if (healthContainer) renderError(healthContainer, healthResult.reason.message);
+  }
+  if (publicationsResult.status === "fulfilled") {
+    const logs = publicationsResult.value.logs || [];
+    renderTable(recentActivity, [
+      { label: "رویداد", className: "[min-width:180px] [max-width:350px] [color:var(--text-muted)] [font-weight:450] [display:block] [overflow:hidden] [text-overflow:ellipsis] [font-size:10px]" }, { label: "کاربر" }, { label: "زمان" }
+    ], logs.slice(0, 5).map((entry) => [
+      `${entry.action}${entry.to_status ? ` · ${STATUS_LABELS[entry.to_status] || entry.to_status}` : ""}`,
+      entry.actor_email,
+      dateTimeLabel(entry.created_at)
+    ]), "هنوز رویدادی در پایگاه داده ثبت نشده است.");
+  } else {
+    renderError(recentActivity, publicationsResult.reason.message);
+  }
+  if (recentCollections && collectionsResult.status === "fulfilled") {
+    const logs = collectionsResult.value.logs || [];
+    renderTable(recentCollections, [
+      { label: "منبع", className: "[min-width:180px] [max-width:350px] [color:var(--text-muted)] [font-weight:450] [display:block] [overflow:hidden] [text-overflow:ellipsis] [font-size:10px]" }, { label: "نتیجه" }, { label: "خبر تازه" }, { label: "زمان" }
+    ], logs.slice(0, 5).map((entry) => [
+      entry.source_name || "منبع حذف‌شده",
+      statusBadge(entry.status),
+      formatNumber(entry.inserted_count),
+      dateTimeLabel(entry.finished_at || entry.started_at)
+    ]), "هنوز گردآوری‌ای ثبت نشده است.");
+  } else if (recentCollections) {
+    renderError(recentCollections, collectionsResult.reason.message);
+  }
 }
 
 function currentCategoryConfiguration() {
@@ -637,7 +855,7 @@ function resetCategoryForm() {
   document.querySelector("#category-id").value = "";
   document.querySelector("#category-form-title").textContent = "افزودن دسته‌بندی";
   document.querySelector("#save-category").textContent = "افزودن دسته‌بندی";
-  document.querySelector("#cancel-category-edit").classList.add("hidden");
+addUtilityClass(document.querySelector("#cancel-category-edit"), "hidden", "[display:none]");
 }
 
 function renderCategories() {
@@ -645,14 +863,13 @@ function renderCategories() {
   container.replaceChildren();
   const categories = getManagedCategories(currentCategoryConfiguration(), CATEGORIES);
   categories.forEach((category) => {
-    const item = node("article", "admin-category-item");
-    const information = node("div", "admin-news-details");
+    const item = node("article", "[display:flex] [align-items:center] [justify-content:space-between] [gap:12px] [padding:11px_0] [border-top:1px_solid_var(--border)]", undefined, "admin-category-item");
+    const information = node("div", "[display:grid] [gap:3px] [font-size:12px]", undefined, "admin-news-details");
     const dependentCount = getCurrentNews().filter((article) => article.category === category.id).length;
     information.append(node("strong", "", category.name));
-    information.append(node("span", "muted small",
-      `${dependentCount} خبر · ${category.description || (category.system ? "دستهٔ اصلی پروژه" : "دستهٔ محلی")}`));
-    const actions = node("div", "admin-item-actions");
-    const edit = node("button", "button button-quiet", "ویرایش");
+    information.append(node("span", "[color:var(--text-muted)] [margin:-6px_0_0] [font-size:10px] [font-size:13px]", `${dependentCount} خبر · ${category.description || (category.system ? "دستهٔ اصلی پروژه" : "دستهٔ محلی")}`, "muted small"));
+    const actions = node("div", "[display:flex] [flex:0_0_auto] [gap:5px]", undefined, "admin-item-actions");
+    const edit = node("button", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [color:var(--text-secondary)] [background:var(--surface-secondary)] hover:[color:var(--text-primary)] hover:[background:var(--border)]", "ویرایش", "button button-quiet");
     edit.type = "button";
     edit.addEventListener("click", () => {
       document.querySelector("#category-id").value = category.id;
@@ -660,12 +877,12 @@ function renderCategories() {
       document.querySelector("#category-description").value = category.description;
       document.querySelector("#category-form-title").textContent = "ویرایش دسته‌بندی";
       document.querySelector("#save-category").textContent = "ذخیرهٔ تغییرات";
-      document.querySelector("#cancel-category-edit").classList.remove("hidden");
+removeUtilityClass(document.querySelector("#cancel-category-edit"), "hidden", "[display:none]");
       document.querySelector("#category-name").focus();
     });
     actions.append(edit);
     if (!category.system) {
-      const remove = node("button", "button button-danger", "حذف");
+      const remove = node("button", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [color:var(--danger)] [background:color-mix(in_srgb,_var(--danger)_9%,_var(--surface))] hover:[background:color-mix(in_srgb,_var(--danger)_15%,_var(--surface))]", "حذف", "button button-danger");
       remove.type = "button";
       remove.addEventListener("click", () => {
         const active = getActiveStaff();
@@ -705,82 +922,151 @@ async function loadStaffAccounts() {
 
 function renderStaff() {
   const container = document.querySelector("#admin-staff-list");
-  container.replaceChildren();
+  container.replaceChildren(node("div", "[height:34px] [border-radius:4px] [background:linear-gradient(90deg,_var(--surface-secondary),_color-mix(in_srgb,_var(--surface-secondary)_40%,_var(--surface)),_var(--surface-secondary))] [background-size:200%_100%] [animation:admin-shimmer_1.4s_ease_infinite] [@media(prefers-reduced-motion:reduce)]:[animation:none]", undefined, "admin-loading-row"));
   loadStaffAccounts().then((accounts) => {
-  container.replaceChildren();
-  accounts.forEach((account) => {
-    const item = node("article", "admin-news-item");
-    const details = node("div", "admin-news-details");
-    details.append(node("strong", "", account.email));
-    details.append(node("span", "muted small",
-      account.role === "admin" ? "مدیر اصلی" : "مدیر محتوا"));
-    const actions = node("div", "admin-item-actions");
+    const filtered = accounts.filter((account) => `${account.displayName || ""} ${account.email}`
+      .toLocaleLowerCase().includes(staffSearchTerm));
+    const rows = filtered.map((account) => {
+      const actions = [];
     const isCurrent = account.email.toLowerCase() === currentStaff.email.toLowerCase();
-    const edit = node("button", "button button-quiet", "ویرایش");
-    edit.type = "button";
-    edit.disabled = isCurrent;
-    edit.title = isCurrent ? "برای جلوگیری از قطع نشست، حساب جاری از اینجا ویرایش نمی‌شود." : "";
-    edit.addEventListener("click", () => {
-      document.querySelector("#staff-current-email").value = account.email;
-      document.querySelector("#staff-account-email").value = account.email;
-      document.querySelector("#staff-account-password").value = "";
-      document.querySelector("#staff-account-password").required = false;
-      document.querySelector("#staff-account-role").value = account.role;
-      document.querySelector("#staff-form-title").textContent = "ویرایش حساب";
-      document.querySelector("#cancel-staff-edit").classList.remove("hidden");
-      document.querySelector("#staff-account-email").focus();
+      actions.push({
+        label: "ویرایش حساب",
+        disabled: isCurrent,
+        onClick: () => openStaffDialog(account)
+      });
+      actions.push({
+        label: "حذف حساب",
+        danger: true,
+        disabled: isCurrent,
+        onClick: () => {
+          const active = getActiveStaff();
+          if (!active || isCurrent || !window.confirm(`حساب «${account.email}» حذف شود؟`)) return;
+          if (isServerMode()) {
+            api("/api/admin/staff", { method: "DELETE", body: JSON.stringify({ email: account.email }) })
+              .then(() => {
+                renderStaff();
+                notify("حساب حذف شد.", "success");
+              }).catch((error) => notify(error.message, "error"));
+            return;
+          }
+          try {
+            staffAuth.removeStaffAccount(account.email);
+            renderStaff();
+            notify("حساب حذف شد.", "success");
+          } catch (error) {
+            notify(error.message, "error");
+          }
+        }
+      });
+      const name = node("div", "[min-width:180px] [max-width:350px] [color:var(--text-muted)] [font-weight:450] [display:block] [overflow:hidden] [text-overflow:ellipsis] [font-size:10px]", undefined, "table-primary");
+      name.append(node("strong", "", account.displayName || "—"));
+      if (isCurrent) name.append(node("small", "", "حساب فعال شما"));
+      return [
+        name,
+        account.email,
+        account.role === "admin" ? "مدیر اصلی" : "مدیر محتوا",
+        actionMenu(actions, `عملیات حساب ${account.email}`)
+      ];
     });
-    const remove = node("button", "button button-danger", "حذف");
-    remove.type = "button";
-    remove.disabled = isCurrent;
-    remove.title = isCurrent ? "حساب جاری قابل حذف نیست." : "";
-    remove.addEventListener("click", () => {
-      const active = getActiveStaff();
-      if (!active) return;
-      if (!hasPermission(active.role, PERMISSIONS.STAFF_MANAGE)) {
-        notify("نقش شما اجازهٔ مدیریت کارکنان را ندارد.", "error");
-        return;
-      }
-      if (isCurrent || !window.confirm(`حساب «${account.email}» حذف شود؟`)) return;
-      const finish = () => {
-        renderStaff();
-        notify("حساب حذف شد.", "success");
-      };
-      if (isServerMode()) {
-        api("/api/admin/staff", { method: "DELETE", body: JSON.stringify({ email: account.email }) })
-          .then(finish).catch((error) => notify(error.message, "error"));
-        return;
-      }
-      try {
-        staffAuth.removeStaffAccount(account.email);
-        finish();
-      } catch (error) {
-        notify(error.message, "error");
-      }
-    });
-    actions.append(edit, remove);
-    item.append(details, actions);
-    container.append(item);
-  });
-  if (!container.childElementCount) {
-    container.append(node("p", "muted", isServerMode()
-      ? "حسابی در پایگاه داده نیست."
-      : "بدون سرور، حساب کارکنان در سایت تعریف نشده است."));
-  }
+    renderTable(container, [
+      { label: "نام", className: "[min-width:180px] [max-width:350px] [color:var(--text-muted)] [font-weight:450] [display:block] [overflow:hidden] [text-overflow:ellipsis] [font-size:10px]" },
+      { label: "ایمیل" },
+      { label: "نقش" },
+      { label: "عملیات", className: "[min-width:64px] [text-align:center]" }
+    ], rows, "حسابی با این جست‌وجو پیدا نشد.");
   }).catch((error) => {
-    container.replaceChildren(node("p", "muted", error.message));
+    renderError(container, error.message);
+  });
+}
+
+function openStaffDialog(account = null) {
+  const dialog = document.querySelector("#staff-dialog");
+  resetStaffForm();
+  if (account) {
+    document.querySelector("#staff-current-email").value = account.email;
+    document.querySelector("#staff-account-email").value = account.email;
+    document.querySelector("#staff-account-password").required = false;
+    document.querySelector("#staff-account-role").value = account.role;
+    document.querySelector("#staff-form-title").textContent = "ویرایش حساب";
+  }
+  const cancelEdit = document.querySelector("#cancel-staff-edit");
+  if (cancelEdit) cancelEdit.hidden = !account;
+  if (dialog && !dialog.open) dialog.showModal();
+  document.querySelector("#staff-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  document.querySelector("#staff-account-email").focus();
+}
+
+function renderPermissionMatrix() {
+  const matrix = document.querySelector("#admin-permission-matrix tbody");
+  if (!matrix) return;
+  const groups = [
+    ["داشبورد", [
+      [PERMISSIONS.DASHBOARD_ACCESS, "دسترسی به نمای کلی"]
+    ]],
+    ["اخبار", [
+      [PERMISSIONS.NEWS_CREATE, "ایجاد خبر"],
+      [PERMISSIONS.NEWS_UPDATE, "ویرایش خبر"],
+      [PERMISSIONS.NEWS_DELETE, "حذف خبر"],
+      [PERMISSIONS.NEWS_PUBLISH, "انتشار و تغییر وضعیت"]
+    ]],
+    ["منابع", [
+      [PERMISSIONS.SOURCES_MANAGE, "مدیریت منابع خبری"]
+    ]],
+    ["کارکنان و تنظیمات", [
+      [PERMISSIONS.STAFF_MANAGE, "مدیریت کارکنان"],
+      [PERMISSIONS.SETTINGS_MANAGE, "تغییر تنظیمات سایت"]
+    ]],
+    ["گزارش‌ها", [
+      [PERMISSIONS.REPORTS_VIEW, "مشاهدهٔ گزارش‌های سامانه"],
+      [PERMISSIONS.ACTIVITY_VIEW, "مشاهدهٔ رویدادهای مدیریتی"]
+    ]]
+  ];
+  matrix.replaceChildren();
+  groups.forEach(([group, permissions]) => {
+    const heading = node("tr", "", undefined, "permission-group");
+    const headingCell = node("th", "", group);
+    headingCell.colSpan = 3;
+    headingCell.scope = "colgroup";
+    heading.append(headingCell);
+    matrix.append(heading);
+    permissions.forEach(([permission, label]) => {
+      const row = node("tr");
+      row.append(node("th", "", label));
+      row.firstElementChild.scope = "row";
+      ["admin", "manager"].forEach((role) => {
+        const cell = node("td");
+        const allowed = hasPermission(role, permission);
+        const marker = node("span", `[display:inline-flex] [align-items:center] [gap:5px] [content:"—"]${allowed ? "permission-allowed" : "permission-denied"}`, allowed ? "دارد" : "ندارد", "permission-mark");
+        cell.append(marker);
+        row.append(cell);
+      });
+      matrix.append(row);
+    });
   });
 }
 
 function resetStaffForm() {
   document.querySelector("#staff-form").reset();
   document.querySelector("#staff-current-email").value = "";
-  document.querySelector("#staff-account-password").required = true;
+  const password = document.querySelector("#staff-account-password");
+  password.required = true;
+  password.value = "";
   document.querySelector("#staff-form-title").textContent = "افزودن حساب";
-  document.querySelector("#cancel-staff-edit").classList.add("hidden");
+  const cancelEdit = document.querySelector("#cancel-staff-edit");
+  if (cancelEdit) cancelEdit.hidden = true;
 }
 
-function renderSettings() {
+async function renderSettings() {
+  if (isServerMode()) {
+    try {
+      const response = await api("/api/public/settings");
+      document.querySelector("#site-title").value = response.settings.title;
+      document.querySelector("#site-description").value = response.settings.description;
+    } catch (error) {
+      notify(error.message, "error");
+    }
+    return;
+  }
   const settings = userData.getSiteSettings();
   document.querySelector("#site-title").value = settings.title;
   document.querySelector("#site-description").value = settings.description;
@@ -796,73 +1082,144 @@ const viewPermissions = {
   reports: PERMISSIONS.REPORTS_VIEW
 };
 
-function renderLogList(container, rows, line) {
-  container.replaceChildren();
-  if (!rows.length) {
-    container.append(node("p", "muted", "موردی برای نمایش نیست."));
-    return;
-  }
-  rows.forEach((row) => container.append(node("article", "admin-activity-item", line(row))));
+function renderLogList(container, rows, columns, values, emptyMessage) {
+  renderTable(container, columns, rows.map(values), emptyMessage);
 }
 
 async function renderSources() {
   const container = document.querySelector("#admin-source-list");
   if (!container) return;
   if (!isServerMode()) {
-    container.replaceChildren(node("p", "muted", "مدیریت منبع وقتی سایت با سرور Node اجرا شود فعال است."));
+    renderEmpty(container, "مدیریت منبع فقط در حالت سرور در دسترس است.");
     return;
   }
-  const { sources } = await api("/api/admin/sources");
-  container.replaceChildren();
-  sources.forEach((source) => {
-    const item = node("article", "admin-news-item");
-    const details = node("div", "admin-news-details");
-    details.append(node("strong", "", source.name));
-    details.append(node("span", "muted small", `${source.enabled ? "فعال" : "غیرفعال"} · ${source.region === "iran" ? "ایران" : "بین‌المللی"} · ${source.url}`));
-    if (source.lastError) details.append(node("span", "muted small", `خطا: ${source.lastError}`));
-    const actions = node("div", "admin-item-actions");
-    const test = node("button", "button button-quiet", "آزمایش اتصال");
-    test.type = "button";
-    test.addEventListener("click", () => api(`/api/admin/sources/${source.id}/test`, { method: "POST" })
-      .then((result) => notify(`اتصال برقرار است. ${formatNumber(result.items)} مورد در خوراک دیده شد.`))
-      .catch((error) => notify(error.message, "error")));
-    const fetch = node("button", "button button-outline", "گردآوری");
-    fetch.type = "button";
-    fetch.addEventListener("click", () => api(`/api/admin/sources/${source.id}/fetch`, { method: "POST" })
-      .then(async (result) => {
-        await reloadServerNews();
-        renderList();
-        renderOverview();
-        notify(`جدید: ${formatNumber(result.inserted || 0)} · تکراری: ${formatNumber(result.duplicates || 0)}`);
-      }).catch((error) => notify(error.message, "error")));
-    const toggle = node("button", "button button-quiet", source.enabled ? "غیرفعال کردن" : "فعال کردن");
-    toggle.type = "button";
-    toggle.addEventListener("click", () => api(`/api/admin/sources/${source.id}/enabled`, {
-      method: "POST",
-      body: JSON.stringify({ enabled: !source.enabled })
-    }).then(() => renderSources()).catch((error) => notify(error.message, "error")));
-    actions.append(test, fetch, toggle);
-    item.append(details, actions);
-    container.append(item);
+  container.replaceChildren(node("div", "[height:34px] [border-radius:4px] [background:linear-gradient(90deg,_var(--surface-secondary),_color-mix(in_srgb,_var(--surface-secondary)_40%,_var(--surface)),_var(--surface-secondary))] [background-size:200%_100%] [animation:admin-shimmer_1.4s_ease_infinite] [@media(prefers-reduced-motion:reduce)]:[animation:none]", undefined, "admin-loading-row"));
+  let sources;
+  try {
+    ({ sources } = await api("/api/admin/sources"));
+  } catch (error) {
+    renderError(container, error.message);
+    throw error;
+  }
+  const sourceCount = document.querySelector("#admin-source-count");
+  if (sourceCount) sourceCount.textContent = `${formatNumber(sources.length)} منبع`;
+  const rows = sources.map((source) => {
+    const actions = [];
+    actions.push({
+      label: "آزمایش اتصال",
+      onClick: () => api(`/api/admin/sources/${source.id}/test`, { method: "POST" })
+        .then((result) => notify(`اتصال برقرار است. ${formatNumber(result.items)} مورد در خوراک دیده شد.`))
+        .catch((error) => notify(error.message, "error"))
+    });
+    actions.push({
+      label: "گردآوری اکنون",
+      onClick: () => api(`/api/admin/sources/${source.id}/fetch`, { method: "POST" })
+        .then(async (result) => {
+          await reloadServerNews();
+          renderList();
+          renderOverview();
+          renderSources();
+          notify(`خبر تازه: ${formatNumber(result.inserted || 0)} · تکراری: ${formatNumber(result.duplicates || 0)}`);
+        }).catch((error) => notify(error.message, "error"))
+    });
+    actions.push({
+      label: source.enabled ? "غیرفعال‌کردن منبع" : "فعال‌کردن منبع",
+      onClick: () => api(`/api/admin/sources/${source.id}/enabled`, {
+        method: "POST",
+        body: JSON.stringify({ enabled: !source.enabled })
+      }).then(() => renderSources()).catch((error) => notify(error.message, "error"))
+    });
+    const name = node("div", "[min-width:180px] [max-width:350px] [color:var(--text-muted)] [font-weight:450] [display:block] [overflow:hidden] [text-overflow:ellipsis] [font-size:10px]", undefined, "table-primary");
+    name.append(node("strong", "", source.name));
+    if (source.lastError) name.append(node("small", "", source.lastError));
+    const url = node("a", "[max-width:240px] [overflow:hidden] [direction:ltr] [text-align:left] [text-overflow:ellipsis] [white-space:nowrap]", source.url, "table-url");
+    url.href = source.url;
+    url.target = "_blank";
+    url.rel = "noopener noreferrer";
+    url.title = source.url;
+    return [
+      name,
+      source.kind.toUpperCase(),
+      url,
+      source.region === "iran" ? "ایران" : "بین‌المللی",
+      statusBadge(source.enabled ? "success" : "error"),
+      dateTimeLabel(source.lastFetchedAt),
+      source.lastError ? statusBadge("error") : source.lastSuccessAt ? statusBadge("success") : "بدون دریافت",
+      actionMenu(actions, `عملیات منبع ${source.name}`)
+    ];
   });
+  renderTable(container, [
+    { label: "منبع", className: "[min-width:180px] [max-width:350px] [color:var(--text-muted)] [font-weight:450] [display:block] [overflow:hidden] [text-overflow:ellipsis] [font-size:10px]" },
+    { label: "نوع" },
+    { label: "نشانی خوراک" },
+    { label: "منطقه" },
+    { label: "وضعیت" },
+    { label: "آخرین دریافت" },
+    { label: "آخرین نتیجه" },
+    { label: "عملیات", className: "[min-width:64px] [text-align:center]" }
+  ], rows, "منبعی ثبت نشده است.");
 }
 
 async function renderReports() {
   if (!isServerMode()) return;
-  const [collection, processing, publications, duplicates] = await Promise.all([
-    api("/api/admin/logs/collection"),
-    api("/api/admin/logs/processing"),
-    api("/api/admin/logs/publications"),
-    api("/api/admin/logs/duplicates")
-  ]);
-  renderLogList(document.querySelector("#admin-collection-logs"), collection.logs, (row) =>
-    `${row.source_name || "منبع حذف‌شده"} · ${row.status} · تازه ${row.inserted_count} · تکراری ${row.duplicate_count}${row.message ? ` · ${row.message}` : ""}`);
-  renderLogList(document.querySelector("#admin-processing-logs"), processing.jobs, (row) =>
-    `${row.title} · ${row.status} · تلاش ${row.attempts}${row.last_error ? ` · ${row.last_error}` : ""}`);
-  renderLogList(document.querySelector("#admin-publication-logs"), publications.logs, (row) =>
-    `${row.action} · ${row.actor_email} · ${row.from_status || "—"} ← ${row.to_status || "—"}`);
-  renderLogList(document.querySelector("#admin-duplicate-logs"), duplicates.reports, (row) =>
-    `${row.title} · ${row.reason}`);
+  const containers = [
+    "#admin-collection-logs",
+    "#admin-processing-logs",
+    "#admin-publication-logs",
+    "#admin-duplicate-logs"
+  ].map((selector) => document.querySelector(selector));
+  containers.forEach((container) => container.replaceChildren(node("div", "[height:34px] [border-radius:4px] [background:linear-gradient(90deg,_var(--surface-secondary),_color-mix(in_srgb,_var(--surface-secondary)_40%,_var(--surface)),_var(--surface-secondary))] [background-size:200%_100%] [animation:admin-shimmer_1.4s_ease_infinite] [@media(prefers-reduced-motion:reduce)]:[animation:none]", undefined, "admin-loading-row")));
+  let collection;
+  let processing;
+  let publications;
+  let duplicates;
+  try {
+    [collection, processing, publications, duplicates] = await Promise.all([
+      api("/api/admin/logs/collection"),
+      api("/api/admin/logs/processing"),
+      api("/api/admin/logs/publications"),
+      api("/api/admin/logs/duplicates")
+    ]);
+  } catch (error) {
+    containers.forEach((container) => renderError(container, error.message));
+    throw error;
+  }
+  const eventColumns = [
+    { label: "منبع / خبر", className: "[min-width:180px] [max-width:350px] [color:var(--text-muted)] [font-weight:450] [display:block] [overflow:hidden] [text-overflow:ellipsis] [font-size:10px]" },
+    { label: "وضعیت" },
+    { label: "زمان" },
+    { label: "جزئیات" }
+  ];
+  renderLogList(document.querySelector("#admin-collection-logs"), collection.logs, eventColumns, (row) => [
+    row.source_name || "منبع حذف‌شده",
+    statusBadge(row.status),
+    dateTimeLabel(row.finished_at || row.started_at),
+    `${formatNumber(row.inserted_count)} خبر تازه · ${formatNumber(row.duplicate_count)} تکراری${row.message ? ` · ${row.message}` : ""}`
+  ], "گزارش گردآوری وجود ندارد.");
+  renderLogList(document.querySelector("#admin-processing-logs"), processing.jobs, [
+    { label: "خبر", className: "[min-width:180px] [max-width:350px] [color:var(--text-muted)] [font-weight:450] [display:block] [overflow:hidden] [text-overflow:ellipsis] [font-size:10px]" }, { label: "وضعیت" }, { label: "تلاش" }, { label: "جزئیات خطا" }
+  ], (row) => [
+    row.title,
+    statusBadge(row.status),
+    formatNumber(row.attempts),
+    row.last_error || "—"
+  ], "کار پردازشی وجود ندارد.");
+  renderLogList(document.querySelector("#admin-publication-logs"), publications.logs, [
+    { label: "عملیات", className: "[min-width:180px] [max-width:350px] [color:var(--text-muted)] [font-weight:450] [display:block] [overflow:hidden] [text-overflow:ellipsis] [font-size:10px]" }, { label: "خبر" }, { label: "کاربر" }, { label: "زمان" }
+  ], (row) => [
+    row.action,
+    row.article_id || "—",
+    row.actor_email,
+    dateTimeLabel(row.created_at)
+  ], "گزارش انتشاری وجود ندارد.");
+  renderLogList(document.querySelector("#admin-duplicate-logs"), duplicates.reports, [
+    { label: "عنوان", className: "[min-width:180px] [max-width:350px] [color:var(--text-muted)] [font-weight:450] [display:block] [overflow:hidden] [text-overflow:ellipsis] [font-size:10px]" }, { label: "علت" }, { label: "پیوند خبر" }, { label: "زمان" }
+  ], (row) => [
+    row.title,
+    row.reason,
+    row.matched_article_id || "—",
+    dateTimeLabel(row.created_at)
+  ], "خبر تکراری گزارش نشده است.");
 }
 
 function showAdminView(name) {
@@ -880,21 +1237,42 @@ function showAdminView(name) {
   document.querySelectorAll("[data-admin-section]").forEach((section) => {
     section.hidden = section.dataset.adminSection !== name;
   });
+  const titleMap = {
+    overview: ["نمای کلی", "وضعیت خبرها و فعالیت‌های تحریریه در یک نگاه."],
+    news: ["مدیریت خبرها", "فهرست، بازبینی و انتشار محتوای تحریریه."],
+    sources: ["منابع خبری", "مدیریت خوراک‌ها و دریافت خبر از منابع ثبت‌شده."],
+    reports: ["گزارش‌های سامانه", "وضعیت واقعی دریافت، پردازش، انتشار و تکراری‌ها."],
+    activity: ["رویدادهای مدیریتی", "عملیات ثبت‌شده در پایگاه داده."],
+    staff: ["کارکنان و نقش‌ها", "مدیریت حساب کارکنان و مشاهدهٔ مجوزهای مؤثر."],
+    settings: ["تنظیمات سایت", "ویرایش عنوان و توضیحات عمومی وب‌سایت."]
+  };
+  const [title, description] = titleMap[name] || ["مدیریت", ""];
+  const currentTitle = document.querySelector("#admin-current-title");
+  const pageTitle = document.querySelector("#admin-page-title");
+  const pageDescription = document.querySelector("#admin-page-description");
+  if (currentTitle) currentTitle.textContent = title;
+  if (pageTitle) pageTitle.textContent = title;
+  if (pageDescription) pageDescription.textContent = description;
   document.querySelectorAll("[data-admin-view]").forEach((button) => {
     const active = button.dataset.adminView === name;
-    button.classList.toggle("is-active", active);
     if (active) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   });
   if (name === "categories") renderCategories();
   if (name === "staff") {
-    resetStaffForm();
+    renderPermissionMatrix();
     renderStaff();
   }
   if (name === "settings") renderSettings();
   if (name === "activity") renderActivityList(document.querySelector("#admin-activity-list"));
   if (name === "sources") renderSources().catch((error) => notify(error.message, "error"));
   if (name === "reports") renderReports().catch((error) => notify(error.message, "error"));
+  if (name === "news") {
+    const status = currentNewsPreset === "scheduled" ? "all" : currentNewsPreset;
+    document.querySelector("#admin-status-filter").value = status;
+    currentNewsPage = 1;
+    renderList();
+  }
 }
 
 populateCategories();
@@ -915,10 +1293,44 @@ document.querySelector("#news-image-url").addEventListener("input", () => {
     document.querySelector(selector).addEventListener("change", renderList);
   });
 document.querySelectorAll("[data-admin-view]").forEach((button) => {
-  button.addEventListener("click", () => showAdminView(button.dataset.adminView));
+  button.addEventListener("click", () => {
+    if (button.dataset.adminView === "news") currentNewsPreset = button.dataset.newsFilter || "all";
+    showAdminView(button.dataset.adminView);
+  });
 });
 document.querySelectorAll("[data-open-admin-view]").forEach((button) => {
   button.addEventListener("click", () => showAdminView(button.dataset.openAdminView));
+});
+document.querySelector("[data-open-article-form]")?.addEventListener("click", () => openArticleForm());
+const globalSearch = document.querySelector("#admin-global-search");
+globalSearch?.addEventListener("input", () => {
+  document.querySelector("#admin-search").value = globalSearch.value;
+  currentNewsPage = 1;
+  showAdminView("news");
+});
+globalSearch?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") showAdminView("news");
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "/" && !event.defaultPrevented && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
+    event.preventDefault();
+    if (globalSearch) {
+      globalSearch.focus();
+    } else {
+      showAdminView("news");
+      document.querySelector("#admin-search")?.focus();
+    }
+  }
+});
+document.querySelector("#admin-page-size")?.addEventListener("change", () => {
+  currentNewsPage = 1;
+  renderList();
+});
+document.querySelector("#open-staff-dialog")?.addEventListener("click", () => openStaffDialog());
+document.querySelector("#close-staff-dialog")?.addEventListener("click", () => document.querySelector("#staff-dialog")?.close());
+document.querySelector("#staff-search")?.addEventListener("input", (event) => {
+  staffSearchTerm = event.currentTarget.value.trim().toLocaleLowerCase();
+  renderStaff();
 });
 document.querySelector("#category-form").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -1000,8 +1412,12 @@ document.querySelector("#staff-form").addEventListener("submit", (event) => {
     notify("برای جلوگیری از قطع نشست، حساب جاری از این بخش تغییر نمی‌کند.", "error");
     return;
   }
+  const submitButton = event.currentTarget.querySelector("[type='submit']");
+  submitButton.disabled = true;
   const done = () => {
+    submitButton.disabled = false;
     resetStaffForm();
+    document.querySelector("#staff-dialog")?.close();
     renderStaff();
     notify("حساب ذخیره شد.", "success");
   };
@@ -1009,17 +1425,24 @@ document.querySelector("#staff-form").addEventListener("submit", (event) => {
     const request = existingEmail
       ? api("/api/admin/staff", { method: "PUT", body: JSON.stringify({ existingEmail, email, password, role }) })
       : api("/api/admin/staff", { method: "POST", body: JSON.stringify({ email, password, role }) });
-    request.then(done).catch((error) => notify(error.message, "error"));
+    request.then(done).catch((error) => {
+      submitButton.disabled = false;
+      notify(error.message, "error");
+    });
     return;
   }
   try {
     staffAuth.upsertStaffAccount({ existingEmail, email, password, role });
     done();
   } catch (error) {
+    submitButton.disabled = false;
     notify(error.message, "error");
   }
 });
-document.querySelector("#cancel-staff-edit").addEventListener("click", resetStaffForm);
+document.querySelector("#cancel-staff-edit").addEventListener("click", () => {
+  resetStaffForm();
+  document.querySelector("#staff-dialog")?.close();
+});
 document.querySelector("#site-settings-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const active = getActiveStaff();
@@ -1028,19 +1451,24 @@ document.querySelector("#site-settings-form").addEventListener("submit", (event)
     notify("نقش شما اجازهٔ تغییر تنظیمات را ندارد.", "error");
     return;
   }
+  if (isServerMode()) {
+    const settings = {
+      title: document.querySelector("#site-title").value,
+      description: document.querySelector("#site-description").value
+    };
+    api("/api/admin/settings", { method: "PUT", body: JSON.stringify(settings) })
+      .then((saved) => {
+        globalThis.__AI_RADAR_SETTINGS = saved.settings;
+        applySiteSettings();
+        notify("تنظیمات سایت ذخیره شد.", "success");
+      }).catch((error) => notify(error.message, "error"));
+    return;
+  }
   try {
     const settings = userData.saveSiteSettings({
       title: document.querySelector("#site-title").value,
       description: document.querySelector("#site-description").value
     });
-    if (isServerMode()) {
-      api("/api/admin/settings", { method: "PUT", body: JSON.stringify(settings) })
-        .then((saved) => {
-          globalThis.__AI_RADAR_SETTINGS = saved.settings;
-          applySiteSettings();
-        })
-        .catch((error) => notify(error.message, "error"));
-    }
     applySiteSettings();
     let activityError = "";
     try { recordActivity("ویرایش تنظیمات سایت", settings.title); } catch (error) { activityError = error.message; }

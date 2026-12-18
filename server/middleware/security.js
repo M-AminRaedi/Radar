@@ -30,10 +30,16 @@ export function rateLimit({ windowMs, max }) {
 export function cors(config) {
   return (req, res, next) => {
     if (!config.corsOrigin) return next();
-    res.setHeader("Access-Control-Allow-Origin", config.corsOrigin);
+    const origin = req.get("Origin");
+    const sameOrigin = origin === `${req.protocol}://${req.get("host")}`;
+    if (origin && origin !== config.corsOrigin && !sameOrigin) {
+      return res.status(403).json({ message: "مبدأ درخواست مجاز نیست." });
+    }
+    if (!origin || sameOrigin) return next();
+    res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Credentials", "true");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-CSRF-Token");
     res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
     if (req.method === "OPTIONS") return res.status(204).end();
     next();

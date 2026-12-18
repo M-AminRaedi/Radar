@@ -1,3 +1,4 @@
+import { toggleUtilityClass, addUtilityClass } from "./tailwind-utilities.js";
 import { authStore } from "./auth-store.js";
 import { migrateGuestFavorites } from "./storage.js";
 
@@ -23,14 +24,14 @@ export function setupAuthPage() {
   }
 
   const mode = form.dataset.authMode;
-  const submit = form.querySelector(".auth-submit");
+  const submit = form.querySelector("[data-ui~='auth-submit']");
   const password = document.querySelector("#auth-password");
   const confirmation = document.querySelector("#auth-confirm-password");
 
   function showStatus(message, type) {
     status.textContent = message;
-    status.classList.toggle("is-error", type === "error");
-    status.classList.toggle("is-info", type === "info");
+    toggleUtilityClass(status, "is-error", type === "error", "[color:var(--danger)] [background:color-mix(in_srgb,_var(--danger)_10%,_var(--surface))]");
+    toggleUtilityClass(status, "is-info", type === "info", "[color:var(--info)] [background:color-mix(in_srgb,_var(--info)_10%,_var(--surface))]");
   }
 
   function updateConfirmationValidity() {
@@ -47,7 +48,7 @@ export function setupAuthPage() {
   form.addEventListener("input", () => showStatus("", null));
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    form.classList.add("was-validated");
+    addUtilityClass(form, "was-validated", "[border-color:var(--danger)]");
     updateConfirmationValidity();
     if (!form.reportValidity()) return;
     const data = new FormData(form);

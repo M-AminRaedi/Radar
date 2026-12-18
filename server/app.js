@@ -18,6 +18,7 @@ export async function createApp(options = {}) {
   await initializeDatabase(db, { ...config, dataDir: options.dataDir || config.dataDir }, options);
   const app = express();
   app.disable("x-powered-by");
+  app.set("trust proxy", config.trustedProxyAddresses);
   app.locals.db = db;
   app.locals.config = config;
   app.locals.gate = options.gate || createJobGate();

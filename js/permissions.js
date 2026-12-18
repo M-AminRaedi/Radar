@@ -27,7 +27,7 @@ const ROLE_PERMISSIONS = Object.freeze({
 });
 
 const ADMIN_NAV_VIEWS = Object.freeze({
-  admin: ["overview", "news", "sources", "reports", "activity", "staff"],
+  admin: ["overview", "news", "sources", "reports", "categories", "users", "activity", "staff", "settings"],
   manager: ["overview", "news", "reports", "activity"]
 });
 

@@ -1,206 +1,201 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+
+<html class="scroll-smooth scroll-pt-24 font-sans" dir="rtl" lang="fa">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101b35"><meta name="description" content="داشبورد مدیر AI Radar">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="robots" content="noindex, nofollow"><title>داشبورد مدیر | AI Radar</title>
-  <script src="js/theme-init.js"></script>
-  <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/admin.css">
-  <script type="module" src="js/app.js"></script>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#101b35" name="theme-color"/><meta content="داشبورد مدیر AI Radar" name="description"/>
+<meta content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'" http-equiv="Content-Security-Policy"/><meta content="noindex, nofollow" name="robots"/><title>داشبورد مدیر | AI Radar</title>
+<script src="js/theme-init.js"></script>
+<link href="assets/icons/radar.svg" rel="icon" type="image/svg+xml"/>
+<script src="js/app.js" type="module"></script>
+<link href="tailwind.css" rel="stylesheet"/>
 </head>
-<body data-page="admin">
-  <header id="site-header"></header>
-  <main class="wrap admin-page">
-    <div class="admin-heading">
-      <div>
-        <span class="eyebrow" id="staff-role-label">فضای مدیریت</span>
-        <h1>مدیریت AI Radar</h1>
-        <p class="admin-identity" id="staff-identity"></p>
-        <p class="admin-access-note" id="staff-access-note"></p>
-      </div>
-      <div class="admin-intro-actions">
-        <span class="local-badge">نسخهٔ آزمایشی محلی</span>
-        <a class="button button-quiet" href="index.html">مشاهدهٔ سایت</a>
-        <button class="button button-quiet" id="staff-logout" type="button">خروج</button>
-      </div>
-    </div>
-    <div class="admin-notice" role="note">اطلاعات و عملیات این پنل فقط در مرورگر فعلی ذخیره می‌شوند؛ کنترل نقش در JavaScript امنیت سمت سرور نیست.</div>
-    <div class="admin-shell">
-      <nav class="admin-sidebar" aria-label="بخش‌های پنل مدیریت">
-        <button class="admin-nav-link is-active" type="button" data-admin-view="overview" aria-current="page">نمای کلی</button>
-        <button class="admin-nav-link" type="button" data-admin-view="news">مدیریت خبرها</button>
-        <button class="admin-nav-link" type="button" data-admin-view="sources" data-permission="sources:manage">منابع خبر</button>
-        <button class="admin-nav-link" type="button" data-admin-view="reports" data-permission="reports:view">گزارش‌ها</button>
-        <button class="admin-nav-link" type="button" data-admin-view="categories" data-permission="categories:manage">دسته‌بندی‌ها</button>
-        <button class="admin-nav-link" type="button" data-admin-view="users" data-permission="users:manage">کاربران</button>
-        <button class="admin-nav-link" type="button" data-admin-view="staff" data-permission="staff:manage">کارکنان و نقش‌ها</button>
-        <button class="admin-nav-link" type="button" data-admin-view="settings" data-permission="settings:manage">تنظیمات سایت</button>
-        <button class="admin-nav-link" type="button" data-admin-view="activity" data-permission="activity:view">فعالیت‌ها</button>
-      </nav>
-      <div class="admin-content">
-        <section class="admin-view" id="admin-view-overview" data-admin-section="overview" aria-labelledby="overview-title">
-          <div class="panel-heading"><div><span class="eyebrow">گزارش همین مرورگر</span><h2 id="overview-title">نمای کلی</h2></div></div>
-          <div class="admin-stats" aria-label="آمار خبرها">
-            <article class="stat-card"><span>کل خبرها</span><strong id="admin-total">۰</strong></article>
-            <article class="stat-card"><span>منتشرشده</span><strong id="admin-published">۰</strong></article>
-            <article class="stat-card"><span>پیش‌نویس</span><strong id="admin-drafts">۰</strong></article>
-            <article class="stat-card"><span>دارای دسته‌بندی</span><strong id="admin-categorized">۰</strong></article>
-            <article class="stat-card"><span>در انتظار بازبینی</span><strong id="admin-pending">۰</strong></article>
-            <article class="stat-card"><span>ردشده</span><strong id="admin-rejected">۰</strong></article>
-            <article class="stat-card"><span>ناموفق</span><strong id="admin-failed">۰</strong></article>
-            <article class="stat-card"><span>منابع فعال</span><strong id="admin-sources">—</strong></article>
-            <article class="stat-card"><span>خبر امروز</span><strong id="admin-collected-today">—</strong></article>
-            <article class="stat-card"><span>آخرین گردآوری موفق</span><strong id="admin-last-collection">—</strong></article>
-            <article class="stat-card"><span>وضعیت پردازش</span><strong id="admin-processor">—</strong></article>
-            <article class="stat-card"><span>کاربران</span><strong id="admin-user-count">—</strong><small id="admin-ai-status">آمار سرور پس از ورود با پایگاه داده دیده می‌شود.</small></article>
-          </div>
-          <div id="admin-daily-stats" class="admin-panel"></div>
-          <div class="admin-overview-grid">
-            <section class="admin-panel"><h3>خبرهای اخیر</h3><div id="admin-recent-news" class="admin-news-list"></div></section>
-            <section class="admin-panel"><h3>فعالیت مدیریتی اخیر</h3><div id="admin-recent-activity" class="admin-activity-list"></div><p class="muted small">این گزارش محلی و آزمایشی است.</p></section>
-          </div>
-          <div class="admin-quick-actions">
-            <button class="button button-primary" type="button" data-open-admin-view="news">رفتن به مدیریت خبرها</button>
-            <button class="button button-outline" type="button" data-open-admin-view="categories" data-permission="categories:manage">مدیریت دسته‌بندی‌ها</button>
-          </div>
-        </section>
-
-        <section class="admin-view" id="admin-view-news" data-admin-section="news" aria-labelledby="manage-title" hidden>
-          <div class="panel-heading"><div><span class="eyebrow">محتوا</span><h2 id="manage-title">مدیریت خبرها</h2></div></div>
-          <div class="admin-layout">
-            <section class="admin-panel" id="news-form-panel" aria-labelledby="form-title">
-              <div class="panel-heading"><h3 id="form-title">افزودن خبر</h3><button id="cancel-edit" class="button button-quiet hidden" type="button">لغو ویرایش</button></div>
-              <form id="news-form" class="admin-form" novalidate>
-                <input id="news-id" type="hidden">
-                <label>عنوان خبر<input id="news-title" name="title" maxlength="140" required></label>
-                <label>خلاصه خبر<textarea id="news-summary" name="summary" rows="3" maxlength="300" required></textarea></label>
-                <label>متن کامل خبر<textarea id="news-content" name="content" rows="7" required></textarea></label>
-                <div class="form-row">
-                  <label>دسته‌بندی<select id="news-category" name="category" required></select></label>
-                  <label>وضعیت خبر<select id="news-status" name="status" required><option value="draft">پیش‌نویس</option><option value="pending_review">در انتظار بازبینی</option><option value="approved">تأییدشده</option><option value="published">منتشرشده</option><option value="rejected">ردشده</option><option value="failed">ناموفق</option></select></label>
-                </div>
-                <div class="form-row">
-                  <label>تاریخ انتشار<input id="news-date" name="date" type="date" required></label>
-                  <label>نام نویسنده<input id="news-author" name="author" maxlength="80" required></label>
-                </div>
-                <div class="form-row">
-                  <label>نام منبع<input id="news-source" name="source" maxlength="80" required></label>
-                  <label>لینک منبع<input id="news-source-url" name="sourceUrl" type="url" placeholder="https://example.com/..." required></label>
-                </div>
-                <label>نشانی تصویر (اختیاری)<input id="news-image-url" name="imageUrl" type="text" inputmode="url" dir="ltr" placeholder="https://… یا assets/images/…"></label>
-                <label>انتخاب تصویر از دستگاه<input id="news-image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small class="muted">حداکثر ۱ مگابایت؛ فایل در همین مرورگر نگه‌داری می‌شود.</small></label>
-                <p id="news-image-status" class="muted small" role="status"></p>
-                <div class="form-row">
-                  <label>منطقه<select id="news-region"><option value="international">بین‌المللی</option><option value="iran">ایران</option></select></label>
-                  <label>برچسب‌ها<input id="news-keywords" maxlength="180" placeholder="با ویرگول جدا کنید"></label>
-                </div>
-                <p id="news-original" class="muted small"></p>
-                <label class="check-label"><input id="news-featured" name="featured" type="checkbox"><span>نمایش به‌عنوان خبر ویژه</span></label>
-                <div class="form-actions"><button class="button button-primary" id="save-news" type="submit">ذخیرهٔ پیش‌نویس</button><button class="button button-outline" id="restore-news" type="button">بازگردانی خبرهای نمونه</button></div>
-              </form>
-            </section>
-            <section class="admin-panel admin-preview-panel" aria-labelledby="preview-title">
-              <div class="panel-heading"><h3 id="preview-title">پیش‌نمایش کارت خبر</h3></div>
-              <p class="muted small">پیش‌نمایش با داده‌های فرم به‌روز می‌شود؛ وضعیت انتشار با انتخاب فرم تعیین می‌شود.</p>
-              <div id="news-preview" class="admin-news-preview" aria-live="polite"></div>
-            </section>
-            <section class="admin-panel admin-list-panel" aria-labelledby="news-list-title">
-              <div class="panel-heading"><h3 id="news-list-title">فهرست خبرها</h3></div>
-              <div class="admin-filters">
-                <label>جست‌وجو<input id="admin-search" type="search" placeholder="عنوان، متن یا نویسنده"></label>
-                <label>دسته‌بندی<select id="admin-category-filter"><option value="all">همهٔ دسته‌ها</option></select></label>
-                <label>وضعیت<select id="admin-status-filter"><option value="all">همه</option><option value="published">منتشرشده</option><option value="pending_review">در انتظار بازبینی</option><option value="approved">تأییدشده</option><option value="draft">پیش‌نویس</option><option value="rejected">ردشده</option><option value="failed">ناموفق</option></select></label>
-                <label>مرتب‌سازی<select id="admin-sort-order"><option value="newest">جدیدترین</option><option value="oldest">قدیمی‌ترین</option></select></label>
-              </div>
-              <div id="admin-news-list" class="admin-news-list" aria-live="polite"></div>
-            </section>
-          </div>
-        </section>
-
-        <section class="admin-view" id="admin-view-categories" data-admin-section="categories" aria-labelledby="categories-title" hidden>
-          <div class="panel-heading"><div><span class="eyebrow">ساختار محتوا</span><h2 id="categories-title">مدیریت دسته‌بندی‌ها</h2></div></div>
-          <div class="admin-categories-layout">
-            <section class="admin-panel">
-              <h3 id="category-form-title">افزودن دسته‌بندی</h3>
-              <form id="category-form" class="admin-form">
-                <input id="category-id" type="hidden">
-                <label>نام دسته‌بندی<input id="category-name" maxlength="60" minlength="2" required></label>
-                <label>توضیحات<textarea id="category-description" rows="3" maxlength="240"></textarea></label>
-                <div class="form-actions"><button class="button button-primary" id="save-category" type="submit">افزودن دسته‌بندی</button><button class="button button-quiet hidden" id="cancel-category-edit" type="button">لغو ویرایش</button></div>
-              </form>
-            </section>
-            <section class="admin-panel"><h3>دسته‌های موجود</h3><div id="admin-category-list" class="admin-category-list"></div><p class="muted small">ده دستهٔ اصلی قابل حذف نیستند؛ دستهٔ دارای خبر نیز تا زمان انتقال خبرها حذف نمی‌شود.</p></section>
-          </div>
-        </section>
-
-        <section class="admin-view" id="admin-view-users" data-admin-section="users" aria-labelledby="users-title" hidden>
-          <div class="panel-heading"><h2 id="users-title">مدیریت کاربران</h2></div>
-          <div class="admin-panel" role="status"><h3>قابلیت آماده‌نشده</h3><p>ثبت‌نام عمومی و backend کاربران فعال نیست. اطلاعات کاربر یا آمار ساختگی نمایش داده نمی‌شود؛ برای مدیریت حساب‌ها به زیرساخت امن سروری نیاز است.</p></div>
-        </section>
-
-        <section class="admin-view" id="admin-view-staff" data-admin-section="staff" aria-labelledby="staff-title" hidden>
-          <div class="panel-heading"><h2 id="staff-title">کارکنان و نقش‌ها</h2></div>
-          <div class="admin-staff-layout">
-            <section class="admin-panel">
-              <div class="panel-heading"><h3 id="staff-form-title">افزودن حساب آزمایشی</h3><button class="button button-quiet hidden" id="cancel-staff-edit" type="button">لغو ویرایش</button></div>
-              <form id="staff-form" class="admin-form">
-                <input id="staff-current-email" type="hidden">
-                <label>ایمیل<input id="staff-account-email" type="email" maxlength="254" required></label>
-                <label>گذرواژهٔ محلی<input id="staff-account-password" type="password" minlength="8" autocomplete="new-password"><small class="muted">برای ویرایش، خالی بگذار تا گذرواژه تغییر نکند.</small></label>
-                <label>نقش<select id="staff-account-role" required><option value="manager">مدیر محتوا</option><option value="admin">مدیر اصلی</option></select></label>
-                <button class="button button-primary" type="submit">ذخیرهٔ حساب</button>
-              </form>
-            </section>
-            <section class="admin-panel"><h3>حساب‌های محلی کارکنان</h3><div id="admin-staff-list" class="admin-news-list"></div><p class="muted small">این حساب‌ها و گذرواژه‌ها در LocalStorage این مرورگر ذخیره می‌شوند و برای انتشار عمومی یا حفاظت واقعی مناسب نیستند. حساب جاری قابل حذف یا تغییر نقش نیست.</p></section>
-          </div>
-        </section>
-
-        <section class="admin-view" id="admin-view-settings" data-admin-section="settings" aria-labelledby="settings-title" hidden>
-          <div class="panel-heading"><h2 id="settings-title">تنظیمات عمومی سایت</h2></div>
-          <section class="admin-panel">
-            <form id="site-settings-form" class="admin-form">
-              <label>عنوان سایت<input id="site-title" maxlength="60" minlength="2" required></label>
-              <label>توضیحات سایت<textarea id="site-description" rows="3" maxlength="180" minlength="10" required></textarea></label>
-              <p class="muted small">تنظیمات ظاهری در LocalStorage همین مرورگر ذخیره می‌شوند. کلید API و دادهٔ امنیتی در این صفحه قرار نمی‌گیرد.</p>
-              <button class="button button-primary" type="submit">ذخیرهٔ تنظیمات</button>
-            </form>
-          </section>
-        </section>
-
-        <section class="admin-view" id="admin-view-sources" data-admin-section="sources" aria-labelledby="sources-title" hidden>
-          <div class="panel-heading"><div><span class="eyebrow">گردآوری</span><h2 id="sources-title">منابع خبر</h2></div>
-            <button class="button button-primary" id="collect-all" type="button">گردآوری همهٔ منابع فعال</button>
-          </div>
-          <section class="admin-panel">
-            <h3>افزودن خوراک RSS یا Atom</h3>
-            <form id="source-form" class="admin-form">
-              <label>نام<input id="source-name" maxlength="80" required></label>
-              <label>نشانی خوراک<input id="source-url" type="url" dir="ltr" required></label>
-              <div class="form-row">
-                <label>منطقه<select id="source-region"><option value="international">بین‌المللی</option><option value="iran">ایران</option></select></label>
-                <label>دستهٔ پیش‌فرض<select id="source-category"></select></label>
-              </div>
-              <label class="check-label"><input id="source-keywords" type="checkbox"><span>فقط مطالبی که به هوش مصنوعی مربوط‌اند</span></label>
-              <button class="button button-primary" type="submit">ذخیرهٔ منبع</button>
-            </form>
-          </section>
-          <section class="admin-panel"><h3>منابع ثبت‌شده</h3><div id="admin-source-list" class="admin-news-list"></div></section>
-        </section>
-        <section class="admin-view" id="admin-view-reports" data-admin-section="reports" aria-labelledby="reports-title" hidden>
-          <div class="panel-heading"><h2 id="reports-title">گزارش‌ها</h2></div>
-          <section class="admin-panel"><h3>گردآوری</h3><div id="admin-collection-logs" class="admin-activity-list"></div></section>
-          <section class="admin-panel"><h3>پردازش</h3><div id="admin-processing-logs" class="admin-activity-list"></div></section>
-          <section class="admin-panel"><h3>انتشار</h3><div id="admin-publication-logs" class="admin-activity-list"></div></section>
-          <section class="admin-panel"><h3>تکراری‌ها</h3><div id="admin-duplicate-logs" class="admin-activity-list"></div></section>
-        </section>
-        <section class="admin-view" id="admin-view-activity" data-admin-section="activity" aria-labelledby="activity-title" hidden>
-          <div class="panel-heading"><h2 id="activity-title">گزارش فعالیت‌ها</h2></div>
-          <div class="admin-panel"><p class="muted small">گزارش آزمایشی محلی؛ فقط عملیات ثبت‌شده در همین مرورگر را نشان می‌دهد.</p><div id="admin-activity-list" class="admin-activity-list"></div></div>
-        </section>
-      </div>
-    </div>
-  </main>
-  <footer id="site-footer"></footer><div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+<body class="m-0 min-w-[320px] bg-page text-base leading-[1.8] text-ink sm-down:pb-[calc(94px+env(safe-area-inset-bottom))]" data-page="admin">
+<header class="sticky top-0 z-20 border-b border-line bg-[color-mix(in_srgb,var(--background)_94%,transparent)] backdrop-blur-[14px] sm-down:backdrop-blur-none" id="site-header"></header>
+<main class="mx-auto w-[min(var(--content-width),calc(100%-48px))] sm-down:w-[min(calc(100%-30px),500px)] min-h-[65vh] pb-[72px] pt-10 sm-down:pb-[55px] sm-down:pt-[35px]" data-ui="wrap admin-page">
+<div class="mb-[18px] flex items-center justify-between gap-4 sm-down:flex-col sm-down:items-start" data-ui="admin-heading">
+<div>
+<span class="inline-flex items-center gap-2 text-xs font-[750] tracking-[.02em] text-cyan-text" data-ui="eyebrow" id="staff-role-label">فضای مدیریت</span>
+<h1 class="my-[3px] text-[28px] font-bold leading-snug text-ink sm-down:text-2xl">مدیریت AI Radar</h1>
+<p class="mt-0.5 text-right text-xs text-ink-muted [direction:ltr]" data-ui="admin-identity" id="staff-identity"></p>
+<p class="mt-[5px] text-xs text-ink-soft" data-ui="admin-access-note" id="staff-access-note"></p>
+</div>
+<div class="flex items-center gap-2 sm-down:w-full sm-down:flex-wrap" data-ui="admin-intro-actions">
+<span class="shrink-0 rounded-[30px] border border-[color-mix(in_srgb,var(--success)_22%,var(--border))] bg-[color-mix(in_srgb,var(--success)_8%,var(--surface))] px-[11px] py-1.5 text-xs font-[750] text-success" data-ui="local-badge">نسخهٔ آزمایشی محلی</span>
+<a class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 bg-surface-alt text-ink-soft hover:bg-line hover:text-ink" data-ui="button button-quiet" href="index.html">مشاهدهٔ سایت</a>
+<button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 bg-surface-alt text-ink-soft hover:bg-line hover:text-ink" data-ui="button button-quiet" id="staff-logout" type="button">خروج</button>
+</div>
+</div>
+<div class="mb-5 rounded-ui-sm border border-line border-r-[3px] border-r-warning bg-surface px-[15px] py-3 text-[13px] text-ink-soft" data-ui="admin-notice" role="note">اطلاعات و عملیات این پنل فقط در مرورگر فعلی ذخیره می‌شوند؛ کنترل نقش در JavaScript امنیت سمت سرور نیست.</div>
+<div class="grid grid-cols-[220px_minmax(0,1fr)] items-start gap-[18px] xl-down:grid-cols-1" data-ui="admin-shell">
+<nav aria-label="بخش‌های پنل مدیریت" class="sticky top-4 grid gap-1 rounded-ui-md border border-line bg-surface p-2 shadow-soft xl-down:static xl-down:flex xl-down:overflow-x-auto xl-down:[scrollbar-width:thin]" data-ui="admin-sidebar">
+<button aria-current="page" class="min-h-[42px] rounded-lg border-0 bg-transparent px-3 py-2 text-right text-[13px] font-[650] text-ink-soft hover:bg-surface-alt hover:text-primary aria-[current=page]:bg-surface-alt aria-[current=page]:text-primary xl-down:shrink-0 xl-down:whitespace-nowrap xl-down:text-center" data-admin-view="overview" data-ui="admin-nav-link" type="button">نمای کلی</button>
+<button class="min-h-[42px] rounded-lg border-0 bg-transparent px-3 py-2 text-right text-[13px] font-[650] text-ink-soft hover:bg-surface-alt hover:text-primary aria-[current=page]:bg-surface-alt aria-[current=page]:text-primary xl-down:shrink-0 xl-down:whitespace-nowrap xl-down:text-center" data-admin-view="news" data-ui="admin-nav-link" type="button">مدیریت خبرها</button>
+<button class="min-h-[42px] rounded-lg border-0 bg-transparent px-3 py-2 text-right text-[13px] font-[650] text-ink-soft hover:bg-surface-alt hover:text-primary aria-[current=page]:bg-surface-alt aria-[current=page]:text-primary xl-down:shrink-0 xl-down:whitespace-nowrap xl-down:text-center" data-admin-view="sources" data-permission="sources:manage" data-ui="admin-nav-link" type="button">منابع خبر</button>
+<button class="min-h-[42px] rounded-lg border-0 bg-transparent px-3 py-2 text-right text-[13px] font-[650] text-ink-soft hover:bg-surface-alt hover:text-primary aria-[current=page]:bg-surface-alt aria-[current=page]:text-primary xl-down:shrink-0 xl-down:whitespace-nowrap xl-down:text-center" data-admin-view="reports" data-permission="reports:view" data-ui="admin-nav-link" type="button">گزارش‌ها</button>
+<button class="min-h-[42px] rounded-lg border-0 bg-transparent px-3 py-2 text-right text-[13px] font-[650] text-ink-soft hover:bg-surface-alt hover:text-primary aria-[current=page]:bg-surface-alt aria-[current=page]:text-primary xl-down:shrink-0 xl-down:whitespace-nowrap xl-down:text-center" data-admin-view="categories" data-permission="categories:manage" data-ui="admin-nav-link" type="button">دسته‌بندی‌ها</button>
+<button class="min-h-[42px] rounded-lg border-0 bg-transparent px-3 py-2 text-right text-[13px] font-[650] text-ink-soft hover:bg-surface-alt hover:text-primary aria-[current=page]:bg-surface-alt aria-[current=page]:text-primary xl-down:shrink-0 xl-down:whitespace-nowrap xl-down:text-center" data-admin-view="users" data-permission="users:manage" data-ui="admin-nav-link" type="button">کاربران</button>
+<button class="min-h-[42px] rounded-lg border-0 bg-transparent px-3 py-2 text-right text-[13px] font-[650] text-ink-soft hover:bg-surface-alt hover:text-primary aria-[current=page]:bg-surface-alt aria-[current=page]:text-primary xl-down:shrink-0 xl-down:whitespace-nowrap xl-down:text-center" data-admin-view="staff" data-permission="staff:manage" data-ui="admin-nav-link" type="button">کارکنان و نقش‌ها</button>
+<button class="min-h-[42px] rounded-lg border-0 bg-transparent px-3 py-2 text-right text-[13px] font-[650] text-ink-soft hover:bg-surface-alt hover:text-primary aria-[current=page]:bg-surface-alt aria-[current=page]:text-primary xl-down:shrink-0 xl-down:whitespace-nowrap xl-down:text-center" data-admin-view="settings" data-permission="settings:manage" data-ui="admin-nav-link" type="button">تنظیمات سایت</button>
+<button class="min-h-[42px] rounded-lg border-0 bg-transparent px-3 py-2 text-right text-[13px] font-[650] text-ink-soft hover:bg-surface-alt hover:text-primary aria-[current=page]:bg-surface-alt aria-[current=page]:text-primary xl-down:shrink-0 xl-down:whitespace-nowrap xl-down:text-center" data-admin-view="activity" data-permission="activity:view" data-ui="admin-nav-link" type="button">فعالیت‌ها</button>
+</nav>
+<div class="min-w-0" data-ui="admin-content">
+<section aria-labelledby="overview-title" class="min-w-0" data-admin-section="overview" data-ui="admin-view" id="admin-view-overview">
+<div class="mb-[17px] flex items-center justify-between gap-2.5" data-ui="panel-heading"><div><span class="inline-flex items-center gap-2 text-xs font-[750] tracking-[.02em] text-cyan-text" data-ui="eyebrow">گزارش همین مرورگر</span><h2 class="mt-1 text-[22px] font-bold leading-normal tracking-tight text-ink" id="overview-title">نمای کلی</h2></div></div>
+<div aria-label="آمار خبرها" class="mb-5 grid grid-cols-5 gap-3 xl-down:grid-cols-3 sm-down:grid-cols-2" data-ui="admin-stats">
+<article class="flex min-w-0 flex-col gap-1 rounded-ui-md border border-line bg-surface px-[18px] py-4 text-[11px] leading-[1.4] text-ink-muted shadow-soft sm-down:last:col-auto" data-ui="stat-card"><span>کل خبرها</span><strong class="text-[22px] font-bold leading-tight text-ink" id="admin-total">۰</strong></article>
+<article class="flex min-w-0 flex-col gap-1 rounded-ui-md border border-line bg-surface px-[18px] py-4 text-[11px] leading-[1.4] text-ink-muted shadow-soft sm-down:last:col-auto" data-ui="stat-card"><span>منتشرشده</span><strong class="text-[22px] font-bold leading-tight text-ink" id="admin-published">۰</strong></article>
+<article class="flex min-w-0 flex-col gap-1 rounded-ui-md border border-line bg-surface px-[18px] py-4 text-[11px] leading-[1.4] text-ink-muted shadow-soft sm-down:last:col-auto" data-ui="stat-card"><span>پیش‌نویس</span><strong class="text-[22px] font-bold leading-tight text-ink" id="admin-drafts">۰</strong></article>
+<article class="flex min-w-0 flex-col gap-1 rounded-ui-md border border-line bg-surface px-[18px] py-4 text-[11px] leading-[1.4] text-ink-muted shadow-soft sm-down:last:col-auto" data-ui="stat-card"><span>دارای دسته‌بندی</span><strong class="text-[22px] font-bold leading-tight text-ink" id="admin-categorized">۰</strong></article>
+<article class="flex min-w-0 flex-col gap-1 rounded-ui-md border border-line bg-surface px-[18px] py-4 text-[11px] leading-[1.4] text-ink-muted shadow-soft sm-down:last:col-auto" data-ui="stat-card"><span>در انتظار بازبینی</span><strong class="text-[22px] font-bold leading-tight text-ink" id="admin-pending">۰</strong></article>
+<article class="flex min-w-0 flex-col gap-1 rounded-ui-md border border-line bg-surface px-[18px] py-4 text-[11px] leading-[1.4] text-ink-muted shadow-soft sm-down:last:col-auto" data-ui="stat-card"><span>ردشده</span><strong class="text-[22px] font-bold leading-tight text-ink" id="admin-rejected">۰</strong></article>
+<article class="flex min-w-0 flex-col gap-1 rounded-ui-md border border-line bg-surface px-[18px] py-4 text-[11px] leading-[1.4] text-ink-muted shadow-soft sm-down:last:col-auto" data-ui="stat-card"><span>ناموفق</span><strong class="text-[22px] font-bold leading-tight text-ink" id="admin-failed">۰</strong></article>
+<article class="flex min-w-0 flex-col gap-1 rounded-ui-md border border-line bg-surface px-[18px] py-4 text-[11px] leading-[1.4] text-ink-muted shadow-soft sm-down:last:col-auto" data-ui="stat-card"><span>منابع فعال</span><strong class="text-[22px] font-bold leading-tight text-ink" id="admin-sources">—</strong></article>
+<article class="flex min-w-0 flex-col gap-1 rounded-ui-md border border-line bg-surface px-[18px] py-4 text-[11px] leading-[1.4] text-ink-muted shadow-soft sm-down:last:col-auto" data-ui="stat-card"><span>خبر امروز</span><strong class="text-[22px] font-bold leading-tight text-ink" id="admin-collected-today">—</strong></article>
+<article class="flex min-w-0 flex-col gap-1 rounded-ui-md border border-line bg-surface px-[18px] py-4 text-[11px] leading-[1.4] text-ink-muted shadow-soft sm-down:last:col-auto" data-ui="stat-card"><span>آخرین گردآوری موفق</span><strong class="text-[22px] font-bold leading-tight text-ink" id="admin-last-collection">—</strong></article>
+<article class="flex min-w-0 flex-col gap-1 rounded-ui-md border border-line bg-surface px-[18px] py-4 text-[11px] leading-[1.4] text-ink-muted shadow-soft sm-down:last:col-auto" data-ui="stat-card"><span>وضعیت پردازش</span><strong class="text-[22px] font-bold leading-tight text-ink" id="admin-processor">—</strong></article>
+<article class="flex min-w-0 flex-col gap-1 rounded-ui-md border border-line bg-surface px-[18px] py-4 text-[11px] leading-[1.4] text-ink-muted shadow-soft sm-down:last:col-auto" data-ui="stat-card"><span>کاربران</span><strong class="text-[22px] font-bold leading-tight text-ink" id="admin-user-count">—</strong><small id="admin-ai-status">آمار سرور پس از ورود با پایگاه داده دیده می‌شود.</small></article>
+</div>
+<div class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px] mt-3.5 mb-0" data-ui="admin-panel" id="admin-daily-stats"></div>
+<div class="mt-3.5 grid grid-cols-2 gap-3.5 md-down:grid-cols-1" data-ui="admin-overview-grid">
+<section class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px]" data-ui="admin-panel"><h3 class="text-[17px] font-bold leading-normal text-ink mb-3">خبرهای اخیر</h3><div class="grid" data-ui="admin-news-list" id="admin-recent-news"></div></section>
+<section class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px]" data-ui="admin-panel"><h3 class="text-[17px] font-bold leading-normal text-ink mb-3">فعالیت مدیریتی اخیر</h3><div class="grid" data-ui="admin-activity-list" id="admin-recent-activity"></div><p class="my-2 text-[13px] leading-[1.7] text-ink-muted" data-ui="muted small">این گزارش محلی و آزمایشی است.</p></section>
+</div>
+<div class="mt-3.5 flex flex-wrap gap-2" data-ui="admin-quick-actions">
+<button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 bg-btn-primary text-btn-primary-text hover:bg-primary-hover" data-open-admin-view="news" data-ui="button button-primary" type="button">رفتن به مدیریت خبرها</button>
+<button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 border-line bg-surface text-ink hover:border-primary hover:text-primary" data-open-admin-view="categories" data-permission="categories:manage" data-ui="button button-outline" type="button">مدیریت دسته‌بندی‌ها</button>
+</div>
+</section>
+<section aria-labelledby="manage-title" class="min-w-0" data-admin-section="news" data-ui="admin-view" hidden="" id="admin-view-news">
+<div class="mb-[17px] flex items-center justify-between gap-2.5" data-ui="panel-heading"><div><span class="inline-flex items-center gap-2 text-xs font-[750] tracking-[.02em] text-cyan-text" data-ui="eyebrow">محتوا</span><h2 class="mt-1 text-[22px] font-bold leading-normal tracking-tight text-ink" id="manage-title">مدیریت خبرها</h2></div></div>
+<div class="grid grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] items-start gap-4 xl-down:grid-cols-1" data-ui="admin-layout">
+<section aria-labelledby="form-title" class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px]" data-ui="admin-panel" id="news-form-panel">
+<div class="mb-[17px] flex items-center justify-between gap-2.5" data-ui="panel-heading"><h3 class="text-[17px] font-bold leading-normal text-ink" id="form-title">افزودن خبر</h3><button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 bg-surface-alt text-ink-soft hover:bg-line hover:text-ink" data-ui="button button-quiet hidden" hidden="" id="cancel-edit" type="button">لغو ویرایش</button></div>
+<form class="grid gap-3.5" data-ui="admin-form" id="news-form" novalidate="">
+<input id="news-id" type="hidden"/>
+<label class="grid gap-1.5 text-sm font-[650] text-ink">عنوان خبر<input class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" id="news-title" maxlength="140" name="title" required=""/></label>
+<label class="grid gap-1.5 text-sm font-[650] text-ink">خلاصه خبر<textarea class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus resize-y" id="news-summary" maxlength="300" name="summary" required="" rows="3"></textarea></label>
+<label class="grid gap-1.5 text-sm font-[650] text-ink">متن کامل خبر<textarea class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus resize-y" id="news-content" name="content" required="" rows="7"></textarea></label>
+<div class="grid grid-cols-2 gap-2.5 sm-down:grid-cols-1" data-ui="form-row">
+<label class="grid gap-1.5 text-[13px] font-[650] text-ink-soft">دسته‌بندی<select class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" id="news-category" name="category" required=""></select></label>
+<label class="grid gap-1.5 text-[13px] font-[650] text-ink-soft">وضعیت خبر<select class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" id="news-status" name="status" required=""><option value="draft">پیش‌نویس</option><option value="pending_review">در انتظار بازبینی</option><option value="approved">تأییدشده</option><option value="published">منتشرشده</option><option value="rejected">ردشده</option><option value="failed">ناموفق</option></select></label>
+</div>
+<div class="grid grid-cols-2 gap-2.5 sm-down:grid-cols-1" data-ui="form-row">
+<label class="grid gap-1.5 text-[13px] font-[650] text-ink-soft">تاریخ انتشار<input class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" id="news-date" name="date" required="" type="date"/></label>
+<label class="grid gap-1.5 text-[13px] font-[650] text-ink-soft">نام نویسنده<input class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" id="news-author" maxlength="80" name="author" required=""/></label>
+</div>
+<div class="grid grid-cols-2 gap-2.5 sm-down:grid-cols-1" data-ui="form-row">
+<label class="grid gap-1.5 text-[13px] font-[650] text-ink-soft">نام منبع<input class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" id="news-source" maxlength="80" name="source" required=""/></label>
+<label class="grid gap-1.5 text-[13px] font-[650] text-ink-soft">لینک منبع<input class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" id="news-source-url" name="sourceUrl" placeholder="https://example.com/..." required="" type="url"/></label>
+</div>
+<label class="grid gap-1.5 text-sm font-[650] text-ink">نشانی تصویر (اختیاری)<input class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" dir="ltr" id="news-image-url" inputmode="url" name="imageUrl" placeholder="https://… یا assets/images/…" type="text"/></label>
+<label class="grid gap-1.5 text-sm font-[650] text-ink">انتخاب تصویر از دستگاه<input accept="image/png,image/jpeg,image/webp,image/gif" class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" id="news-image-file" type="file"/><small class="text-xs font-normal leading-[1.7] text-ink-muted" data-ui="muted">حداکثر ۱ مگابایت؛ فایل در همین مرورگر نگه‌داری می‌شود.</small></label>
+<p class="my-2 text-[13px] leading-[1.7] text-ink-muted" data-ui="muted small" id="news-image-status" role="status"></p>
+<div class="grid grid-cols-2 gap-2.5 sm-down:grid-cols-1" data-ui="form-row">
+<label class="grid gap-1.5 text-[13px] font-[650] text-ink-soft">منطقه<select class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" id="news-region"><option value="international">بین‌المللی</option><option value="iran">ایران</option></select></label>
+<label class="grid gap-1.5 text-[13px] font-[650] text-ink-soft">برچسب‌ها<input class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" id="news-keywords" maxlength="180" placeholder="با ویرگول جدا کنید"/></label>
+</div>
+<p class="my-2 text-[13px] leading-[1.7] text-ink-muted" data-ui="muted small" id="news-original"></p>
+<label class="inline-flex cursor-pointer items-center gap-[9px]" data-ui="check-label"><input class="size-[18px] cursor-pointer accent-primary" id="news-featured" name="featured" type="checkbox"/><span>نمایش به‌عنوان خبر ویژه</span></label>
+<div class="mt-[3px] flex flex-wrap gap-2" data-ui="form-actions"><button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 bg-btn-primary text-btn-primary-text hover:bg-primary-hover" data-ui="button button-primary" id="save-news" type="submit">ذخیرهٔ پیش‌نویس</button><button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 border-line bg-surface text-ink hover:border-primary hover:text-primary" data-ui="button button-outline" id="restore-news" type="button">بازگردانی خبرهای نمونه</button></div>
+</form>
+</section>
+<section aria-labelledby="preview-title" class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px]" data-ui="admin-panel admin-preview-panel">
+<div class="mb-[17px] flex items-center justify-between gap-2.5" data-ui="panel-heading"><h3 class="text-[17px] font-bold leading-normal text-ink" id="preview-title">پیش‌نمایش کارت خبر</h3></div>
+<p class="my-2 text-[13px] leading-[1.7] text-ink-muted" data-ui="muted small">پیش‌نمایش با داده‌های فرم به‌روز می‌شود؛ وضعیت انتشار با انتخاب فرم تعیین می‌شود.</p>
+<div aria-live="polite" class="grid cursor-default grid-cols-1" data-ui="admin-news-preview" id="news-preview"></div>
+</section>
+<section aria-labelledby="news-list-title" class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px] col-span-full lg-down:col-auto" data-ui="admin-panel admin-list-panel">
+<div class="mb-[17px] flex items-center justify-between gap-2.5" data-ui="panel-heading"><h3 class="text-[17px] font-bold leading-normal text-ink" id="news-list-title">فهرست خبرها</h3></div>
+<div class="mb-3.5 grid grid-cols-[minmax(180px,1.4fr)_repeat(3,minmax(130px,1fr))] gap-2.5 md-down:grid-cols-2 sm-down:grid-cols-1" data-ui="admin-filters">
+<label class="grid min-w-0 gap-[5px] text-xs font-[650] text-ink">جست‌وجو<input class="min-h-[42px] min-w-0 w-full rounded-ui-sm border border-line bg-surface px-2.5 py-[7px] text-sm font-normal text-ink outline-none focus:shadow-focus" id="admin-search" placeholder="عنوان، متن یا نویسنده" type="search"/></label>
+<label class="grid min-w-0 gap-[5px] text-xs font-[650] text-ink">دسته‌بندی<select class="min-h-[42px] min-w-0 w-full rounded-ui-sm border border-line bg-surface px-2.5 py-[7px] text-sm font-normal text-ink outline-none focus:shadow-focus" id="admin-category-filter"><option value="all">همهٔ دسته‌ها</option></select></label>
+<label class="grid min-w-0 gap-[5px] text-xs font-[650] text-ink">وضعیت<select class="min-h-[42px] min-w-0 w-full rounded-ui-sm border border-line bg-surface px-2.5 py-[7px] text-sm font-normal text-ink outline-none focus:shadow-focus" id="admin-status-filter"><option value="all">همه</option><option value="published">منتشرشده</option><option value="pending_review">در انتظار بازبینی</option><option value="approved">تأییدشده</option><option value="draft">پیش‌نویس</option><option value="rejected">ردشده</option><option value="failed">ناموفق</option></select></label>
+<label class="grid min-w-0 gap-[5px] text-xs font-[650] text-ink">مرتب‌سازی<select class="min-h-[42px] min-w-0 w-full rounded-ui-sm border border-line bg-surface px-2.5 py-[7px] text-sm font-normal text-ink outline-none focus:shadow-focus" id="admin-sort-order"><option value="newest">جدیدترین</option><option value="oldest">قدیمی‌ترین</option></select></label>
+</div>
+<div aria-live="polite" class="grid" data-ui="admin-news-list" id="admin-news-list"></div>
+</section>
+</div>
+</section>
+<section aria-labelledby="categories-title" class="min-w-0" data-admin-section="categories" data-ui="admin-view" hidden="" id="admin-view-categories">
+<div class="mb-[17px] flex items-center justify-between gap-2.5" data-ui="panel-heading"><div><span class="inline-flex items-center gap-2 text-xs font-[750] tracking-[.02em] text-cyan-text" data-ui="eyebrow">ساختار محتوا</span><h2 class="mt-1 text-[22px] font-bold leading-normal tracking-tight text-ink" id="categories-title">مدیریت دسته‌بندی‌ها</h2></div></div>
+<div class="grid grid-cols-[minmax(260px,.75fr)_minmax(0,1.25fr)] items-start gap-3.5 md-down:grid-cols-1" data-ui="admin-categories-layout">
+<section class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px]" data-ui="admin-panel">
+<h3 class="text-[17px] font-bold leading-normal text-ink mb-3" id="category-form-title">افزودن دسته‌بندی</h3>
+<form class="grid gap-3.5" data-ui="admin-form" id="category-form">
+<input id="category-id" type="hidden"/>
+<label class="grid gap-1.5 text-sm font-[650] text-ink">نام دسته‌بندی<input class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" id="category-name" maxlength="60" minlength="2" required=""/></label>
+<label class="grid gap-1.5 text-sm font-[650] text-ink">توضیحات<textarea class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus resize-y" id="category-description" maxlength="240" rows="3"></textarea></label>
+<div class="mt-[3px] flex flex-wrap gap-2" data-ui="form-actions"><button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 bg-btn-primary text-btn-primary-text hover:bg-primary-hover" data-ui="button button-primary" id="save-category" type="submit">افزودن دسته‌بندی</button><button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 bg-surface-alt text-ink-soft hover:bg-line hover:text-ink" data-ui="button button-quiet hidden" hidden="" id="cancel-category-edit" type="button">لغو ویرایش</button></div>
+</form>
+</section>
+<section class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px]" data-ui="admin-panel"><h3 class="text-[17px] font-bold leading-normal text-ink mb-3">دسته‌های موجود</h3><div class="grid" data-ui="admin-category-list" id="admin-category-list"></div><p class="my-2 text-[13px] leading-[1.7] text-ink-muted" data-ui="muted small">ده دستهٔ اصلی قابل حذف نیستند؛ دستهٔ دارای خبر نیز تا زمان انتقال خبرها حذف نمی‌شود.</p></section>
+</div>
+</section>
+<section aria-labelledby="users-title" class="min-w-0" data-admin-section="users" data-ui="admin-view" hidden="" id="admin-view-users">
+<div class="mb-[17px] flex items-center justify-between gap-2.5" data-ui="panel-heading"><h2 class="mt-1 text-[22px] font-bold leading-normal tracking-tight text-ink" id="users-title">مدیریت کاربران</h2></div>
+<div class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px]" data-ui="admin-panel" role="status"><h3 class="text-[17px] font-bold leading-normal text-ink mb-3">قابلیت آماده‌نشده</h3><p>ثبت‌نام عمومی و backend کاربران فعال نیست. اطلاعات کاربر یا آمار ساختگی نمایش داده نمی‌شود؛ برای مدیریت حساب‌ها به زیرساخت امن سروری نیاز است.</p></div>
+</section>
+<section aria-labelledby="staff-title" class="min-w-0" data-admin-section="staff" data-ui="admin-view" hidden="" id="admin-view-staff">
+<div class="mb-[17px] flex items-center justify-between gap-2.5" data-ui="panel-heading"><h2 class="mt-1 text-[22px] font-bold leading-normal tracking-tight text-ink" id="staff-title">کارکنان و نقش‌ها</h2></div>
+<div class="grid grid-cols-[minmax(260px,.75fr)_minmax(0,1.25fr)] items-start gap-3.5 md-down:grid-cols-1" data-ui="admin-staff-layout">
+<section class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px]" data-ui="admin-panel">
+<div class="mb-[17px] flex items-center justify-between gap-2.5" data-ui="panel-heading"><h3 class="text-[17px] font-bold leading-normal text-ink" id="staff-form-title">افزودن حساب آزمایشی</h3><button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 bg-surface-alt text-ink-soft hover:bg-line hover:text-ink" data-ui="button button-quiet hidden" hidden="" id="cancel-staff-edit" type="button">لغو ویرایش</button></div>
+<form class="grid gap-3.5" data-ui="admin-form" id="staff-form">
+<input id="staff-current-email" type="hidden"/>
+<label class="grid gap-1.5 text-sm font-[650] text-ink">ایمیل<input class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" id="staff-account-email" maxlength="254" required="" type="email"/></label>
+<label class="grid gap-1.5 text-sm font-[650] text-ink">گذرواژهٔ محلی<input autocomplete="new-password" class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" id="staff-account-password" minlength="8" type="password"/><small class="text-xs font-normal leading-[1.7] text-ink-muted" data-ui="muted">برای ویرایش، خالی بگذار تا گذرواژه تغییر نکند.</small></label>
+<label class="grid gap-1.5 text-sm font-[650] text-ink">نقش<select class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" id="staff-account-role" required=""><option value="manager">مدیر محتوا</option><option value="admin">مدیر اصلی</option></select></label>
+<button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 bg-btn-primary text-btn-primary-text hover:bg-primary-hover" data-ui="button button-primary" type="submit">ذخیرهٔ حساب</button>
+</form>
+</section>
+<section class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px]" data-ui="admin-panel"><h3 class="text-[17px] font-bold leading-normal text-ink mb-3">حساب‌های محلی کارکنان</h3><div class="grid" data-ui="admin-news-list" id="admin-staff-list"></div><p class="my-2 text-[13px] leading-[1.7] text-ink-muted" data-ui="muted small">این حساب‌ها و گذرواژه‌ها در LocalStorage این مرورگر ذخیره می‌شوند و برای انتشار عمومی یا حفاظت واقعی مناسب نیستند. حساب جاری قابل حذف یا تغییر نقش نیست.</p></section>
+</div>
+</section>
+<section aria-labelledby="settings-title" class="min-w-0" data-admin-section="settings" data-ui="admin-view" hidden="" id="admin-view-settings">
+<div class="mb-[17px] flex items-center justify-between gap-2.5" data-ui="panel-heading"><h2 class="mt-1 text-[22px] font-bold leading-normal tracking-tight text-ink" id="settings-title">تنظیمات عمومی سایت</h2></div>
+<section class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px]" data-ui="admin-panel">
+<form class="grid gap-3.5" data-ui="admin-form" id="site-settings-form">
+<label class="grid gap-1.5 text-sm font-[650] text-ink">عنوان سایت<input class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" id="site-title" maxlength="60" minlength="2" required=""/></label>
+<label class="grid gap-1.5 text-sm font-[650] text-ink">توضیحات سایت<textarea class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus resize-y" id="site-description" maxlength="180" minlength="10" required="" rows="3"></textarea></label>
+<p class="my-2 text-[13px] leading-[1.7] text-ink-muted" data-ui="muted small">تنظیمات ظاهری در LocalStorage همین مرورگر ذخیره می‌شوند. کلید API و دادهٔ امنیتی در این صفحه قرار نمی‌گیرد.</p>
+<button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 bg-btn-primary text-btn-primary-text hover:bg-primary-hover" data-ui="button button-primary" type="submit">ذخیرهٔ تنظیمات</button>
+</form>
+</section>
+</section>
+<section aria-labelledby="sources-title" class="min-w-0" data-admin-section="sources" data-ui="admin-view" hidden="" id="admin-view-sources">
+<div class="mb-[17px] flex items-center justify-between gap-2.5" data-ui="panel-heading"><div><span class="inline-flex items-center gap-2 text-xs font-[750] tracking-[.02em] text-cyan-text" data-ui="eyebrow">گردآوری</span><h2 class="mt-1 text-[22px] font-bold leading-normal tracking-tight text-ink" id="sources-title">منابع خبر</h2></div>
+<button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 bg-btn-primary text-btn-primary-text hover:bg-primary-hover" data-ui="button button-primary" id="collect-all" type="button">گردآوری همهٔ منابع فعال</button>
+</div>
+<section class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px]" data-ui="admin-panel">
+<h3 class="text-[17px] font-bold leading-normal text-ink mb-3">افزودن خوراک RSS یا Atom</h3>
+<form class="grid gap-3.5" data-ui="admin-form" id="source-form">
+<label class="grid gap-1.5 text-sm font-[650] text-ink">نام<input class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" id="source-name" maxlength="80" required=""/></label>
+<label class="grid gap-1.5 text-sm font-[650] text-ink">نشانی خوراک<input class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" dir="ltr" id="source-url" required="" type="url"/></label>
+<div class="grid grid-cols-2 gap-2.5 sm-down:grid-cols-1" data-ui="form-row">
+<label class="grid gap-1.5 text-[13px] font-[650] text-ink-soft">منطقه<select class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" id="source-region"><option value="international">بین‌المللی</option><option value="iran">ایران</option></select></label>
+<label class="grid gap-1.5 text-[13px] font-[650] text-ink-soft">دستهٔ پیش‌فرض<select class="min-h-[46px] w-full rounded-[7px] border-0 bg-surface-alt px-2.5 py-1.5 text-sm font-normal leading-[1.8] text-ink outline-none focus:shadow-focus" id="source-category"></select></label>
+</div>
+<label class="inline-flex cursor-pointer items-center gap-[9px]" data-ui="check-label"><input class="size-[18px] cursor-pointer accent-primary" id="source-keywords" type="checkbox"/><span>فقط مطالبی که به هوش مصنوعی مربوط‌اند</span></label>
+<button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 bg-btn-primary text-btn-primary-text hover:bg-primary-hover" data-ui="button button-primary" type="submit">ذخیرهٔ منبع</button>
+</form>
+</section>
+<section class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px] mt-3.5" data-ui="admin-panel"><h3 class="text-[17px] font-bold leading-normal text-ink mb-3">منابع ثبت‌شده</h3><div class="grid" data-ui="admin-news-list" id="admin-source-list"></div></section>
+</section>
+<section aria-labelledby="reports-title" class="min-w-0" data-admin-section="reports" data-ui="admin-view" hidden="" id="admin-view-reports">
+<div class="mb-[17px] flex items-center justify-between gap-2.5" data-ui="panel-heading"><h2 class="mt-1 text-[22px] font-bold leading-normal tracking-tight text-ink" id="reports-title">گزارش‌ها</h2></div>
+<section class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px]" data-ui="admin-panel"><h3 class="text-[17px] font-bold leading-normal text-ink mb-3">گردآوری</h3><div class="grid" data-ui="admin-activity-list" id="admin-collection-logs"></div></section>
+<section class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px] mt-3.5" data-ui="admin-panel"><h3 class="text-[17px] font-bold leading-normal text-ink mb-3">پردازش</h3><div class="grid" data-ui="admin-activity-list" id="admin-processing-logs"></div></section>
+<section class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px] mt-3.5" data-ui="admin-panel"><h3 class="text-[17px] font-bold leading-normal text-ink mb-3">انتشار</h3><div class="grid" data-ui="admin-activity-list" id="admin-publication-logs"></div></section>
+<section class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px] mt-3.5" data-ui="admin-panel"><h3 class="text-[17px] font-bold leading-normal text-ink mb-3">تکراری‌ها</h3><div class="grid" data-ui="admin-activity-list" id="admin-duplicate-logs"></div></section>
+</section>
+<section aria-labelledby="activity-title" class="min-w-0" data-admin-section="activity" data-ui="admin-view" hidden="" id="admin-view-activity">
+<div class="mb-[17px] flex items-center justify-between gap-2.5" data-ui="panel-heading"><h2 class="mt-1 text-[22px] font-bold leading-normal tracking-tight text-ink" id="activity-title">گزارش فعالیت‌ها</h2></div>
+<div class="min-w-0 rounded-ui-md border border-line bg-surface p-5 shadow-soft sm-down:p-[15px]" data-ui="admin-panel"><p class="my-2 text-[13px] leading-[1.7] text-ink-muted" data-ui="muted small">گزارش آزمایشی محلی؛ فقط عملیات ثبت‌شده در همین مرورگر را نشان می‌دهد.</p><div class="grid" data-ui="admin-activity-list" id="admin-activity-list"></div></div>
+</section>
+</div>
+</div>
+</main>
+<footer class="bg-navy text-inverse-muted" id="site-footer"></footer><div aria-atomic="true" aria-live="polite" class="fixed bottom-5 right-5 z-50 grid gap-2 sm-down:bottom-3 sm-down:left-3 sm-down:right-3" data-ui="toast-region" id="toast-region"></div>
 </body>
 </html>

@@ -1,63 +1,58 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#101b35" />
-    <meta name="description" content="فهرست کامل خبرهای هوش مصنوعی در AI Radar" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'"><title>همه خبرها | AI Radar</title>
-    <script src="js/theme-init.js"></script>
-    <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/responsive.css" />
-    <script type="module" src="js/app.js"></script>
-  </head>
-  <body data-page="news">
-    <header id="site-header"></header>
-    <main class="wrap subpage news-list-page">
-      <div class="page-intro">
-        <span class="eyebrow">تازه از دنیای فناوری</span>
-        <h1>همه خبرها</h1>
-        <p>خبرها را بر اساس موضوع و زمان انتشار پیدا کنید.</p>
-      </div>
-      <div class="news-page-count muted small" id="news-count" role="status"></div>
-      <form class="filter-bar" id="news-filters" role="search">
-        <label class="select-field category-field">
-          <span class="sr-only">دسته‌بندی</span>
-          <select id="category-filter">
-            <option value="all">همه دسته‌ها</option>
-          </select>
-        </label>
-        <label class="select-field region-field">
-          <span class="sr-only">منطقه</span>
-          <select id="region-filter">
-            <option value="all">ایران و جهان</option>
-            <option value="iran">خبرهای ایران</option>
-            <option value="international">خبرهای بین‌المللی</option>
-          </select>
-        </label>
-        <label class="select-field sort-field">
-          <span class="sr-only">مرتب‌سازی</span>
-          <select id="sort-order">
-            <option value="newest">جدیدترین</option>
-            <option value="oldest">قدیمی‌ترین</option>
-          </select>
-        </label>
-        <label class="search-field">
-          <span class="sr-only">جست‌وجو در خبرها</span>
-          <span class="search-icon" aria-hidden="true">⌕</span>
-          <input
-            id="news-search"
-            type="search"
-            placeholder="جست‌وجو در خبرها"
-            autocomplete="off"
-          />
-        </label>
-      </form>
-      <div id="latest-news" class="news-grid" tabindex="-1"></div>
-      <nav id="pagination" class="pagination" aria-label="صفحه‌بندی خبرها"></nav>
-    </main>
-    <footer id="site-footer"></footer>
-    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  </body>
+
+<html class="scroll-smooth scroll-pt-24 font-sans" dir="rtl" lang="fa">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#101b35" name="theme-color"/>
+<meta content="فهرست کامل خبرهای هوش مصنوعی در AI Radar" name="description"/>
+<meta content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'" http-equiv="Content-Security-Policy"/><title>همه خبرها | AI Radar</title>
+<script src="js/theme-init.js"></script>
+<link href="assets/icons/radar.svg" rel="icon" type="image/svg+xml"/>
+<script src="js/app.js" type="module"></script>
+<link href="tailwind.css" rel="stylesheet"/>
+</head>
+<body class="m-0 min-w-[320px] bg-page text-base leading-[1.8] text-ink sm-down:pb-[calc(94px+env(safe-area-inset-bottom))]" data-page="news">
+<header class="sticky top-0 z-20 border-b border-line bg-[color-mix(in_srgb,var(--background)_94%,transparent)] backdrop-blur-[14px] sm-down:backdrop-blur-none" id="site-header"></header>
+<main class="mx-auto w-[min(var(--content-width),calc(100%-48px))] sm-down:w-[min(calc(100%-30px),500px)] min-h-[65vh] pb-[72px] pt-12 sm-down:pb-[55px] sm-down:pt-[35px]" data-ui="wrap subpage news-list-page">
+<div class="mb-[26px]" data-ui="page-intro">
+<span class="inline-flex items-center gap-2 text-xs font-[750] tracking-[.02em] text-cyan-text" data-ui="eyebrow">تازه از دنیای فناوری</span>
+<h1 class="mt-1.5 text-[26px] font-bold leading-snug tracking-tight text-ink sm:text-[32px]">همه خبرها</h1>
+<p class="mt-1.5 text-[15px] leading-normal text-ink-soft">خبرها را بر اساس موضوع و زمان انتشار پیدا کنید.</p>
+</div>
+<div class="-mt-2 mb-3.5 text-[13px] leading-[1.7] text-ink-muted" data-ui="news-page-count muted small" id="news-count" role="status"></div>
+<form class="mb-5 grid grid-cols-[minmax(0,220px)_minmax(0,160px)_minmax(0,260px)] justify-start gap-2.5 lg-down:grid-cols-[minmax(0,220px)_minmax(0,150px)_minmax(0,250px)] sm-down:grid-cols-2 sm-down:gap-2" data-ui="filter-bar" id="news-filters" role="search">
+<label class="flex min-h-12 w-full min-w-0 cursor-pointer items-center gap-[9px] rounded-ui-sm bg-surface px-3 text-sm text-ink outline-0 focus-within:shadow-focus sm-down:col-start-1 sm-down:row-start-1" data-ui="select-field category-field">
+<span class="sr-only" data-ui="sr-only">دسته‌بندی</span>
+<select class="w-full min-w-0 border-0 bg-transparent text-sm text-ink outline-0 placeholder:text-ink-muted cursor-pointer" id="category-filter">
+<option value="all">همه دسته‌ها</option>
+</select>
+</label>
+<label class="flex min-h-12 w-full min-w-0 cursor-pointer items-center gap-[9px] rounded-ui-sm bg-surface px-3 text-sm text-ink outline-0 focus-within:shadow-focus" data-ui="select-field region-field">
+<span class="sr-only" data-ui="sr-only">منطقه</span>
+<select class="w-full min-w-0 border-0 bg-transparent text-sm text-ink outline-0 placeholder:text-ink-muted cursor-pointer" id="region-filter">
+<option value="all">ایران و جهان</option>
+<option value="iran">خبرهای ایران</option>
+<option value="international">خبرهای بین‌المللی</option>
+</select>
+</label>
+<label class="flex min-h-12 w-full min-w-0 cursor-pointer items-center gap-[9px] rounded-ui-sm bg-surface px-3 text-sm text-ink outline-0 focus-within:shadow-focus sm-down:col-start-2 sm-down:row-start-1" data-ui="select-field sort-field">
+<span class="sr-only" data-ui="sr-only">مرتب‌سازی</span>
+<select class="w-full min-w-0 border-0 bg-transparent text-sm text-ink outline-0 placeholder:text-ink-muted cursor-pointer" id="sort-order">
+<option value="newest">جدیدترین</option>
+<option value="oldest">قدیمی‌ترین</option>
+</select>
+</label>
+<label class="flex min-h-12 w-full min-w-0 items-center gap-[9px] rounded-ui-sm bg-surface px-3 text-sm text-ink-muted focus-within:shadow-focus sm-down:col-span-full sm-down:row-start-2" data-ui="search-field">
+<span class="sr-only" data-ui="sr-only">جست‌وجو در خبرها</span>
+<span aria-hidden="true" class="text-[23px] text-ink-muted" data-ui="search-icon">⌕</span>
+<input autocomplete="off" class="w-full min-w-0 border-0 bg-transparent text-sm text-ink outline-0 placeholder:text-ink-muted" id="news-search" placeholder="جست‌وجو در خبرها" type="search"/>
+</label>
+</form>
+<div class="grid grid-cols-4 gap-4 focus:outline-none lg-down:grid-cols-2 sm-down:grid-cols-1 sm-down:gap-[13px]" data-ui="news-grid" id="latest-news" tabindex="-1"></div>
+<nav aria-label="صفحه‌بندی خبرها" class="mb-0.5 mt-6 flex min-h-[46px] items-center justify-center gap-[15px]" data-ui="pagination" id="pagination"></nav>
+</main>
+<footer class="bg-navy text-inverse-muted" id="site-footer"></footer>
+<div aria-atomic="true" aria-live="polite" class="fixed bottom-5 right-5 z-50 grid gap-2 sm-down:bottom-3 sm-down:left-3 sm-down:right-3" data-ui="toast-region" id="toast-region"></div>
+</body>
 </html>

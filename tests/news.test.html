@@ -4,17 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>آزمون‌های AI Radar</title>
-  <style>
-    body { font-family: sans-serif; max-width: 760px; margin: 3rem auto; padding: 0 1rem; }
-    li { margin-block: .5rem; }
-    .pass { color: #16794b; }
-    .fail { color: #b42318; }
-  </style>
+  <link rel="stylesheet" href="../tailwind.css">
 </head>
-<body>
-  <h1>آزمون‌های منطق اخبار</h1>
-  <p id="summary" aria-live="polite">در حال اجرای آزمون‌ها…</p>
-  <ol id="results"></ol>
+<body class="mx-auto my-12 max-w-3xl px-4 font-sans">
+  <h1 class="text-2xl font-bold">آزمون‌های منطق اخبار</h1>
+  <p id="summary" class="my-4" aria-live="polite">در حال اجرای آزمون‌ها…</p>
+  <ol id="results" class="space-y-2"></ol>
   <script type="module">
     const results = document.querySelector("#results");
     const summary = document.querySelector("#summary");
@@ -26,11 +21,11 @@
       try {
         assertion();
         item.textContent = `موفق: ${name}`;
-        item.className = "pass";
+        item.className = "text-green-700";
         passed += 1;
       } catch (error) {
         item.textContent = `ناموفق: ${name} — ${error.message}`;
-        item.className = "fail";
+        item.className = "text-red-700";
         failed += 1;
       }
       results.append(item);
@@ -141,7 +136,7 @@
     }
 
     summary.textContent = `${passed} موفق، ${failed} ناموفق`;
-    summary.className = failed ? "fail" : "pass";
+    summary.className = failed ? "text-red-700" : "text-green-700";
     document.documentElement.dataset.failed = String(failed);
   </script>
 </body>

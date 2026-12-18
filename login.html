@@ -1,45 +1,44 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#101b35" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="description" content="صفحهٔ نمایشی ورود به AI Radar"><title>ورود به حساب کاربری | AI Radar</title>
-    <script src="js/theme-init.js"></script>
-    <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/responsive.css" />
-    <script type="module" src="js/app.js"></script>
-  </head>
-  <body class="auth-page-body" data-page="login">
-    <main class="auth-page wrap">
-      <section class="auth-page-card" aria-labelledby="auth-page-title">
-        <a class="auth-back-link" href="index.html">← بازگشت به صفحه اصلی</a>
-        <div class="auth-page-heading">
-          <span class="eyebrow">حساب کاربری</span>
-          <h1 id="auth-page-title">ورود به AI Radar</h1>
-          <p>برای ادامه، اطلاعات ورود خود را وارد کنید.</p>
-          <p class="auth-note">حساب‌ها فقط در همین مرورگر ذخیره می‌شوند و گذرواژه به‌صورت هش‌شده نگه‌داری می‌شود.</p>
-        </div>
 
-        <form class="auth-form" id="auth-page-form" data-auth-mode="login">
-          <label class="auth-field" for="auth-email">
+<html class="scroll-smooth scroll-pt-24 font-sans" dir="rtl" lang="fa">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#101b35" name="theme-color"/>
+<meta content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'" http-equiv="Content-Security-Policy"/><meta content="صفحهٔ نمایشی ورود به AI Radar" name="description"/><title>ورود به حساب کاربری | AI Radar</title>
+<script src="js/theme-init.js"></script>
+<link href="assets/icons/radar.svg" rel="icon" type="image/svg+xml"/>
+<script src="js/app.js" type="module"></script>
+<link href="tailwind.css" rel="stylesheet"/>
+</head>
+<body class="m-0 min-w-[320px] bg-page text-base leading-[1.8] text-ink" data-page="login" data-ui="auth-page-body">
+<main class="grid min-h-screen place-items-center py-11 sm-down:pb-10 sm-down:pt-[26px] mx-auto w-[min(var(--content-width),calc(100%-48px))] sm-down:w-[min(calc(100%-30px),500px)]" data-ui="auth-page wrap">
+<section aria-labelledby="auth-page-title" class="w-[min(100%,520px)] rounded-ui-lg border border-line bg-surface p-[clamp(22px,5vw,36px)] shadow-soft sm-down:rounded-ui-md sm-down:p-5" data-ui="auth-page-card">
+<a class="inline-flex min-h-9 items-center text-[13px] font-[650] text-primary" data-ui="auth-back-link" href="index.html">← بازگشت به صفحه اصلی</a>
+<div class="mt-4" data-ui="auth-page-heading">
+<span class="inline-flex items-center gap-2 text-xs font-[750] tracking-[.02em] text-cyan-text" data-ui="eyebrow">حساب کاربری</span>
+<h1 class="mt-1.5 text-2xl font-bold leading-snug tracking-tight text-ink" id="auth-page-title">ورود به AI Radar</h1>
+<p class="mt-2 text-sm leading-normal text-ink-soft">برای ادامه، اطلاعات ورود خود را وارد کنید.</p>
+<p class="mt-2 text-xs text-ink-muted text-sm leading-normal text-ink-soft" data-ui="auth-note">حساب‌ها فقط در همین مرورگر ذخیره می‌شوند و گذرواژه به‌صورت هش‌شده نگه‌داری می‌شود.</p>
+</div>
+<form class="mt-5 grid gap-3.5" data-auth-mode="login" data-ui="auth-form" id="auth-page-form">
+<label class="grid gap-1.5 text-[15px] font-[650] text-ink" data-ui="auth-field" for="auth-email">
             ایمیل
-            <input id="auth-email" name="email" type="email" autocomplete="email" required />
-          </label>
-          <label class="auth-field" for="auth-password">
+            <input autocomplete="email" class="min-h-12 w-full rounded-ui-sm border border-line bg-surface px-[13px] py-2.5 outline-none focus:border-primary focus:shadow-focus invalid:border-danger" id="auth-email" name="email" required="" type="email"/>
+</label>
+<label class="grid gap-1.5 text-[15px] font-[650] text-ink" data-ui="auth-field" for="auth-password">
             گذرواژه
-            <input id="auth-password" name="password" type="password" autocomplete="current-password" required />
-          </label>
-          <button class="button button-primary auth-submit" type="submit">ورود</button>
-          <p id="auth-status" class="auth-status" role="status" aria-live="polite" aria-atomic="true"></p>
-        </form>
-        <p class="auth-page-switch">
+            <input autocomplete="current-password" class="min-h-12 w-full rounded-ui-sm border border-line bg-surface px-[13px] py-2.5 outline-none focus:border-primary focus:shadow-focus invalid:border-danger pe-[78px]" id="auth-password" name="password" required="" type="password"/>
+</label>
+<button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 bg-btn-primary text-btn-primary-text hover:bg-primary-hover w-full disabled:cursor-wait disabled:opacity-[.65]" data-ui="button button-primary auth-submit" type="submit">ورود</button>
+<p aria-atomic="true" aria-live="polite" class="rounded-[9px] px-3 py-2.5 text-[13px] empty:hidden" data-ui="auth-status" id="auth-status" role="status"></p>
+</form>
+<p class="mt-5 text-center text-sm font-[750] text-primary" data-ui="auth-page-switch">
           مدیر یا مدیر محتوا هستید؟
           <a href="admin-login.html">ورود کارکنان</a>
-        </p>
-      </section>
-    </main>
-    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  </body>
+</p>
+</section>
+</main>
+<div aria-atomic="true" aria-live="polite" class="fixed bottom-5 right-5 z-50 grid gap-2 sm-down:bottom-3 sm-down:left-3 sm-down:right-3" data-ui="toast-region" id="toast-region"></div>
+</body>
 </html>

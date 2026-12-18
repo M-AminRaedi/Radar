@@ -1,6 +1,8 @@
 import fs from "node:fs";
+import net from "node:net";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
+import { isValidStaffPassword } from "../utils/passwords.js";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 
@@ -25,6 +27,40 @@ function integer(value, fallback, min, max) {
   return Math.min(max, Math.max(min, parsed));
 }
 
+function parseCorsOrigin(value) {
+  const origin = String(value || "").trim();
+  if (!origin) return "";
+  let url;
+  try {
+    url = new URL(origin);
+  } catch {
+    throw new Error("CORS_ORIGIN must be one exact HTTP or HTTPS origin.");
+  }
+  if (
+    origin === "*"
+    || !["http:", "https:"].includes(url.protocol)
+    || url.hostname.includes("*")
+    || url.username
+    || url.password
+    || url.pathname !== "/"
+    || url.search
+    || url.hash
+  ) {
+    throw new Error("CORS_ORIGIN must be one exact HTTP or HTTPS origin.");
+  }
+  return url.origin;
+}
+
+function parseTrustedProxyAddresses(value) {
+  const addresses = String(value || "").split(",").map((item) => item.trim()).filter(Boolean);
+  for (const entry of addresses) {
+    if (!net.isIP(entry)) {
+      throw new Error("TRUST_PROXY_ADDRESSES must contain only exact IP addresses.");
+    }
+  }
+  return addresses;
+}
+
 export function readConfig(env = process.env, options = {}) {
   const dataDir = options.dataDir || path.join(ROOT, "server", "data");
   fs.mkdirSync(dataDir, { recursive: true });
@@ -41,7 +77,8 @@ export function readConfig(env = process.env, options = {}) {
     aiApiKey: String(env.AI_API_KEY || "").trim(),
     aiBaseUrl: String(env.AI_BASE_URL || "https://api.openai.com/v1").trim().replace(/\/$/, ""),
     aiModel: String(env.AI_MODEL || "gpt-4o-mini").trim(),
-    corsOrigin: String(env.CORS_ORIGIN || "").trim(),
+    corsOrigin: parseCorsOrigin(env.CORS_ORIGIN),
+    trustedProxyAddresses: parseTrustedProxyAddresses(env.TRUST_PROXY_ADDRESSES),
     cookieSecure: env.COOKIE_SECURE === "true" || ((env.NODE_ENV || "development") === "production" && env.COOKIE_SECURE !== "false"),
     allowLocalAi: env.AI_ALLOW_LOCAL === "true",
     backupDir: env.BACKUP_DIR || path.join(ROOT, "backups"),
@@ -57,6 +94,12 @@ export function readConfig(env = process.env, options = {}) {
 }
 
 export function resolveSeedPasswords(config) {
+  if (!isValidStaffPassword(config.adminPassword) && config.adminPassword) {
+    throw new Error("Staff passwords must be between 8 and 200 characters.");
+  }
+  if (!isValidStaffPassword(config.managerPassword) && config.managerPassword) {
+    throw new Error("Staff passwords must be between 8 and 200 characters.");
+  }
   if (config.nodeEnv === "production") {
     if (!config.adminPassword || !config.managerPassword) {
       throw new Error("ADMIN_PASSWORD and MANAGER_PASSWORD are required when NODE_ENV=production.");

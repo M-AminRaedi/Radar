@@ -7,3 +7,8 @@ try {
 } catch (error) {
   console.error("خواندن تنظیم تم ذخیره‌شده ناموفق بود.", error);
 }
+
+const themeColor = document.querySelector('meta[name="theme-color"]');
+if (themeColor) {
+  themeColor.content = document.documentElement.dataset.theme === "dark" ? "#0b1120" : "#f8fafc";
+}

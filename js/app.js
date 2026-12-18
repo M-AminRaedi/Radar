@@ -1,3 +1,4 @@
+import { toggleUtilityClass, addUtilityClass, removeUtilityClass } from "./tailwind-utilities.js";
 import {
   applyNewsPatch, categoryName, diffNews, formatDate, formatNumber, getCategories,
   getNewsBackend, getPublicNews, loadAdminNews, loadNews, validateNews
@@ -30,9 +31,10 @@ function activeSiteSettings() {
   return globalThis.__AI_RADAR_SETTINGS || userData.getSiteSettings();
 }
 
-function element(tag, className, text) {
+function element(tag, className, text, markers = "") {
   const node = document.createElement(tag);
   if (className) node.className = className;
+  if (markers) node.dataset.ui = markers;
   if (text !== undefined) node.textContent = text;
   return node;
 }
@@ -40,7 +42,7 @@ function element(tag, className, text) {
 function makeNavigationIcon(name) {
   const namespace = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(namespace, "svg");
-  svg.classList.add("nav-svg", `nav-svg-${name}`);
+  svg.setAttribute("class", "[@media(max-width:640px)]:[width:23px] [@media(max-width:640px)]:[height:23px] [@media(max-width:640px)]:[fill:none] [@media(max-width:640px)]:[stroke:currentColor] [@media(max-width:640px)]:[stroke-width:1.75] [@media(max-width:640px)]:[stroke-linecap:round] [@media(max-width:640px)]:[stroke-linejoin:round]"); svg.dataset.ui = "nav-svg";
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("focusable", "false");
@@ -88,7 +90,10 @@ function safeUrl(value, fallback = "") {
 export function showToast(message, type = "success") {
   if (!toastRegion) return;
   toastRegion.replaceChildren();
-  const toast = element("div", `toast toast-${type}`, message);
+  const toastTone = type === "error"
+    ? "[color:var(--danger)] [border-color:var(--danger)]"
+    : "[color:var(--success)] [border-color:var(--success)]";
+  const toast = element("div", `[max-width:min(420px,_calc(100vw_-_36px))] [padding:12px_16px] [border:1px_solid_var(--border)] [border-radius:12px] [color:var(--text-primary)] [background:var(--surface)] [box-shadow:var(--shadow-md)] [font-size:14px] [@media(max-width:640px)]:[max-width:100%] ${toastTone}`, message, "toast");
   toastRegion.append(toast);
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => toast.remove(), 3800);
@@ -99,7 +104,7 @@ function addSkipLink() {
   if (!main) return;
   main.id ||= "main-content";
   main.tabIndex = -1;
-  const skip = element("a", "skip-link", "پرش به محتوای اصلی");
+  const skip = element("a", "[position:absolute] [z-index:100] [top:8px] [inset-inline-start:8px] [padding:10px_16px] [border-radius:var(--radius-sm)] [color:var(--button-primary-text)] [background:var(--primary)] [font-weight:700] [transform:translateY(-200%)] focus:[transform:none]", "پرش به محتوای اصلی", "skip-link");
   skip.href = `#${main.id}`;
   document.body.prepend(skip);
 }
@@ -108,17 +113,17 @@ function buildHeader() {
   addSkipLink();
   const header = document.querySelector("#site-header");
   if (!header) return;
-  const shell = element("div", "header-inner wrap");
-  const brand = element("a", "brand");
+  const shell = element("div", "[min-height:58px] [display:flex] [align-items:center] [justify-content:space-between] [gap:24px] [@media(max-width:900px)]:[gap:16px] [@media(max-width:800px)]:[min-height:70px] [@media(max-width:800px)]:[flex-wrap:wrap] [@media(max-width:800px)]:[justify-content:flex-start] [@media(max-width:800px)]:[gap:0_12px] [@media(max-width:800px)]:[padding-block:10px] [@media(max-width:640px)]:[min-height:64px] [width:100%] [padding-inline:22px] [@media(max-width:480px)]:[min-height:52px] [@media(max-width:480px)]:[padding-inline:12px] [width:min(var(--content-width),_calc(100%_-_48px))] [margin-inline:auto] [@media(max-width:640px)]:[width:min(calc(100%_-_30px),_500px)]", undefined, "header-inner wrap");
+  const brand = element("a", "[display:inline-flex] [align-items:center] [gap:11px] [flex:0_0_auto] [font-weight:800] [@media(max-width:800px)]:[order:2]", undefined, "brand");
   brand.href = "index.html";
   brand.setAttribute("aria-label", "AI Radar، صفحه اصلی");
-  const logo = element("span", "brand-mark", "AI");
+  const logo = element("span", "[width:34px] [height:34px] [display:grid] [place-items:center] [border:1px_solid_color-mix(in_srgb,_var(--cyan)_32%,_transparent)] [border-radius:9px] [color:var(--hero-core-text)] [background:var(--navy)] [font-size:14px] [letter-spacing:-.08em] [@media(max-width:640px)]:[width:38px] [@media(max-width:640px)]:[height:38px] [@media(max-width:480px)]:[width:30px] [@media(max-width:480px)]:[height:30px]", "AI", "brand-mark");
   brand.append(logo);
-  const brandName = element("span", "brand-name");
+  const brandName = element("span", "[display:flex] [flex-direction:column] [line-height:1.4] [font-size:11px] [color:var(--text-secondary)] [font-weight:500] [@media(max-width:640px)]:[font-size:15px] [@media(max-width:480px)]:[font-size:10px]", undefined, "brand-name");
   const settings = activeSiteSettings();
   brandName.append(element("strong", "", settings.title), element("small", "", "رادار هوش مصنوعی"));
   brand.append(brandName);
-  const nav = element("nav", "navTopBar");
+  const nav = element("nav", "[display:flex] [flex:1] [align-items:center] [justify-content:center] [gap:22px] [@media(max-width:900px)]:[gap:13px] [@media(max-width:800px)]:[order:3] [@media(max-width:800px)]:[flex:0_0_100%] [@media(max-width:800px)]:[justify-content:flex-start] [@media(max-width:800px)]:[overflow-x:auto] [@media(max-width:800px)]:[gap:7px] [@media(max-width:800px)]:[padding:5px_2px_7px] [@media(max-width:800px)]:[scrollbar-width:thin] [@media(max-width:640px)]:[position:fixed] [@media(max-width:640px)]:[z-index:50] [@media(max-width:640px)]:[bottom:calc(12px_+_env(safe-area-inset-bottom))] [@media(max-width:640px)]:[left:50%] [@media(max-width:640px)]:[width:min(calc(100%_-_24px),_440px)] [@media(max-width:640px)]:[min-height:64px] [@media(max-width:640px)]:[display:flex] [@media(max-width:640px)]:[flex:initial] [@media(max-width:640px)]:[align-items:center] [@media(max-width:640px)]:[justify-content:space-between] [@media(max-width:640px)]:[gap:4px] [@media(max-width:640px)]:[overflow:visible] [@media(max-width:640px)]:[padding:6px] [@media(max-width:640px)]:[border:1px_solid_var(--border)] [@media(max-width:640px)]:[border-radius:20px] [@media(max-width:640px)]:[background:var(--surface)] [@media(max-width:640px)]:[box-shadow:var(--shadow-sm)] [@media(max-width:640px)]:[backdrop-filter:blur(14px)] [@media(max-width:640px)]:[transform:translateX(-50%)]", undefined, "navTopBar");
   nav.id = "site-navigation";
   nav.setAttribute("aria-label", "منوی اصلی");
   const currentUser = authStore.getSessionUser();
@@ -139,38 +144,42 @@ function buildHeader() {
   }
   for (const item of links) {
     const active = item.active === true;
-    const link = element("a", active ? "nav-link active" : "nav-link");
+    const linkClasses = "[position:relative] [min-height:44px] [display:inline-flex] [align-items:center] [padding:0] [border:0] [background:transparent] [font-size:14px] [font-family:inherit] [cursor:pointer] [transition:color_.18s_ease] hover:text-primary [@media(max-width:800px)]:[min-height:40px] [@media(max-width:800px)]:[flex:0_0_auto] [@media(max-width:800px)]:[padding-inline:10px] [@media(max-width:800px)]:[border-radius:8px] [@media(max-width:800px)]:[white-space:nowrap] [@media(max-width:800px)]:hover:[background:var(--surface-secondary)] [@media(max-width:640px)]:[min-width:42px] [@media(max-width:640px)]:[min-height:50px] [@media(max-width:640px)]:[display:flex] [@media(max-width:640px)]:[flex:1_1_0] [@media(max-width:640px)]:[flex-direction:row] [@media(max-width:640px)]:[justify-content:center] [@media(max-width:640px)]:[gap:0] [@media(max-width:640px)]:[padding:4px_2px] [@media(max-width:640px)]:[border-radius:14px] [@media(max-width:640px)]:[white-space:nowrap]";
+    const linkStateClasses = active
+      ? "text-primary font-bold [@media(max-width:640px)]:[background:color-mix(in_srgb,_var(--primary)_12%,_var(--surface))]"
+      : "text-ink-soft font-[550]";
+    const link = element("a", `${linkClasses} ${linkStateClasses}`, undefined, "nav-link");
     link.href = item.href;
     link.setAttribute("aria-label", item.label);
-    const iconElement = element("span", "nav-icon");
+    const iconElement = element("span", "[display:none] [@media(max-width:640px)]:[width:25px] [@media(max-width:640px)]:[height:25px] [@media(max-width:640px)]:[flex:0_0_auto] [@media(max-width:640px)]:[display:grid] [@media(max-width:640px)]:[place-items:center] [@media(max-width:640px)]:[border-radius:7px] [@media(max-width:640px)]:[color:var(--button-primary-text)] [@media(max-width:640px)]:[line-height:1] [@media(max-width:640px)]:[background:var(--primary)]", undefined, "nav-icon");
     iconElement.setAttribute("aria-hidden", "true");
     iconElement.append(makeNavigationIcon(item.icon));
-    link.append(iconElement, element("span", "nav-label", item.label), element("span", "nav-mobile-label", item.mobileLabel));
+    link.append(iconElement, element("span", "[@media(max-width:640px)]:[display:none]", item.label, "nav-label"), element("span", "[display:none] [@media(max-width:640px)]:[display:block] [@media(max-width:640px)]:[max-width:100%] [@media(max-width:640px)]:[overflow:hidden] [@media(max-width:640px)]:[font-size:11px] [@media(max-width:640px)]:[text-overflow:ellipsis]", item.mobileLabel, "nav-mobile-label"));
     if (active) link.setAttribute("aria-current", "page");
     nav.append(link);
   }
-  const theme = element("button", "theme-toggle");
+  const theme = element("button", "[--theme-track-width:48px] [--theme-thumb-size:24px] [min-height:38px] [display:inline-flex] [align-items:center] [gap:8px] [padding:4px_7px] [border:1px_solid_transparent] [border-radius:24px] [color:var(--text-secondary)] [background:transparent] [font-size:13px] hover:[border-color:var(--border)] hover:[background:var(--surface)] [@media(max-width:800px)]:[order:1] [@media(max-width:640px)]:[--theme-track-width:44px] [@media(max-width:640px)]:[--theme-thumb-size:22px] [@media(max-width:640px)]:[min-height:40px] [@media(max-width:640px)]:[gap:5px] [@media(max-width:640px)]:[padding-inline:5px] [@media(max-width:640px)]:[font-size:12px] [@media(max-width:480px)]:[min-height:34px]", undefined, "theme-toggle");
   theme.type = "button";
   theme.setAttribute("role", "switch");
   theme.setAttribute("aria-label", "تم تاریک");
-  const themeTrack = element("span", "theme-track");
+  const themeTrack = element("span", "[position:relative] [width:var(--theme-track-width)] [height:30px] [flex:0_0_var(--theme-track-width)] [border:1px_solid_var(--border)] [border-radius:999px] [background:var(--theme-track-off)] [transition:background-color_.2s_ease,_border-color_.2s_ease] dark:[border-color:var(--theme-track-dark-border)] dark:[background:var(--theme-track-dark-bg)]", undefined, "theme-track");
   themeTrack.setAttribute("aria-hidden", "true");
-  const themeThumb = element("span", "theme-thumb");
-  const themeIcon = element("img", "theme-thumb-icon");
+  const themeThumb = element("span", "[position:absolute] [top:2px] [inset-inline-start:2px] [width:var(--theme-thumb-size)] [height:var(--theme-thumb-size)] [display:grid] [place-items:center] [border-radius:50%] [color:var(--theme-thumb-text)] [background:var(--white)] [box-shadow:var(--shadow-sm)] [transition:transform_.2s_ease] [transform:translateX(0)] dark:[transform:translateX(calc(var(--theme-thumb-size)_+_4px_-_var(--theme-track-width)))]", undefined, "theme-thumb");
+  const themeIcon = element("img", "[width:15px] [height:15px] [display:block] [object-fit:contain] [@media(max-width:640px)]:[width:14px] [@media(max-width:640px)]:[height:14px]", undefined, "theme-thumb-icon");
   themeIcon.src = "assets/icons/sun.svg";
   themeIcon.alt = "";
   themeThumb.append(themeIcon);
   themeTrack.append(themeThumb);
-  theme.append(element("span", "theme-label"), themeTrack);
+  theme.append(element("span", "[min-width:30px] [@media(max-width:640px)]:[min-width:24px]", undefined, "theme-label"), themeTrack);
   theme.addEventListener("click", () => {
     try {
       const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
       saveTheme(next);
-      document.documentElement.classList.add("theme-transitioning");
+      addUtilityClass(document.documentElement, "theme-transitioning", "[transition-property:background-color,_border-color,_color,_box-shadow] [transition-duration:.2s] [transition-timing-function:ease]");
       applyTheme(next);
       window.clearTimeout(themeTransitionTimer);
       themeTransitionTimer = window.setTimeout(
-        () => document.documentElement.classList.remove("theme-transitioning"),
+        () => removeUtilityClass(document.documentElement, "theme-transitioning", "[transition-property:background-color,_border-color,_color,_box-shadow] [transition-duration:.2s] [transition-timing-function:ease]"),
         320
       );
     } catch (error) {
@@ -184,11 +193,13 @@ function buildHeader() {
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  const button = document.querySelector(".theme-toggle");
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = getComputedStyle(document.documentElement).getPropertyValue("--background").trim();
+  const button = document.querySelector("[data-ui~='theme-toggle']");
   if (button) {
     const isDark = theme === "dark";
-    button.querySelector(".theme-label").textContent = isDark ? "تاریک" : "روشن";
-    button.querySelector(".theme-thumb-icon").src = isDark ? "assets/icons/moon.svg" : "assets/icons/sun.svg";
+    button.querySelector("[data-ui~='theme-label']").textContent = isDark ? "تاریک" : "روشن";
+    button.querySelector("[data-ui~='theme-thumb-icon']").src = isDark ? "assets/icons/moon.svg" : "assets/icons/sun.svg";
     button.setAttribute("aria-checked", String(isDark));
     button.title = `تغییر به تم ${isDark ? "روشن" : "تاریک"}`;
   }
@@ -196,7 +207,7 @@ function applyTheme(theme) {
 
 export function applySiteSettings() {
   const settings = activeSiteSettings();
-  document.querySelectorAll(".brand-name strong").forEach((name) => {
+  document.querySelectorAll("[data-ui~='brand-name'] strong").forEach((name) => {
     name.textContent = settings.title;
   });
   document.querySelector('meta[name="description"]')?.setAttribute("content", settings.description);
@@ -207,32 +218,28 @@ export function applySiteSettings() {
 function buildFooter() {
   const footer = document.querySelector("#site-footer");
   if (!footer || page === "admin") return;
-  const inner = element("div", "footer-inner wrap");
-  const logo = element("a", "brand footer-brand");
+  const inner = element("div", "[min-height:0] [display:grid] [grid-template-columns:1fr] [justify-items:center] [gap:18px] [padding-block:28px] [width:min(var(--content-width),_calc(100%_-_48px))] [margin-inline:auto] [@media(max-width:640px)]:[width:min(calc(100%_-_30px),_500px)]", undefined, "footer-inner wrap");
+  const logo = element("a", "[display:inline-flex] [align-items:center] [gap:11px] [flex:0_0_auto] [font-weight:800] [@media(max-width:800px)]:[order:2] [color:var(--white)] [font-size:17px]", undefined, "brand footer-brand");
   logo.href = "index.html";
-  const logoMark = element("span", "brand-mark", "AI");
+  const logoMark = element("span", "[width:34px] [height:34px] [display:grid] [place-items:center] [border:1px_solid_color-mix(in_srgb,_var(--cyan)_32%,_transparent)] [border-radius:9px] [color:var(--hero-core-text)] [background:var(--navy)] [font-size:14px] [letter-spacing:-.08em] [@media(max-width:640px)]:[width:38px] [@media(max-width:640px)]:[height:38px] [@media(max-width:480px)]:[width:30px] [@media(max-width:480px)]:[height:30px]", "AI", "brand-mark");
   logoMark.setAttribute("aria-hidden", "true");
-  const brandName = element("span", "brand-name");
+  const brandName = element("span", "[display:flex] [flex-direction:column] [line-height:1.4] [font-size:11px] [color:var(--inverse-muted)] [font-weight:500] [@media(max-width:640px)]:[font-size:15px] [@media(max-width:480px)]:[font-size:10px]", undefined, "brand-name");
   const settings = activeSiteSettings();
   brandName.append(element("strong", "", settings.title), element("small", "", "رادار هوش مصنوعی"));
   logo.append(logoMark, brandName);
-  const categories = element("nav", "footer-categories");
+  const categories = element("nav", "[width:100%] [display:flex] [align-items:center] [justify-content:center] [flex-wrap:wrap] [gap:8px_18px] [font-size:13px] [color:var(--inverse-subtle)] [white-space:nowrap] hover:[color:var(--hero-accent)] [@media(max-width:640px)]:[gap:8px_12px]", undefined, "footer-categories");
   categories.setAttribute("aria-label", "دسته‌بندی خبرها");
   getCategories().forEach((category) => {
     const link = element("a", "", category.name);
     link.href = `news.html?category=${encodeURIComponent(category.id)}`;
     categories.append(link);
   });
-  const copyright = element(
-    "p",
-    "footer-copyright",
-    `© ${new Date().getFullYear()} AI Radar · همهٔ حقوق محفوظ است`
-  );
+  const copyright = element("p", "[margin:0] [color:var(--inverse-muted)] [font-size:12px] [text-align:center]", `© ${new Date().getFullYear()} AI Radar · همهٔ حقوق محفوظ است`, "footer-copyright");
   inner.append(logo, categories, copyright);
   footer.append(inner);
 }
 
-function makeImage(article, className = "news-image") {
+function makeImage(article, className = "[width:100%] [height:100%] [border-radius:inherit] [object-fit:contain]") {
   const image = element("img", className);
   image.src = safeUrl(article.image, "assets/images/cover.svg");
   image.alt = "";
@@ -248,7 +255,7 @@ function makeImage(article, className = "news-image") {
 
 function makeFavoriteButton(article, favorites = []) {
   const saved = favorites.includes(article.id);
-  const button = element("button", saved ? "favorite-button is-saved" : "favorite-button", saved ? "ذخیره‌شده" : "ذخیره");
+  const button = element("button", saved ? "[position:static] [top:12px] [left:12px] [min-height:42px] [display:inline-flex] [align-items:center] [justify-content:center] [padding:8px_13px] [border:1px_solid_color-mix(in_srgb,_var(--white)_70%,_transparent)] [border-radius:var(--radius-sm)] [color:var(--text-primary)] [background:var(--surface)] [font-size:14px] [font-weight:650] [line-height:1] [white-space:nowrap] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[border-color:var(--surface)] hover:[color:var(--primary)] hover:[background:var(--surface-secondary)] [width:auto] [gap:8px] [border-color:var(--border)] [@media(max-width:640px)]:[display:none] [border-color:var(--surface)] [color:var(--primary)] [background:var(--surface)]" : "[position:static] [top:12px] [left:12px] [min-height:42px] [display:inline-flex] [align-items:center] [justify-content:center] [padding:8px_13px] [border:1px_solid_color-mix(in_srgb,_var(--white)_70%,_transparent)] [border-radius:var(--radius-sm)] [color:var(--text-primary)] [background:var(--surface)] [font-size:14px] [font-weight:650] [line-height:1] [white-space:nowrap] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[border-color:var(--surface)] hover:[color:var(--primary)] hover:[background:var(--surface-secondary)] [width:auto] [gap:8px] [border-color:var(--border)] [@media(max-width:640px)]:[display:none]", saved ? "ذخیره‌شده" : "ذخیره", "favorite-button is-saved");
   button.type = "button";
   button.setAttribute("aria-label", saved ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها");
   button.setAttribute("aria-pressed", String(saved));
@@ -256,7 +263,7 @@ function makeFavoriteButton(article, favorites = []) {
     try {
       const isSaved = toggleFavorite(article.id);
       button.textContent = isSaved ? "ذخیره‌شده" : "ذخیره";
-      button.classList.toggle("is-saved", isSaved);
+      toggleUtilityClass(button, "is-saved", isSaved, "[border-color:var(--surface)] [color:var(--primary)] [background:var(--surface)]");
       button.setAttribute("aria-label", isSaved ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها");
       button.setAttribute("aria-pressed", String(isSaved));
       showToast(isSaved ? "خبر به علاقه‌مندی‌ها اضافه شد." : "خبر از علاقه‌مندی‌ها حذف شد.");
@@ -268,7 +275,7 @@ function makeFavoriteButton(article, favorites = []) {
   return button;
 }
 
-function makeArticleLink(article, className = "news-title") {
+function makeArticleLink(article, className = "[flex:1] [min-width:0] [margin-top:0] [display:-webkit-box] [overflow:hidden] [min-height:3.5em] [color:var(--text-primary)] [font-size:16px] [font-weight:750] [line-height:1.75] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] hover:[color:var(--primary)] [@media(min-width:901px)]:[min-height:0] [@media(min-width:901px)]:[margin-top:0] [@media(min-width:901px)]:[font-size:14px] [@media(min-width:901px)]:[line-height:1.55] [@media(max-width:640px)]:[min-height:0] [@media(max-width:640px)]:[font-size:14px]") {
   const link = element("a", className, article.title);
   link.href = `article.html?id=${encodeURIComponent(article.id)}`;
   return link;
@@ -279,7 +286,7 @@ function getReadingMinutes(article) {
   return Math.max(1, Math.ceil(wordCount / 200));
 }
 
-function makeNewsStats(article, className = "news-stats") {
+function makeNewsStats(article, className = "[min-height:22px] [display:flex] [align-items:center] [flex-wrap:wrap] [gap:12px] [margin-top:8px] [color:var(--text-muted)] [font-size:11px] [@media(min-width:901px)]:[min-height:0] [@media(min-width:901px)]:[gap:7px] [@media(min-width:901px)]:[margin-top:4px] [@media(min-width:901px)]:[font-size:10px] [@media(max-width:640px)]:[gap:5px] [@media(max-width:640px)]:[font-size:10px]") {
   const stats = element("div", className);
   const viewCount = Number.isFinite(article.views) ? article.views : 0;
   const entries = [
@@ -287,8 +294,8 @@ function makeNewsStats(article, className = "news-stats") {
     ["◷", `${formatNumber(getReadingMinutes(article))} دقیقه مطالعه`]
   ];
   entries.forEach(([icon, label]) => {
-    const item = element("span", "news-stat");
-    const iconElement = element("span", "news-stat-icon", icon);
+    const item = element("span", "[display:inline-flex] [align-items:center] [gap:4px] [white-space:nowrap] [@media(max-width:640px)]:[gap:3px]", undefined, "news-stat");
+    const iconElement = element("span", "[color:var(--cyan-text)] [font-size:12px] [line-height:1]", icon, "news-stat-icon");
     iconElement.setAttribute("aria-hidden", "true");
     item.append(iconElement, element("span", "", label));
     stats.append(item);
@@ -297,33 +304,58 @@ function makeNewsStats(article, className = "news-stats") {
 }
 
 function makeNewsCard(article, options = {}) {
-  const card = element("article", options.compact ? "news-card news-card-compact" : "news-card");
-  const imageWrap = element("div", "news-card-image");
-  const imageLink = element("a");
+  const cardClasses = options.related
+    ? "[min-width:0] [display:grid] [grid-template-columns:minmax(0,_1fr)] [overflow:hidden] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [transition:border-color_.18s_ease,_box-shadow_.18s_ease] hover:[border-color:var(--border)] hover:[box-shadow:var(--shadow-sm)] [cursor:default] [@media(min-width:641px)]:[grid-template-columns:264px_minmax(0,_1fr)]"
+    : options.compact
+      ? "[min-width:0] [display:flex] [flex-direction:column] [overflow:hidden] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [transition:border-color_.18s_ease,_box-shadow_.18s_ease] hover:[border-color:var(--border)] hover:[box-shadow:var(--shadow-sm)] [cursor:default] [display:grid] [grid-template-columns:minmax(0,_1fr)] [@media(min-width:901px)]:[height:200px] [@media(min-width:901px)]:[grid-template-columns:42%_minmax(0,_1fr)] [@media(max-width:900px)]:[grid-template-columns:38%_minmax(0,_1fr)] [@media(max-width:640px)]:[grid-column:auto] [@media(max-width:640px)]:[grid-template-columns:34%_minmax(0,_1fr)] [@media(max-width:640px)]:[min-height:190px]"
+      : "[min-width:0] [display:flex] [flex-direction:column] [overflow:hidden] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [transition:border-color_.18s_ease,_box-shadow_.18s_ease] hover:[border-color:var(--border)] hover:[box-shadow:var(--shadow-sm)] [cursor:default]";
+  const card = element("article", cardClasses, undefined, "news-card news-card-compact");
+  const imageWrapClasses = options.featuredMain
+    ? "[position:relative] [width:100%] [aspect-ratio:3/2] [flex:none] [overflow:hidden] [border-radius:inherit] [background:transparent] [margin-block-start:12px] [@media(min-width:901px)]:[width:min(82%,_560px)] [@media(min-width:901px)]:[align-self:center]"
+    : options.related
+      ? "[position:relative] [width:calc(100%_-_24px)] [max-width:420px] [aspect-ratio:3/2] [height:auto] [flex:none] [overflow:hidden] [border-radius:inherit] [background:transparent] [margin:12px_auto] [@media(min-width:641px)]:[width:240px] [@media(min-width:641px)]:[margin:12px]"
+      : options.compact
+      ? "[position:relative] [width:auto] [aspect-ratio:3/2] [height:auto] [flex:none] [min-height:0] [overflow:hidden] [border-radius:inherit] [background:transparent] [align-self:center] [margin-inline-start:10px] [margin-block-start:12px]"
+      : "[position:relative] [width:100%] [aspect-ratio:3/2] [flex:none] [overflow:hidden] [border-radius:inherit] [background:transparent]";
+  const imageWrap = element("div", imageWrapClasses, undefined, "news-card-image");
+  const imageLink = element("a", "[display:block] [width:100%] [height:100%] [overflow:hidden] [border-radius:inherit]");
   imageLink.href = `article.html?id=${encodeURIComponent(article.id)}`;
   imageLink.setAttribute("aria-label", `خواندن خبر: ${article.title}`);
   imageLink.append(makeImage(article));
   imageWrap.append(imageLink);
-  const body = element("div", "news-card-body");
-  const meta = element("div", "news-meta");
-  const metaTags = element("div", "news-meta-tags");
-  const categoryBadge = element("span", "category-tag", categoryName(article.category));
+  const bodyClasses = options.related
+    ? "[display:flex] [min-width:0] [flex-direction:column] [justify-content:center] [padding:20px] [@media(max-width:640px)]:[padding:16px]"
+    : "[display:flex] [flex:1] [flex-direction:column] [padding:12px] [align-self:center] [@media(min-width:901px)]:[align-self:stretch] [@media(min-width:901px)]:[justify-content:center] [@media(min-width:901px)]:[padding:8px_12px] [@media(max-width:900px)]:[align-self:stretch] [@media(max-width:900px)]:[justify-content:center] [@media(max-width:900px)]:[padding:13px] [@media(max-width:640px)]:[align-self:stretch] [@media(max-width:640px)]:[justify-content:center] [@media(max-width:640px)]:[padding:11px]";
+  const body = element("div", bodyClasses, undefined, "news-card-body");
+  const meta = element("div", "[display:flex] [align-items:center] [justify-content:space-between] [gap:9px] [color:var(--text-muted)] [font-size:12px]", undefined, "news-meta");
+  const metaTags = element("div", "[min-width:0] [display:flex] [align-items:center] [gap:6px]", undefined, "news-meta-tags");
+  const categoryBadge = element("span", "[max-width:100%] [display:inline-flex] [align-items:center] [overflow:hidden] [border-radius:30px] [color:var(--violet-badge-text)] [background:var(--violet-badge-bg)] [font-size:12px] [font-weight:700] [text-overflow:ellipsis] [white-space:nowrap] [padding:4px_9px]", categoryName(article.category), "category-tag");
   categoryBadge.dataset.category = article.category;
   metaTags.append(categoryBadge);
-  if (article.featured) metaTags.append(element("span", "featured-tag", "ویژه"));
-  if (article.isSample) metaTags.append(element("span", "featured-tag", "نمونه"));
-  if (article.region === "iran") metaTags.append(element("span", "category-tag", "ایران"));
-  if (article.region === "international") metaTags.append(element("span", "category-tag", "بین‌المللی"));
+  if (article.featured) metaTags.append(element("span", "[max-width:100%] [display:inline-flex] [align-items:center] [overflow:hidden] [border-radius:30px] [color:var(--blue-badge-text)] [background:var(--blue-badge-bg)] [font-size:11px] [font-weight:700] [text-overflow:ellipsis] [white-space:nowrap] [flex:0_0_auto] [padding:4px_8px]", "ویژه", "featured-tag"));
+  if (article.region === "iran") metaTags.append(element("span", "[max-width:100%] [display:inline-flex] [align-items:center] [overflow:hidden] [border-radius:30px] [color:var(--violet-badge-text)] [background:var(--violet-badge-bg)] [font-size:12px] [font-weight:700] [text-overflow:ellipsis] [white-space:nowrap] [padding:4px_9px]", "ایران", "category-tag"));
+  if (article.region === "international") metaTags.append(element("span", "[max-width:100%] [display:inline-flex] [align-items:center] [overflow:hidden] [border-radius:30px] [color:var(--violet-badge-text)] [background:var(--violet-badge-bg)] [font-size:12px] [font-weight:700] [text-overflow:ellipsis] [white-space:nowrap] [padding:4px_9px]", "بین‌المللی", "category-tag"));
   meta.append(metaTags, element("time", "", formatDate(article.date)));
   const title = makeArticleLink(article);
-  const titleRow = element("div", "news-title-row");
+  const titleRow = element("div", "[min-width:0] [display:flex] [align-items:flex-start] [gap:8px] [margin-top:10px]", undefined, "news-title-row");
   titleRow.append(title);
-  const summary = element("p", "news-summary", article.summary);
-  const footer = element("div", "news-card-footer");
-  const readLink = element("a", "read-link");
+  const summaryClasses = options.related
+    ? "[display:-webkit-box] [overflow:hidden] [margin:8px_0_0] [color:var(--text-secondary)] [font-size:14px] [line-height:1.75] [-webkit-box-orient:vertical] [-webkit-line-clamp:3]"
+    : options.compact
+    ? "[display:-webkit-box] [overflow:hidden] [min-height:2.8em] [margin:4px_0_0] [color:var(--text-secondary)] [font-size:11px] [line-height:1.4] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [@media(max-width:640px)]:[display:none]"
+    : options.featuredMain
+      ? "[display:-webkit-box] [overflow:hidden] [margin:8px_0_0] [color:var(--text-secondary)] [font-size:14px] [line-height:1.7] [-webkit-box-orient:vertical] [-webkit-line-clamp:5]"
+      : "[display:none] [overflow:hidden] [min-height:3.7em] [margin:8px_0_13px] [color:var(--text-secondary)] [font-size:13px] [line-height:1.85] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [@media(min-width:901px)]:[display:none] [@media(max-width:640px)]:[display:none]";
+  const contentSentence = article.content.match(/[^.!؟]+[.!؟]?/u)?.[0]?.trim();
+  const summaryText = options.featuredMain && contentSentence && !article.summary.includes(contentSentence)
+    ? `${article.summary} ${contentSentence}`
+    : article.summary;
+  const summary = element("p", summaryClasses, summaryText, "news-summary");
+  const footer = element("div", "[display:flex] [align-items:center] [justify-content:space-between] [flex-wrap:wrap] [gap:8px] [margin-top:auto]", undefined, "news-card-footer");
+  const readLink = element("a", "[display:inline-flex] [align-items:center] [gap:6px] [color:var(--primary)] [font-size:14px] [font-weight:650] [margin-inline-start:auto] group", undefined, "read-link");
   readLink.href = `article.html?id=${encodeURIComponent(article.id)}`;
   const readLabel = element("span", "", "ادامه خبر");
-  const readArrow = element("span", "link-arrow", "←");
+  const readArrow = element("span", "[display:inline-block] [transition:transform_.18s_ease] group-hover:[transform:translateX(-4px)] group-focus-visible:[transform:translateX(-4px)]", "←", "link-arrow");
   readArrow.setAttribute("aria-hidden", "true");
   readLink.append(readLabel, readArrow);
   footer.append(readLink);
@@ -348,8 +380,9 @@ function renderFeatured() {
     return;
   }
   featured.forEach((article, index) => {
-    const card = makeNewsCard(article, { compact: index > 0 });
-    if (index === 0) card.classList.add("featured-main");
+    const isMain = index === 0;
+    const card = makeNewsCard(article, { compact: !isMain, featuredMain: isMain });
+    if (isMain) addUtilityClass(card, "featured-main", "[grid-row:span_3] [@media(max-width:900px)]:[grid-column:auto] [@media(max-width:900px)]:[grid-row:auto] [@media(max-width:900px)]:[display:grid] [@media(max-width:900px)]:[grid-template-columns:38%_minmax(0,_1fr)] [@media(max-width:640px)]:[grid-column:auto] [@media(max-width:640px)]:[grid-template-columns:36%_minmax(0,_1fr)] [@media(max-width:640px)]:[min-height:190px]");
     container.append(card);
   });
 }
@@ -367,15 +400,15 @@ function renderCategories() {
   if (!categoryList) return;
   categoryList.replaceChildren();
   getCategories().forEach((category) => {
-    const button = element("button", "category-tile");
+    const button = element("button", "[position:relative] [min-height:0] [display:block] [overflow:hidden] [aspect-ratio:3_/_2] [padding:0] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [color:var(--text-secondary)] [background:var(--surface-secondary)] [transition:border-color_.16s_ease,_color_.16s_ease,_background-color_.16s_ease] hover:[border-color:var(--primary)] [@media(max-width:640px)]:[width:100%] [@media(max-width:640px)]:[min-width:0] [@media(max-width:640px)]:[flex:initial] [@media(max-width:640px)]:[aspect-ratio:3_/_2] [@media(max-width:640px)]:[scroll-snap-align:none]", undefined, "category-tile");
     button.type = "button";
     button.dataset.category = category.id;
     button.setAttribute("aria-pressed", "false");
-    const imageWrap = element("span", "category-image-wrap");
+    const imageWrap = element("span", "[position:absolute] [inset:0] [display:block] [overflow:hidden] [background:var(--surface-secondary)]", undefined, "category-image-wrap");
     const image = makeImage(category, "category-image");
     image.alt = "";
     imageWrap.append(image);
-    button.append(imageWrap, element("span", "category-title", category.name));
+    button.append(imageWrap, element("span", "[position:absolute] [right:0] [bottom:0] [left:0] [min-height:44px] [display:grid] [place-items:center] [padding:8px_10px] [border-top:1px_solid_var(--category-glass-border)] [color:var(--category-glass-text)] [background:var(--category-glass-bg)] [backdrop-filter:blur(10px)] [-webkit-backdrop-filter:blur(10px)] [font-size:13px] [font-weight:600] [line-height:1.5] [text-align:center]", category.name, "category-title"));
     button.addEventListener("click", () => {
       const filter = document.querySelector("#category-filter");
       if (filter) {
@@ -393,9 +426,9 @@ function renderCategories() {
 
 function syncCategoryTiles() {
   const selectedCategory = document.querySelector("#category-filter")?.value;
-  document.querySelectorAll(".category-tile").forEach((button) => {
+  document.querySelectorAll("[data-ui~='category-tile']").forEach((button) => {
     const isSelected = button.dataset.category === selectedCategory;
-    button.classList.toggle("is-active", isSelected);
+    toggleUtilityClass(button, "is-active", isSelected, "[border-color:var(--primary)] [color:var(--primary)] [background:var(--primary)] [font-weight:750] [width:3px] [height:19px] [position:absolute] [inset-inline-start:0] [border-radius:0_3px_3px_0] [content:\"\"]");
     button.setAttribute("aria-pressed", String(isSelected));
   });
 }
@@ -403,12 +436,12 @@ function syncCategoryTiles() {
 function renderPagination(container, current, total, onChange) {
   container.replaceChildren();
   if (total <= 1) return;
-  const previous = element("button", "page-button", "→ قبلی");
+  const previous = element("button", "[min-height:40px] [padding:7px_12px] [border:1px_solid_var(--border)] [border-radius:9px] [color:var(--text-secondary)] [background:var(--surface)] [font-size:13px] hover:disabled:[border-color:var(--primary)] hover:disabled:[color:var(--primary)] disabled:[opacity:.5] disabled:[cursor:not-allowed]", "→ قبلی", "page-button");
   previous.type = "button";
   previous.disabled = current <= 1;
   previous.addEventListener("click", () => onChange(current - 1));
-  const label = element("span", "page-status", `صفحه ${formatNumber(current)} از ${formatNumber(total)}`);
-  const next = element("button", "page-button", "بعدی ←");
+  const label = element("span", "[color:var(--text-muted)] [font-size:13px]", `صفحه ${formatNumber(current)} از ${formatNumber(total)}`, "page-status");
+  const next = element("button", "[min-height:40px] [padding:7px_12px] [border:1px_solid_var(--border)] [border-radius:9px] [color:var(--text-secondary)] [background:var(--surface)] [font-size:13px] hover:disabled:[border-color:var(--primary)] hover:disabled:[color:var(--primary)] disabled:[opacity:.5] disabled:[cursor:not-allowed]", "بعدی ←", "page-button");
   next.type = "button";
   next.disabled = current >= total;
   next.addEventListener("click", () => onChange(current + 1));
@@ -468,15 +501,15 @@ function renderPopular() {
   if (!container) return;
   container.replaceChildren();
   [...getPublicNews(news)].sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 6).forEach((article, index) => {
-    const item = element("article", "popular-item");
-    const rank = element("span", "popular-rank", formatNumber(index + 1));
-    const imageLink = element("a", "popular-thumb");
+    const item = element("article", "[min-height:112px] [display:grid] [grid-template-columns:32px_84px_minmax(0,_1fr)] [align-items:start] [gap:10px] [padding:12px] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [@media(max-width:640px)]:[grid-template-columns:28px_68px_minmax(0,_1fr)] [@media(max-width:640px)]:[gap:8px] [@media(max-width:640px)]:[padding-block:10px]", undefined, "popular-item");
+    const rank = element("span", "[width:30px] [height:30px] [display:grid] [place-items:center] [border:1px_solid_var(--border)] [border-radius:9px] [color:var(--primary)] [background:var(--surface-secondary)] [font-size:15px] [font-weight:750] [@media(max-width:640px)]:[width:26px] [@media(max-width:640px)]:[height:26px]", formatNumber(index + 1), "popular-rank");
+    const imageLink = element("a", "[width:84px] [height:70px] [display:block] [overflow:hidden] [border-radius:9px] [background:var(--surface-secondary)] [@media(max-width:640px)]:[width:68px] [@media(max-width:640px)]:[height:64px]", undefined, "popular-thumb");
     imageLink.href = `article.html?id=${encodeURIComponent(article.id)}`;
     imageLink.setAttribute("aria-label", `خواندن خبر پربازدید: ${article.title}`);
     imageLink.append(makeImage(article, "popular-image"));
-    const content = element("div", "popular-content");
+    const content = element("div", "[min-width:0] [display:grid] [gap:3px] [@media(max-width:640px)]:[gap:2px]", undefined, "popular-content");
     content.append(makeArticleLink(article, "popular-title"));
-    content.append(element("span", "popular-category", categoryName(article.category)));
+    content.append(element("span", "[color:var(--text-muted)] [font-size:12px]", categoryName(article.category), "popular-category"));
     content.append(makeNewsStats(article, "popular-stats"));
     item.append(rank, imageLink, content);
     container.append(item);
@@ -484,10 +517,10 @@ function renderPopular() {
 }
 
 function emptyState(title, message, actionHref, actionLabel) {
-  const state = element("div", "empty-state");
-  state.append(element("span", "empty-icon", "✳"), element("h2", "", title), element("p", "", message));
+  const state = element("div", "[grid-column:1_/_-1] [padding:42px_20px] [border:1px_dashed_var(--border)] [border-radius:var(--radius-md)] [color:var(--text-primary)] [background:var(--surface)] [text-align:center] [margin:4px_0_16px] [font-size:14px]", undefined, "empty-state");
+  state.append(element("span", "[color:var(--cyan)] [font-size:26px]", "✳", "empty-icon"), element("h2", "", title), element("p", "", message));
   if (actionHref && actionLabel) {
-    const link = element("a", "button button-primary", actionLabel);
+    const link = element("a", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [color:var(--button-primary-text)] [background:var(--button-primary-bg)] dark:[color:var(--button-primary-dark-text)] dark:[background:var(--button-primary-dark-bg)] hover:[background:var(--primary-hover)]", actionLabel, "button button-primary");
     link.href = actionHref;
     state.append(link);
   }
@@ -515,21 +548,24 @@ function renderArticle() {
   document.title = `${article.title} | ${activeSiteSettings().title}`;
   document.querySelector('meta[name="description"]')?.setAttribute("content", article.summary);
   const favorites = getFavorites();
-  const title = element("h1", "article-title", article.title);
-  const meta = element("div", "article-meta");
-  const categoryBadge = element("span", "category-tag", categoryName(article.category));
+  const title = element("h1", "[max-width:850px] [margin:14px_0] [font-size:clamp(26px,_3.6vw,_40px)] [line-height:1.6] [@media(max-width:640px)]:[font-size:26px]", article.title, "article-title");
+  const meta = element("div", "[display:flex] [align-items:center] [justify-content:space-between] [flex-wrap:wrap] [gap:12px_16px] [margin:16px_0] [padding:12px_14px] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)]", undefined, "article-meta");
+  const metaDetails = element("div", "[display:flex] [align-items:center] [flex-wrap:wrap] [gap:8px_14px] [color:var(--text-muted)] [font-size:13px]", undefined, "article-meta-details");
+  const categoryBadge = element("span", "[max-width:100%] [display:inline-flex] [align-items:center] [overflow:hidden] [border-radius:30px] [color:var(--violet-badge-text)] [background:var(--violet-badge-bg)] [font-size:12px] [font-weight:700] [text-overflow:ellipsis] [white-space:nowrap] [padding:4px_9px]", categoryName(article.category), "category-tag");
   categoryBadge.dataset.category = article.category;
-  meta.append(categoryBadge);
-  const date = element("time", "", formatDate(article.date));
+  metaDetails.append(categoryBadge);
+  const date = element("time", "[white-space:nowrap]", formatDate(article.date));
   date.dateTime = article.date;
-  meta.append(date, element("span", "", article.isSample ? "منبع نمایشی" : `منبع: ${article.source}`));
-  meta.append(makeNewsStats(article, "article-stats"));
-  const image = makeImage(article, "article-image");
+  const source = element("span", "[display:inline-flex] [align-items:center] [border-radius:8px] [padding:4px_8px] [color:var(--text-secondary)] [background:var(--surface-secondary)] [font-size:12px]", article.isSample ? "منبع نمایشی" : `منبع: ${article.source}`);
+  metaDetails.append(date, source);
+  const stats = makeNewsStats(article, "[display:flex] [align-items:center] [flex-wrap:wrap] [gap:12px] [margin:0] [color:var(--text-muted)] [font-size:12px] article-stats");
+  meta.append(metaDetails, stats);
+  const image = makeImage(article, "[display:block] [width:100%] [height:auto] [max-height:70vh] [object-fit:contain] [border-radius:var(--radius-md)] [background:transparent]");
   image.alt = article.isSample ? `تصویر نمونه برای خبر: ${article.title}` : `تصویر خبر: ${article.title}`;
-  const summary = element("p", "article-lead", article.summary);
-  const actions = element("div", "article-actions");
+  const summary = element("p", "[max-width:760px] [margin:20px_0] [color:var(--text-secondary)] [font-size:18px] [font-weight:650] [line-height:2] [@media(max-width:640px)]:[font-size:16px]", article.summary, "article-lead");
+  const actions = element("div", "[display:flex] [align-items:center] [flex-wrap:wrap] [gap:10px] [margin:22px_0]", undefined, "article-actions");
   actions.append(makeFavoriteButton(article, favorites));
-  const share = element("button", "button button-outline", "اشتراک‌گذاری");
+  const share = element("button", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [border-color:var(--border)] [color:var(--text-primary)] [background:var(--surface)] hover:[border-color:var(--primary)] hover:[color:var(--primary)]", "اشتراک‌گذاری", "button button-outline");
   share.type = "button";
   share.addEventListener("click", async () => {
     const payload = { title: article.title, url: window.location.href };
@@ -545,25 +581,25 @@ function renderArticle() {
     }
   });
   actions.append(share);
-  const backLink = element("a", "button button-outline", "بازگشت به خبرها");
+  const backLink = element("a", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [border-color:var(--border)] [color:var(--text-primary)] [background:var(--surface)] hover:[border-color:var(--primary)] hover:[color:var(--primary)]", "بازگشت به خبرها", "button button-outline");
   backLink.href = "news.html";
   actions.append(backLink);
   const source = safeUrl(article.sourceUrl);
   if (source) {
-    const sourceLink = element("a", "button button-outline", "مشاهدهٔ پیوند منبع ↗");
+    const sourceLink = element("a", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [border-color:var(--border)] [color:var(--text-primary)] [background:var(--surface)] hover:[border-color:var(--primary)] hover:[color:var(--primary)]", "مشاهدهٔ پیوند منبع ↗", "button button-outline");
     sourceLink.href = source;
     sourceLink.target = "_blank";
     sourceLink.rel = "noopener noreferrer";
     actions.append(sourceLink);
   }
-  const content = element("div", "article-copy");
+  const content = element("div", "[max-width:760px] [color:var(--text-secondary)] [font-size:16px] [line-height:2.15] [margin:0_0_18px] [@media(max-width:640px)]:[font-size:15px]", undefined, "article-copy");
   article.content.split(/\n{2,}/).filter(Boolean).forEach((paragraph) => content.append(element("p", "", paragraph)));
   const noteText = article.isSample
     ? "توجه: این مطلب نمونه است و گزارش تأییدشده محسوب نمی‌شود."
     : article.aiGenerated
       ? "عنوان و خلاصه با کمک هوش مصنوعی و فقط از متن منبع تهیه شده‌اند. این صفحه بازنشر کامل مقاله نیست؛ متن اصلی در پیوند منبع است."
       : "این صفحه خلاصه و انتساب منبع را نشان می‌دهد، نه متن کامل مقاله. برای زمینهٔ اصلی پیوند منبع را ببینید.";
-  const note = element("aside", "sample-notice", noteText);
+  const note = element("aside", "[border-right:3px_solid_var(--warning)] [border-radius:var(--radius-sm)] [color:var(--text-secondary)] [background:var(--surface-secondary)] [max-width:760px] [margin-top:22px] [padding:13px_16px] [font-size:13px]", noteText, "sample-notice");
   container.append(meta, title, image, summary, actions, content, note);
   if (getNewsBackend() === "sqlite") {
     fetch(`/api/public/articles/${encodeURIComponent(article.id)}/view`, { method: "POST", credentials: "same-origin" }).catch(() => {});
@@ -583,7 +619,7 @@ function renderRelated(article) {
     container.append(emptyState("خبر مرتبط دیگری نداریم.", "دسته‌بندی‌های دیگر را در فهرست خبرها ببینید.", "news.html", "رفتن به خبرها"));
     return;
   }
-  related.forEach((item) => container.append(makeNewsCard(item, { compact: true })));
+  related.forEach((item) => container.append(makeNewsCard(item, { related: true })));
 }
 
 function renderFavorites() {
@@ -600,7 +636,7 @@ function renderFavorites() {
     }
     saved.forEach((article) => {
       const card = makeNewsCard(article);
-      const button = element("button", "button button-quiet remove-favorite", "حذف از ذخیره‌شده‌ها");
+      const button = element("button", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [color:var(--text-secondary)] [background:var(--surface-secondary)] hover:[color:var(--text-primary)] hover:[background:var(--border)] remove-favorite", "حذف از ذخیره‌شده‌ها", "button button-quiet");
       button.type = "button";
       button.addEventListener("click", () => {
         try {
@@ -611,7 +647,7 @@ function renderFavorites() {
           showToast(error.message, "error");
         }
       });
-      card.querySelector(".news-card-footer")?.append(button);
+      card.querySelector("[data-ui~='news-card-footer']")?.append(button);
       container.append(card);
     });
   } catch (error) {
@@ -717,14 +753,14 @@ function renderAccount() {
     return;
   }
 
-  const layout = element("div", "account-dashboard");
-  const welcome = element("section", "account-welcome");
+  const layout = element("div", "[display:grid] [grid-template-columns:repeat(2,_minmax(0,_1fr))] [align-items:start] [gap:16px] [@media(max-width:640px)]:[grid-template-columns:1fr]", undefined, "account-dashboard");
+  const welcome = element("section", "[grid-column:1_/_-1] [padding:4px_0_12px] [margin:4px_0_0] [@media(max-width:640px)]:[grid-column:auto]", undefined, "account-welcome");
   welcome.append(
-    element("span", "eyebrow", "فضای شخصی شما"),
-    element("h2", "", `خوش آمدی، ${user.name}`),
-    element("p", "", "خبرهای ذخیره‌شده، مطالعه‌ها و موضوع‌های موردعلاقه‌ات را مدیریت کن.")
+    element("span", "[display:inline-flex] [align-items:center] [gap:8px] [color:var(--text-muted)] [font-size:10px] [font-weight:750] [letter-spacing:.02em] [margin:0]", "فضای شخصی شما", "eyebrow"),
+    element("h2", "[margin:4px_0_6px] [font-size:clamp(24px,_3vw,_32px)] [font-weight:750] [line-height:1.35] [color:var(--text-primary)]", `خوش آمدی، ${user.name}`),
+    element("p", "[max-width:680px] [font-size:14px] [line-height:1.7] [color:var(--text-muted)]", "خبرهای ذخیره‌شده، مطالعه‌ها و موضوع‌های موردعلاقه‌ات را مدیریت کن.")
   );
-  const personalNav = element("nav", "account-nav");
+  const personalNav = element("nav", "[grid-column:1_/_-1] [display:flex] [flex-wrap:wrap] [gap:5px] [padding:5px] [border:1px_solid_var(--border)] [border-radius:var(--radius-sm)] [background:var(--surface)] [@media(max-width:640px)]:[grid-column:auto] [@media(max-width:640px)]:[flex-wrap:nowrap] [@media(max-width:640px)]:[overflow-x:auto] [@media(max-width:640px)]:[scrollbar-width:none] [@media(max-width:640px)]:[-ms-overflow-style:none] [@media(max-width:640px)]:[&::-webkit-scrollbar]:[display:none]", undefined, "account-nav");
   personalNav.setAttribute("aria-label", "بخش‌های داشبورد کاربر");
   [
     ["#user-overview", "نمای کلی"],
@@ -733,32 +769,35 @@ function renderAccount() {
     ["#user-interests", "موضوع‌های من"],
     ["#user-profile", "تنظیمات حساب"]
   ].forEach(([href, label]) => {
-    const link = element("a", "account-nav-link", label);
+    const link = element("a", "[padding:8px_13px] [border-radius:8px] [color:var(--text-secondary)] [font-size:13px] [font-weight:650] hover:[color:var(--primary)] hover:[background:var(--surface-secondary)] focus-visible:[color:var(--primary)] focus-visible:[background:var(--surface-secondary)] [@media(max-width:640px)]:[flex:0_0_auto] [@media(max-width:640px)]:[white-space:nowrap]", label, "account-nav-link");
     link.href = href;
     personalNav.append(link);
   });
 
-  const stats = element("section", "account-dashboard-stats");
+  const stats = element("section", "[grid-column:1_/_-1] [display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:12px] [@media(max-width:640px)]:[grid-column:auto] [@media(max-width:640px)]:[grid-template-columns:repeat(2,_minmax(0,_1fr))]", undefined, "account-dashboard-stats");
   stats.setAttribute("aria-label", "آمار حساب کاربری");
   [
     ["خبرهای منتشرشده", dashboard.newsCount],
     ["علاقه‌مندی‌ها", dashboard.savedCount],
     ["مطالعه‌های ثبت‌شده", dashboard.readCount]
   ].forEach(([label, value]) => {
-    const card = element("article", "account-dashboard-stat");
-    card.append(element("span", "", label), element("strong", "", formatNumber(value)));
+    const card = element("article", "[min-width:0] [padding:20px] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [display:flex] [flex-direction:column] [gap:6px] [color:var(--text-primary)] [@media(max-width:640px)]:last:[grid-column:1_/_-1] [@media(max-width:640px)]:[padding:15px]", undefined, "account-dashboard-stat");
+    card.append(
+      element("span", "[color:var(--text-muted)] [font-size:13px] [line-height:1.5]", label),
+      element("strong", "[font-size:26px] [font-weight:750] [line-height:1.25]", formatNumber(value))
+    );
     stats.append(card);
   });
 
-  const recent = element("section", "account-recent-saved");
+  const recent = element("section", "[min-width:0] [padding:20px] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [grid-column:1_/_-1] [@media(max-width:640px)]:[grid-column:auto] [@media(max-width:640px)]:[padding:15px]", undefined, "account-recent-saved");
   recent.id = "user-overview";
-  const recentHeading = element("div", "section-heading");
+  const recentHeading = element("div", "[display:flex] [align-items:center] [justify-content:space-between] [gap:18px] [margin:4px_0_16px] [font-size:20px] [font-weight:750] [line-height:1.5] [letter-spacing:-.025em] [color:var(--text-primary)] [@media(max-width:640px)]:[font-size:21px]", undefined, "section-heading");
   const recentHeadingCopy = element("div");
-  recentHeadingCopy.append(element("span", "eyebrow", "برای مطالعهٔ بعدی"), element("h2", "", "آخرین خبرهای ذخیره‌شده"));
-  const allFavorites = element("a", "text-link", "مشاهدهٔ همه");
+  recentHeadingCopy.append(element("span", "[display:inline-flex] [align-items:center] [gap:8px] [color:var(--text-muted)] [font-size:10px] [font-weight:750] [letter-spacing:.02em] [margin:0]", "برای مطالعهٔ بعدی", "eyebrow"), element("h2", "", "آخرین خبرهای ذخیره‌شده"));
+  const allFavorites = element("a", "[display:inline-flex] [align-items:center] [gap:6px] [color:var(--primary)] [font-size:14px] [font-weight:650]", "مشاهدهٔ همه", "text-link");
   allFavorites.href = "favorites.html";
   recentHeading.append(recentHeadingCopy, allFavorites);
-  const savedList = element("div", "account-saved-list");
+  const savedList = element("div", "[display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:12px] [@media(max-width:640px)]:[grid-template-columns:1fr]", undefined, "account-saved-list");
   if (!dashboard.latestSaved.length) {
     savedList.append(emptyState("هنوز خبری ذخیره نکرده‌ای.", "برای پیدا کردن خبرها، فهرست کامل را ببین.", "news.html", "مرور خبرها"));
   } else {
@@ -766,26 +805,25 @@ function renderAccount() {
   }
   recent.append(recentHeading, savedList);
 
-  const historyPanel = element("section", "account-card account-history-card");
+  const historyPanel = element("section", "[min-width:0] [padding:20px] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [grid-column:1_/_-1] [@media(max-width:640px)]:[grid-column:auto] [@media(max-width:640px)]:[padding:15px]", undefined, "account-card account-history-card");
   historyPanel.id = "user-history";
-  const historyHeading = element("div", "section-heading");
+  const historyHeading = element("div", "[display:flex] [align-items:center] [justify-content:space-between] [gap:18px] [margin:4px_0_16px] [font-size:20px] [font-weight:750] [line-height:1.5] [letter-spacing:-.025em] [color:var(--text-primary)] [@media(max-width:640px)]:[font-size:21px]", undefined, "section-heading");
   historyHeading.append(element("h2", "", "تاریخچهٔ مطالعه"));
-  const clearHistory = element("button", "button button-quiet", "پاک‌کردن تاریخچه");
+  const clearHistory = element("button", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [color:var(--text-secondary)] [background:var(--surface-secondary)] hover:[color:var(--text-primary)] hover:[background:var(--border)]", "پاک‌کردن تاریخچه", "button button-quiet");
   clearHistory.type = "button";
   historyHeading.append(clearHistory);
-  const historyList = element("ol", "account-history-list");
+  const historyList = element("ol", "[display:grid] [gap:0] [margin:0] [padding:0] [list-style:none]", undefined, "account-history-list");
   const publicArticles = getPublicNews(news);
   if (!dashboard.latestHistory.length) {
-    const emptyItem = element("li", "account-history-empty");
+    const emptyItem = element("li", "", undefined, "account-history-empty");
     emptyItem.append(emptyState("تاریخچه‌ای نداریم.", "وقتی خبری را باز کنی، آخرین مطالعه‌ها اینجا ثبت می‌شوند.", "news.html", "رفتن به خبرها"));
     historyList.append(emptyItem);
   } else {
     dashboard.latestHistory.forEach((entry) => {
-      const item = element("li", "account-history-item");
+      const item = element("li", "[display:flex] [align-items:center] [justify-content:space-between] [gap:16px] [padding:12px_0] [border-top:1px_solid_var(--border)] [@media(max-width:640px)]:[align-items:flex-start] [@media(max-width:640px)]:[flex-direction:column] [@media(max-width:640px)]:[gap:3px]", undefined, "account-history-item");
       const article = publicArticles.find((candidate) => candidate.id === entry.articleId);
-      const title = article ? makeArticleLink(article, "account-history-title") : element("span", "account-history-title", entry.title);
-      const metadata = element("span", "account-history-meta",
-        `${categoryName(entry.category)} · ${new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(entry.viewedAt))}`);
+      const title = article ? makeArticleLink(article, "account-history-title") : element("span", "[color:var(--text-primary)] [font-weight:700] hover:[color:var(--primary)]", entry.title, "account-history-title");
+      const metadata = element("span", "[flex:0_0_auto] [color:var(--text-muted)] [font-size:12px]", `${categoryName(entry.category)} · ${new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(entry.viewedAt))}`, "account-history-meta");
       item.append(title, metadata);
       historyList.append(item);
     });
@@ -802,13 +840,13 @@ function renderAccount() {
   });
   historyPanel.append(historyHeading, historyList);
 
-  const recommendations = element("section", "account-recommendations");
+  const recommendations = element("section", "[min-width:0] [padding:20px] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [grid-column:1_/_-1] [@media(max-width:640px)]:[grid-column:auto] [@media(max-width:640px)]:[padding:15px]", undefined, "account-recommendations");
   recommendations.id = "user-recommendations";
-  const recommendationHeading = element("div", "section-heading");
+  const recommendationHeading = element("div", "[display:flex] [align-items:center] [justify-content:space-between] [gap:18px] [margin:4px_0_16px] [font-size:20px] [font-weight:750] [line-height:1.5] [letter-spacing:-.025em] [color:var(--text-primary)] [@media(max-width:640px)]:[font-size:21px]", undefined, "section-heading");
   const recommendationHeadingCopy = element("div");
-  recommendationHeadingCopy.append(element("span", "eyebrow", "بر اساس موضوع‌های تو"), element("h2", "", "پیشنهاد خبر"));
+  recommendationHeadingCopy.append(element("span", "[display:inline-flex] [align-items:center] [gap:8px] [color:var(--text-muted)] [font-size:10px] [font-weight:750] [letter-spacing:.02em] [margin:0]", "بر اساس موضوع‌های تو", "eyebrow"), element("h2", "", "پیشنهاد خبر"));
   recommendationHeading.append(recommendationHeadingCopy);
-  const recommendationList = element("div", "account-saved-list");
+  const recommendationList = element("div", "[display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:12px] [@media(max-width:640px)]:[grid-template-columns:1fr]", undefined, "account-saved-list");
   if (!interests.length) {
     recommendationList.append(emptyState("موضوعی انتخاب نشده است.", "دسته‌های موردعلاقه‌ات را تعیین کن تا خبرهای مرتبط پیشنهاد شوند.", "#user-interests", "انتخاب موضوع‌ها"));
   } else if (!dashboard.recommendations.length) {
@@ -818,28 +856,33 @@ function renderAccount() {
   }
   recommendations.append(recommendationHeading, recommendationList);
 
-  const settingsGrid = element("div", "account-settings-grid");
-  const profile = element("section", "account-card account-profile-card");
+  const settingsGrid = element("div", "[grid-column:1_/_-1] [display:grid] [grid-template-columns:repeat(2,_minmax(0,_1fr))] [gap:16px] [@media(max-width:640px)]:[grid-column:auto] [@media(max-width:640px)]:[grid-template-columns:1fr]", undefined, "account-settings-grid");
+  const profile = element("section", "[min-width:0] [padding:20px] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [font-size:18px] [@media(max-width:640px)]:[padding:15px]", undefined, "account-card");
   profile.id = "user-profile";
-  profile.append(element("h2", "", "تنظیمات حساب"));
-  const profileForm = element("form", "account-form");
+  profile.append(element("h2", "[margin-bottom:14px] [font-size:18px] [font-weight:750] [line-height:1.5] [color:var(--text-primary)]", "تنظیمات حساب"));
+  const profileForm = element("form", "[display:grid] [gap:12px]", undefined, "account-form");
   profileForm.id = "user-profile-form";
-  const nameLabel = element("label", "", "نام نمایشی");
+  const profileLabelClasses = "[display:grid] [gap:6px] [color:var(--text-secondary)] [font-size:13px] [font-weight:650]";
+  const profileInputClasses = "[min-height:44px] [width:100%] [padding:8px_11px] [border:1px_solid_var(--border)] [border-radius:var(--radius-sm)] [color:var(--text-primary)] [background:var(--surface)] [font-size:14px] focus:[outline:none] focus:[border-color:var(--primary)] focus:[box-shadow:var(--focus-ring)]";
+  const nameLabel = element("label", profileLabelClasses, "نام نمایشی");
   const nameInput = element("input");
+  nameInput.className = profileInputClasses;
   nameInput.name = "name";
+  nameInput.autocomplete = "name";
   nameInput.value = user.name;
   nameInput.minLength = 2;
   nameInput.maxLength = 60;
   nameInput.required = true;
   nameLabel.append(nameInput);
-  const emailLabel = element("label", "", "ایمیل");
+  const emailLabel = element("label", profileLabelClasses, "ایمیل");
   const emailInput = element("input");
+  emailInput.className = `${profileInputClasses} [color:var(--text-muted)] [background:var(--surface-secondary)] [cursor:not-allowed]`;
   emailInput.type = "email";
   emailInput.value = user.email;
   emailInput.readOnly = true;
   emailInput.dir = "ltr";
   emailLabel.append(emailInput);
-  const saveProfile = element("button", "button button-primary", "ذخیرهٔ نام");
+  const saveProfile = element("button", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [color:var(--button-primary-text)] [background:var(--button-primary-bg)] dark:[color:var(--button-primary-dark-text)] dark:[background:var(--button-primary-dark-bg)] hover:[background:var(--primary-hover)]", "ذخیرهٔ نام", "button button-primary");
   saveProfile.type = "submit";
   profileForm.append(nameLabel, emailLabel, saveProfile);
   profileForm.addEventListener("submit", (event) => {
@@ -853,9 +896,9 @@ function renderAccount() {
       showToast(error.message, "error");
     }
   });
-  const themeNote = element("p", "muted small", "برای تغییر تم روشن یا تاریک از کلید تم در سربرگ استفاده کن. تصویر پروفایل در نسخهٔ فعلی پشتیبانی نمی‌شود.");
-  const passwordNote = element("p", "muted small", "تغییر گذرواژه غیرفعال است؛ این نسخه بک‌اند امن برای تغییر اعتبارنامه ندارد.");
-  const logout = element("button", "button button-danger", "خروج از حساب");
+  const themeNote = element("p", "[color:var(--text-muted)] [margin:-6px_0_0] [font-size:10px] [font-size:13px]", "برای تغییر تم روشن یا تاریک از کلید تم در سربرگ استفاده کن. تصویر پروفایل در نسخهٔ فعلی پشتیبانی نمی‌شود.", "muted small");
+  const passwordNote = element("p", "[color:var(--text-muted)] [margin:-6px_0_0] [font-size:10px] [font-size:13px]", "تغییر گذرواژه غیرفعال است؛ این نسخه بک‌اند امن برای تغییر اعتبارنامه ندارد.", "muted small");
+  const logout = element("button", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [color:var(--danger)] [background:color-mix(in_srgb,_var(--danger)_9%,_var(--surface))] hover:[background:color-mix(in_srgb,_var(--danger)_15%,_var(--surface))]", "خروج از حساب", "button button-danger");
   logout.type = "button";
   logout.addEventListener("click", () => {
     authStore.logout();
@@ -863,14 +906,15 @@ function renderAccount() {
   });
   profile.append(profileForm, themeNote, passwordNote, logout);
 
-  const interestPanel = element("section", "account-card account-interests");
+  const interestPanel = element("section", "[min-width:0] [padding:20px] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [font-size:18px] [@media(max-width:640px)]:[padding:15px]", undefined, "account-card");
   interestPanel.id = "user-interests";
-  interestPanel.append(element("h2", "", "دسته‌های موردعلاقه"));
-  const interestForm = element("form", "account-form");
-  const interestList = element("div", "interest-list");
+  interestPanel.append(element("h2", "[margin-bottom:14px] [font-size:18px] [font-weight:750] [line-height:1.5] [color:var(--text-primary)]", "دسته‌های موردعلاقه"));
+  const interestForm = element("form", "[display:grid] [gap:12px]", undefined, "account-form");
+  const interestList = element("div", "[display:grid] [grid-template-columns:repeat(2,_minmax(0,_1fr))] [gap:7px] [@media(max-width:640px)]:[grid-template-columns:1fr]", undefined, "interest-list");
   getCategories().forEach((category) => {
-    const label = element("label", "interest-option");
+    const label = element("label", "[min-width:0] [display:flex] [align-items:center] [gap:8px] [padding:10px_12px] [border:1px_solid_var(--border)] [border-radius:9px] [color:var(--text-secondary)] [cursor:pointer] [font-size:13px] [transition:background-color_.15s_ease,_border-color_.15s_ease,_color_.15s_ease] hover:[border-color:var(--primary)] hover:[background:var(--surface-secondary)] has-[:checked]:[border-color:color-mix(in_srgb,_var(--primary)_55%,_var(--border))] has-[:checked]:[color:var(--primary)] has-[:checked]:[background:color-mix(in_srgb,_var(--primary)_7%,_var(--surface))]", undefined, "interest-option");
     const checkbox = element("input");
+    checkbox.className = "[width:16px] [height:16px] [flex:0_0_auto] [margin:0] [accent-color:var(--primary)]";
     checkbox.type = "checkbox";
     checkbox.name = "interest";
     checkbox.value = category.id;
@@ -878,7 +922,7 @@ function renderAccount() {
     label.append(checkbox, element("span", "", category.name));
     interestList.append(label);
   });
-  const saveInterests = element("button", "button button-primary", "ذخیرهٔ موضوع‌ها");
+  const saveInterests = element("button", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [color:var(--button-primary-text)] [background:var(--button-primary-bg)] dark:[color:var(--button-primary-dark-text)] dark:[background:var(--button-primary-dark-bg)] hover:[background:var(--primary-hover)]", "ذخیرهٔ موضوع‌ها", "button button-primary");
   saveInterests.type = "submit";
   interestForm.append(interestList, saveInterests);
   interestForm.addEventListener("submit", (event) => {
@@ -895,11 +939,11 @@ function renderAccount() {
   interestPanel.append(interestForm);
   settingsGrid.append(profile, interestPanel);
 
-  const quickLinks = element("section", "account-quick-links");
+  const quickLinks = element("section", "[grid-column:1_/_-1] [display:flex] [flex-wrap:wrap] [gap:8px] [@media(max-width:640px)]:[grid-column:auto]", undefined, "account-quick-links");
   quickLinks.setAttribute("aria-label", "دسترسی سریع");
-  const favoritesLink = element("a", "button button-outline", "دیدن علاقه‌مندی‌ها");
+  const favoritesLink = element("a", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [border-color:var(--border)] [color:var(--text-primary)] [background:var(--surface)] hover:[border-color:var(--primary)] hover:[color:var(--primary)]", "دیدن علاقه‌مندی‌ها", "button button-outline");
   favoritesLink.href = "favorites.html";
-  const newsLink = element("a", "button button-outline", "مرور آخرین خبرها");
+  const newsLink = element("a", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [border-color:var(--border)] [color:var(--text-primary)] [background:var(--surface)] hover:[border-color:var(--primary)] hover:[color:var(--primary)]", "مرور آخرین خبرها", "button button-outline");
   newsLink.href = "news.html";
   quickLinks.append(favoritesLink, newsLink);
 

@@ -1,159 +1,123 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#101b35" />
-    <meta
-      name="description"
-      content="رادار هوش مصنوعی؛ نبض تازه‌ترین تحولات دنیای هوش مصنوعی"
-    />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'"><title>AI Radar | رادار هوش مصنوعی</title>
-    <script src="js/theme-init.js"></script>
-    <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/responsive.css" />
-    <script type="module" src="js/app.js"></script>
-  </head>
-  <body data-page="home">
-    <header id="site-header"></header>
-    <main>
-      <section class="hero wrap" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <span class="eyebrow"
-            ><span class="pulse-dot"></span> رادار هوش مصنوعی</span
-          >
-          <h1 id="hero-title">
-            نبض تازه‌ترین تحولات<br /><span>دنیای هوش مصنوعی</span>
-          </h1>
-          <p>
+
+<html class="scroll-smooth scroll-pt-24 font-sans" dir="rtl" lang="fa">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#f8fafc" name="theme-color"/>
+<meta content="رادار هوش مصنوعی؛ نبض تازه‌ترین تحولات دنیای هوش مصنوعی" name="description"/>
+<meta content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'" http-equiv="Content-Security-Policy"/><title>AI Radar | رادار هوش مصنوعی</title>
+<script src="js/theme-init.js"></script>
+<link href="assets/icons/radar.svg" rel="icon" type="image/svg+xml"/>
+<script src="js/app.js" type="module"></script>
+<link href="tailwind.css" rel="stylesheet"/>
+</head>
+<body class="m-0 min-w-[320px] bg-page text-base leading-[1.8] text-ink sm-down:pb-[calc(94px+env(safe-area-inset-bottom))]" data-page="home">
+<header class="sticky top-0 z-20 border-b border-line bg-[color-mix(in_srgb,var(--background)_94%,transparent)] backdrop-blur-[14px] sm-down:backdrop-blur-none" id="site-header"></header>
+<main>
+<section aria-labelledby="hero-title" class="relative mt-7 grid min-h-[370px] grid-cols-[1.08fr_.92fr] items-center overflow-hidden rounded-ui-lg border border-hero-border bg-navy bg-[image:radial-gradient(ellipse_at_82%_50%,var(--hero-glow),transparent_34%)] px-[58px] pb-[62px] pt-[46px] lg-down:min-h-[340px] lg-down:px-[38px] sm-down:mt-[15px] sm-down:min-h-0 sm-down:grid-cols-1 sm-down:rounded-[17px] sm-down:px-[23px] sm-down:pb-[60px] sm-down:pt-[31px] mx-auto w-[min(var(--content-width),calc(100%-48px))] sm-down:w-[min(calc(100%-30px),500px)]" data-ui="hero wrap">
+<div class="relative z-10 max-w-[470px] sm-down:max-w-full" data-ui="hero-copy">
+<span class="inline-flex items-center gap-2 text-xs font-[750] tracking-[.02em] text-hero-accent-soft" data-ui="eyebrow"><span class="size-[7px] rounded-full bg-hero-accent" data-ui="pulse-dot"></span> رادار هوش مصنوعی</span>
+<h1 class="mb-3 mt-[13px] text-[clamp(30px,3.8vw,45px)] font-bold leading-normal tracking-[-.035em] text-inverse-text sm-down:text-[30px]" id="hero-title">
+            نبض تازه‌ترین تحولات<br/><span class="text-hero-accent">دنیای هوش مصنوعی</span>
+</h1>
+<p class="mb-[21px] text-[15px] text-inverse-muted sm-down:text-sm">
             خبرها، ایده‌ها و پژوهش‌هایی که آینده فناوری را شکل می‌دهند؛ روشن،
             دقیق و به زبان فارسی.
           </p>
-          <a class="button button-light" href="#latest"
-            >گشت‌وگذار در خبرها <span aria-hidden="true">←</span></a
-          >
-          <div class="hero-meta">
-            <span>✦</span> یک نگاه تازه به دنیای هوش مصنوعی
+<a class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 bg-btn-light text-btn-light-text hover:bg-btn-light-hover" data-ui="button button-light" href="#latest">گشت‌وگذار در خبرها <span aria-hidden="true">←</span></a>
+<div class="ml-[5px] mt-[21px] text-[13px] text-hero-accent" data-ui="hero-meta">
+<span>✦</span> یک نگاه تازه به دنیای هوش مصنوعی
           </div>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="radar-orbit orbit-one"></div>
-          <div class="radar-orbit orbit-two"></div>
-          <div class="radar-core"><span>AI</span><i></i></div>
-          <span class="orbit-label label-one">یادگیری عمیق</span>
-          <span class="orbit-label label-two">مدل‌های زبانی</span>
-          <span class="orbit-label label-three">رباتیک</span>
-        </div>
-        <div class="hero-bottom">
-          <span>پایش پیوسته فناوری</span><span class="hero-line"></span
-          ><span>روایت فارسی از آینده</span>
-        </div>
-      </section>
-
-      <section class="wrap featured-section" aria-labelledby="featured-title">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">انتخاب سردبیر</span>
-            <h2 id="featured-title">روی رادار ما</h2>
-          </div>
-        </div>
-        <div id="featured-news" class="featured-grid"></div>
-      </section>
-
-      <section
-        class="wrap latest-section"
-        id="latest"
-        aria-labelledby="latest-title"
-      >
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">تازه از دنیای فناوری</span>
-            <h2 id="latest-title">آخرین خبرها</h2>
-          </div>
-          <div class="latest-heading-actions">
-            <a class="text-link" href="news.html"
-              >همه خبرها <span class="link-arrow" aria-hidden="true">←</span></a
-            >
-          </div>
-        </div>
-        <form class="filter-bar" id="news-filters" role="search">
-          <label class="select-field category-field"
-            ><span class="sr-only">دسته‌بندی</span>
-            <select id="category-filter">
-              <option value="all">همه دسته‌ها</option>
-            </select>
-          </label>
-          <label class="select-field sort-field"
-            ><span class="sr-only">مرتب‌سازی</span>
-            <select id="sort-order">
-              <option value="newest">جدیدترین</option>
-              <option value="oldest">قدیمی‌ترین</option>
-            </select>
-          </label>
-          <label class="search-field">
-            <span class="sr-only">جست‌وجو در خبرها</span>
-            <span class="search-icon" aria-hidden="true">⌕</span>
-            <input
-              id="news-search"
-              type="search"
-              placeholder="جست‌وجو در خبرها"
-              autocomplete="off"
-            />
-          </label>
-        </form>
-        <div id="latest-news" class="news-grid" tabindex="-1"></div>
-      </section>
-
-      <section class="category-band" id="categories">
-        <div class="wrap">
-          <div class="section-heading">
-            <div>
-              <span class="eyebrow">از کجا شروع کنیم؟</span>
-              <h2>موضوعات روی رادار</h2>
-            </div>
-          </div>
-          <div id="category-list" class="category-list"></div>
-        </div>
-      </section>
-
-      <section class="wrap popular-section" aria-labelledby="popular-title">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">بیشتر خوانده‌شده‌ها</span>
-            <h2 id="popular-title">پربازدیدترین خبرها</h2>
-          </div>
-        </div>
-        <div id="popular-news" class="popular-list"></div>
-      </section>
-
-      <section class="newsletter wrap" aria-labelledby="newsletter-title">
-        <div class="newsletter-orb" aria-hidden="true">✳</div>
-        <div>
-          <span class="eyebrow">خبرنامه نمایشی</span>
-          <h2 id="newsletter-title">یک قدم جلوتر از آینده</h2>
-          <p>این نسخه نمایشی، ایمیل شما را ارسال یا ذخیره نمی‌کند.</p>
-        </div>
-        <form id="newsletter-form" class="newsletter-form">
-          <label class="sr-only" for="newsletter-email">ایمیل شما</label>
-          <input
-            id="newsletter-email"
-            type="email"
-            placeholder="ایمیل شما"
-            required
-          />
-          <button class="button button-primary" type="submit">
+</div>
+<div aria-hidden="true" class="relative aspect-square w-[min(330px,100%)] justify-self-center lg-down:w-[285px] sm-down:absolute sm-down:-right-[125px] sm-down:bottom-2 sm-down:w-[230px] sm-down:opacity-20" data-ui="hero-art">
+<div class="absolute left-1/2 top-1/2 size-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[color-mix(in_srgb,var(--hero-accent-soft)_24%,transparent)] before:absolute before:left-[16%] before:top-[15%] before:size-1 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-hero-accent before:content-['']" data-ui="radar-orbit orbit-one"></div>
+<div class="absolute left-1/2 top-1/2 size-[63%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[color-mix(in_srgb,var(--hero-accent-soft)_24%,transparent)] before:absolute before:left-[16%] before:top-[15%] before:size-1 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-hero-accent before:content-['']" data-ui="radar-orbit orbit-two"></div>
+<div class="absolute left-1/2 top-1/2 grid size-[74px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[color-mix(in_srgb,var(--hero-accent)_55%,transparent)] bg-hero-core text-[28px] font-[750] text-hero-core-text" data-ui="radar-core"><span>AI</span><i class="absolute left-1/2 top-1/2 h-[118px] w-px origin-top rotate-[43deg] bg-[image:linear-gradient(transparent,var(--hero-accent))]"></i></div>
+<span class="absolute rounded-[30px] border border-[color-mix(in_srgb,var(--inverse-muted)_24%,transparent)] bg-hero-label px-2.5 py-1 text-xs text-inverse-subtle right-0 top-[13%]" data-ui="orbit-label label-one">یادگیری عمیق</span>
+<span class="absolute rounded-[30px] border border-[color-mix(in_srgb,var(--inverse-muted)_24%,transparent)] bg-hero-label px-2.5 py-1 text-xs text-inverse-subtle -right-[3%] bottom-[20%]" data-ui="orbit-label label-two">مدل‌های زبانی</span>
+<span class="absolute rounded-[30px] border border-[color-mix(in_srgb,var(--inverse-muted)_24%,transparent)] bg-hero-label px-2.5 py-1 text-xs text-inverse-subtle bottom-[12%] left-[8%]" data-ui="orbit-label label-three">رباتیک</span>
+</div>
+<div class="absolute inset-x-[58px] bottom-[21px] flex items-center gap-3.5 text-xs text-inverse-muted sm-down:inset-x-[23px] sm-down:gap-2 sm-down:text-[10px]" data-ui="hero-bottom">
+<span>پایش پیوسته فناوری</span><span class="h-px w-10 bg-hero-line sm-down:w-5" data-ui="hero-line"></span><span>روایت فارسی از آینده</span>
+</div>
+</section>
+<section aria-labelledby="featured-title" class="mx-auto w-[min(var(--content-width),calc(100%-48px))] sm-down:w-[min(calc(100%-30px),500px)] pt-[68px] sm-down:pt-[49px]" data-ui="wrap featured-section">
+<div class="mb-[21px] flex items-center justify-between gap-[18px]" data-ui="section-heading">
+<div>
+<span class="inline-flex items-center gap-2 text-xs font-[750] tracking-[.02em] text-cyan-text" data-ui="eyebrow">انتخاب سردبیر</span>
+<h2 class="mt-1 text-xl font-bold leading-normal tracking-tight text-ink sm-down:text-[21px]" id="featured-title">روی رادار ما</h2>
+</div>
+</div>
+<div class="grid grid-cols-[1.1fr_.9fr] grid-rows-[repeat(3,minmax(190px,auto))] gap-4 lg-up:grid-rows-[repeat(3,200px)] lg-down:grid-cols-2 lg-down:grid-rows-[auto] sm-down:grid-cols-1 sm-down:gap-3" data-ui="featured-grid" id="featured-news"></div>
+</section>
+<section aria-labelledby="latest-title" class="mx-auto w-[min(var(--content-width),calc(100%-48px))] sm-down:w-[min(calc(100%-30px),500px)] pt-[68px] sm-down:pt-[49px]" data-ui="wrap latest-section" id="latest">
+<div class="mb-[21px] flex items-center justify-between gap-[18px]" data-ui="section-heading">
+<div>
+<span class="inline-flex items-center gap-2 text-xs font-[750] tracking-[.02em] text-cyan-text" data-ui="eyebrow">تازه از دنیای فناوری</span>
+<h2 class="mt-1 text-xl font-bold leading-normal tracking-tight text-ink sm-down:text-[21px]" id="latest-title">آخرین خبرها</h2>
+</div>
+<div class="ms-auto flex items-center gap-3.5 text-left sm-down:flex-wrap sm-down:justify-end sm-down:gap-x-2.5 sm-down:gap-y-1.5" data-ui="latest-heading-actions">
+<a class="group inline-flex items-center gap-1.5 text-sm font-[650] text-primary" data-ui="text-link" href="news.html">همه خبرها <span aria-hidden="true" class="inline-block transition-transform duration-200 ease-in-out group-hover:-translate-x-1 group-focus-visible:-translate-x-1" data-ui="link-arrow">←</span></a>
+</div>
+</div>
+<form class="mb-5 grid grid-cols-[minmax(0,220px)_minmax(0,160px)_minmax(0,260px)] justify-start gap-2.5 lg-down:grid-cols-[minmax(0,220px)_minmax(0,150px)_minmax(0,250px)] sm-down:grid-cols-2 sm-down:gap-2" data-ui="filter-bar" id="news-filters" role="search">
+<label class="flex min-h-12 w-full min-w-0 cursor-pointer items-center gap-[9px] rounded-ui-sm bg-surface px-3 text-sm text-ink outline-0 focus-within:shadow-focus sm-down:col-start-1 sm-down:row-start-1" data-ui="select-field category-field"><span class="sr-only" data-ui="sr-only">دسته‌بندی</span>
+<select class="w-full min-w-0 border-0 bg-transparent text-sm text-ink outline-0 placeholder:text-ink-muted cursor-pointer" id="category-filter">
+<option value="all">همه دسته‌ها</option>
+</select>
+</label>
+<label class="flex min-h-12 w-full min-w-0 cursor-pointer items-center gap-[9px] rounded-ui-sm bg-surface px-3 text-sm text-ink outline-0 focus-within:shadow-focus sm-down:col-start-2 sm-down:row-start-1" data-ui="select-field sort-field"><span class="sr-only" data-ui="sr-only">مرتب‌سازی</span>
+<select class="w-full min-w-0 border-0 bg-transparent text-sm text-ink outline-0 placeholder:text-ink-muted cursor-pointer" id="sort-order">
+<option value="newest">جدیدترین</option>
+<option value="oldest">قدیمی‌ترین</option>
+</select>
+</label>
+<label class="flex min-h-12 w-full min-w-0 items-center gap-[9px] rounded-ui-sm bg-surface px-3 text-sm text-ink-muted focus-within:shadow-focus sm-down:col-span-full sm-down:row-start-2" data-ui="search-field">
+<span class="sr-only" data-ui="sr-only">جست‌وجو در خبرها</span>
+<span aria-hidden="true" class="text-[23px] text-ink-muted" data-ui="search-icon">⌕</span>
+<input autocomplete="off" class="w-full min-w-0 border-0 bg-transparent text-sm text-ink outline-0 placeholder:text-ink-muted" id="news-search" placeholder="جست‌وجو در خبرها" type="search"/>
+</label>
+</form>
+<div class="grid grid-cols-4 gap-4 focus:outline-none lg-down:grid-cols-2 sm-down:grid-cols-1 sm-down:gap-[13px]" data-ui="news-grid" id="latest-news" tabindex="-1"></div>
+</section>
+<section class="mt-[65px] pb-12 pt-[42px] sm-down:mt-11 sm-down:py-[34px]" data-ui="category-band" id="categories">
+<div class="mx-auto w-[min(var(--content-width),calc(100%-48px))] sm-down:w-[min(calc(100%-30px),500px)]" data-ui="wrap">
+<div class="mb-[21px] flex items-center justify-between gap-[18px]" data-ui="section-heading">
+<div>
+<span class="inline-flex items-center gap-2 text-xs font-[750] tracking-[.02em] text-cyan-text" data-ui="eyebrow">از کجا شروع کنیم؟</span>
+<h2 class="mt-1 text-xl font-bold leading-normal tracking-tight text-ink sm-down:text-[21px]">موضوعات روی رادار</h2>
+</div>
+</div>
+<div class="grid grid-cols-5 gap-2.5 lg-down:grid-cols-3 sm-down:grid-cols-1" data-ui="category-list" id="category-list"></div>
+</div>
+</section>
+<section aria-labelledby="popular-title" class="mx-auto w-[min(var(--content-width),calc(100%-48px))] sm-down:w-[min(calc(100%-30px),500px)] pb-[62px] pt-[68px] sm-down:pb-[45px] sm-down:pt-[49px]" data-ui="wrap popular-section">
+<div class="mb-[21px] flex items-center justify-between gap-[18px]" data-ui="section-heading">
+<div>
+<span class="inline-flex items-center gap-2 text-xs font-[750] tracking-[.02em] text-cyan-text" data-ui="eyebrow">بیشتر خوانده‌شده‌ها</span>
+<h2 class="mt-1 text-xl font-bold leading-normal tracking-tight text-ink sm-down:text-[21px]" id="popular-title">پربازدیدترین خبرها</h2>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-3.5 lg-down:grid-cols-2 sm-down:grid-cols-1" data-ui="popular-list" id="popular-news"></div>
+</section>
+<section aria-labelledby="newsletter-title" class="mb-[68px] grid min-h-[166px] grid-cols-[66px_1fr_auto] items-center gap-5 rounded-ui-lg border border-hero-border bg-navy px-8 py-7 text-[13px] text-inverse-muted lg-down:grid-cols-[56px_1fr] sm-down:mb-[45px] sm-down:grid-cols-[44px_1fr] sm-down:gap-[11px] sm-down:px-4 sm-down:py-[19px] mx-auto w-[min(var(--content-width),calc(100%-48px))] sm-down:w-[min(calc(100%-30px),500px)]" data-ui="newsletter wrap">
+<div aria-hidden="true" class="grid size-14 place-items-center rounded-2xl border border-[color-mix(in_srgb,var(--hero-accent)_40%,transparent)] bg-[color-mix(in_srgb,var(--hero-accent)_8%,transparent)] text-[28px] text-hero-accent sm-down:size-[42px] sm-down:rounded-xl sm-down:text-[22px]" data-ui="newsletter-orb">✳</div>
+<div>
+<span class="inline-flex items-center gap-2 text-xs font-[750] tracking-[.02em] text-hero-accent-soft" data-ui="eyebrow">خبرنامه نمایشی</span>
+<h2 class="text-xl font-bold leading-normal text-inverse-text sm-down:text-lg" id="newsletter-title">یک قدم جلوتر از آینده</h2>
+<p class="text-[13px] text-inverse-muted">این نسخه نمایشی، ایمیل شما را ارسال یا ذخیره نمی‌کند.</p>
+</div>
+<form class="flex gap-2 lg-down:col-start-2 sm-down:col-span-full sm-down:flex-col" data-ui="newsletter-form" id="newsletter-form">
+<label class="sr-only" data-ui="sr-only" for="newsletter-email">ایمیل شما</label>
+<input class="min-h-11 w-[205px] rounded-ui-sm border border-[color-mix(in_srgb,var(--inverse-muted)_35%,transparent)] bg-white/[0.07] px-3 text-sm text-inverse-text outline-none placeholder:text-inverse-muted focus:border-hero-accent focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--hero-accent)_18%,transparent)] sm-down:w-full" id="newsletter-email" placeholder="ایمیل شما" required="" type="email"/>
+<button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 bg-btn-primary text-btn-primary-text hover:bg-primary-hover" data-ui="button button-primary" type="submit">
             عضویت نمایشی
           </button>
-        </form>
-      </section>
-    </main>
-    <footer id="site-footer"></footer>
-    <div
-      id="toast-region"
-      class="toast-region"
-      aria-live="polite"
-      aria-atomic="true"
-    ></div>
-  </body>
+</form>
+</section>
+</main>
+<footer class="bg-navy text-inverse-muted" id="site-footer"></footer>
+<div aria-atomic="true" aria-live="polite" class="fixed bottom-5 right-5 z-50 grid gap-2 sm-down:bottom-3 sm-down:left-3 sm-down:right-3" data-ui="toast-region" id="toast-region"></div>
+</body>
 </html>

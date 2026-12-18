@@ -4,6 +4,15 @@ import { promisify } from "node:util";
 const scrypt = promisify(scryptCallback);
 const SCRYPT_OPTIONS = { N: 16384, r: 8, p: 1 };
 
+export const STAFF_PASSWORD_MIN_LENGTH = 8;
+export const STAFF_PASSWORD_MAX_LENGTH = 200;
+
+export function isValidStaffPassword(password) {
+  return typeof password === "string"
+    && password.length >= STAFF_PASSWORD_MIN_LENGTH
+    && password.length <= STAFF_PASSWORD_MAX_LENGTH;
+}
+
 export async function hashPassword(password) {
   const salt = randomBytes(16).toString("hex");
   const key = await scrypt(password, salt, 32, SCRYPT_OPTIONS);

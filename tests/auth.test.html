@@ -4,17 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>آزمون‌های حساب کاربری AI Radar</title>
-  <style>
-    body { font-family: sans-serif; max-width: 760px; margin: 3rem auto; padding: 0 1rem; }
-    li { margin-block: .5rem; }
-    .pass { color: #16794b; }
-    .fail { color: #b42318; }
-  </style>
+  <link rel="stylesheet" href="../tailwind.css">
 </head>
-<body>
-  <h1>آزمون‌های حساب کاربری</h1>
-  <p id="summary" aria-live="polite">در حال اجرا…</p>
-  <ol id="results"></ol>
+<body class="mx-auto my-12 max-w-3xl px-4 font-sans">
+  <h1 class="text-2xl font-bold">آزمون‌های حساب کاربری</h1>
+  <p id="summary" class="my-4" aria-live="polite">در حال اجرا…</p>
+  <ol id="results" class="space-y-2"></ol>
   <script type="module">
     // همهٔ آزمون‌ها روی یک storage ساختگی در حافظه اجرا می‌شوند؛ به داده‌های واقعی مرورگر دست نمی‌زنند.
     import { createAuthStore, validateRegistration, normalizeEmail, USERS_KEY, SESSION_KEY, MAX_FAILED_ATTEMPTS, LOCK_MS } from "../js/auth-store.js";
@@ -28,8 +23,8 @@
     async function rejects(promise) { try { await promise; return false; } catch { return true; } }
     async function test(name, fn) {
       const item = document.createElement("li");
-      try { await fn(); item.textContent = `موفق: ${name}`; item.className = "pass"; passed += 1; }
-      catch (error) { item.textContent = `ناموفق: ${name} — ${error.message}`; item.className = "fail"; failed += 1; }
+      try { await fn(); item.textContent = `موفق: ${name}`; item.className = "text-green-700"; passed += 1; }
+      catch (error) { item.textContent = `ناموفق: ${name} — ${error.message}`; item.className = "text-red-700"; failed += 1; }
       results.append(item);
     }
     const good = { name: "علی", email: "Ali@Example.com ", password: "pass1234word", confirmation: "pass1234word" };
@@ -106,7 +101,7 @@
     });
 
     document.querySelector("#summary").textContent = `${passed} موفق، ${failed} ناموفق`;
-    document.querySelector("#summary").className = failed ? "fail" : "pass";
+    document.querySelector("#summary").className = failed ? "text-red-700" : "text-green-700";
   </script>
 </body>
 </html>

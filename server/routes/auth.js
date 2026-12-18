@@ -1,7 +1,6 @@
-import { verifyPassword, newSessionToken } from "../utils/passwords.js";
+import { verifyPassword, newSessionToken, hashSessionToken, isValidStaffPassword } from "../utils/passwords.js";
 import { asyncRoute, httpError } from "../utils/http-errors.js";
 import { clearSessionCookie, issueCsrfCookie, requireCsrf, requireUser, setSessionCookie, readCookie, SESSION_COOKIE } from "../middleware/auth.js";
-import { hashSessionToken } from "../utils/passwords.js";
 
 function publicUser(user) {
   return { email: user.email, role: user.role, displayName: user.displayName || user.display_name || "" };
@@ -18,7 +17,10 @@ export function authRoutes(router) {
   router.post("/login", asyncRoute(async (req, res) => {
     const email = String(req.body?.email || "").trim().toLowerCase();
     const password = String(req.body?.password || "");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || password.length < 8 || password.length > 200) {
+    if (!isValidStaffPassword(password)) {
+      throw httpError(400, "گذرواژه باید بین ۸ تا ۲۰۰ نویسه باشد.");
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       throw httpError(401, "ایمیل یا گذرواژه نادرست است.");
     }
     const user = req.app.locals.db.prepare("SELECT id, email, password_hash, display_name, role_id FROM users WHERE email = ?").get(email);
