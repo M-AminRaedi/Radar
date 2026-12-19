@@ -42,7 +42,7 @@ function element(tag, className, text, markers = "") {
 function makeNavigationIcon(name) {
   const namespace = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(namespace, "svg");
-  svg.setAttribute("class", "[@media(max-width:640px)]:[width:23px] [@media(max-width:640px)]:[height:23px] [@media(max-width:640px)]:[fill:none] [@media(max-width:640px)]:[stroke:currentColor] [@media(max-width:640px)]:[stroke-width:1.75] [@media(max-width:640px)]:[stroke-linecap:round] [@media(max-width:640px)]:[stroke-linejoin:round]"); svg.dataset.ui = "nav-svg";
+  svg.setAttribute("class", "sm-down:[width:23px] sm-down:[height:23px] sm-down:[fill:none] sm-down:[stroke:currentColor] sm-down:[stroke-width:1.75] sm-down:[stroke-linecap:round] sm-down:[stroke-linejoin:round]"); svg.dataset.ui = "nav-svg";
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("focusable", "false");
@@ -66,6 +66,35 @@ function makeNavigationIcon(name) {
       ["circle", { cx: "12", cy: "8", r: "3.5" }],
       ["path", { d: "M5 21c.3-4 2.8-6 7-6s6.7 2 7 6" }]
     ]
+  };
+  shapes[name].forEach(([tag, attributes]) => {
+    const shape = document.createElementNS(namespace, tag);
+    Object.entries(attributes).forEach(([key, value]) => shape.setAttribute(key, value));
+    svg.append(shape);
+  });
+  return svg;
+}
+
+function makeActionIcon(name) {
+  const namespace = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(namespace, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "18");
+  svg.setAttribute("height", "18");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.8");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  const shapes = {
+    save: [["path", { d: "M6 3.75h12a1.5 1.5 0 0 1 1.5 1.5v15L12 16l-7.5 4v-15A1.5 1.5 0 0 1 6 3.75Z" }]],
+    share: [["circle", { cx: "18", cy: "5", r: "2.5" }], ["circle", { cx: "6", cy: "12", r: "2.5" }], ["circle", { cx: "18", cy: "19", r: "2.5" }], ["path", { d: "m8.2 10.8 7.6-4.5m-7.6 6.9 7.6 4.5" }]],
+    back: [["path", { d: "M5 12h14m-7-7 7 7-7 7" }]],
+    link: [["path", { d: "M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.6 1.6" }], ["path", { d: "M14 10.5a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 19.2l1.6-1.6" }]],
+    source: [["path", { d: "M14 4h6v6m-9 5 9-9" }], ["path", { d: "M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" }]],
+    related: [["rect", { x: "4", y: "4", width: "16", height: "16", rx: "2" }], ["path", { d: "M8 8h8M8 12h8M8 16h5" }]]
   };
   shapes[name].forEach(([tag, attributes]) => {
     const shape = document.createElementNS(namespace, tag);
@@ -113,8 +142,8 @@ function buildHeader() {
   addSkipLink();
   const header = document.querySelector("#site-header");
   if (!header) return;
-  const shell = element("div", "[min-height:58px] [display:flex] [align-items:center] [justify-content:space-between] [gap:24px] [@media(max-width:900px)]:[gap:16px] [@media(max-width:800px)]:[min-height:70px] [@media(max-width:800px)]:[flex-wrap:wrap] [@media(max-width:800px)]:[justify-content:flex-start] [@media(max-width:800px)]:[gap:0_12px] [@media(max-width:800px)]:[padding-block:10px] [@media(max-width:640px)]:[min-height:64px] [width:100%] [padding-inline:22px] [@media(max-width:480px)]:[min-height:52px] [@media(max-width:480px)]:[padding-inline:12px] [width:min(var(--content-width),_calc(100%_-_48px))] [margin-inline:auto] [@media(max-width:640px)]:[width:min(calc(100%_-_30px),_500px)]", undefined, "header-inner wrap");
-  const brand = element("a", "[display:inline-flex] [align-items:center] [gap:11px] [flex:0_0_auto] [font-weight:800] [@media(max-width:800px)]:[order:2]", undefined, "brand");
+  const shell = element("div", "[min-height:58px] [display:flex] [align-items:center] [justify-content:space-between] [gap:24px] [@media(max-width:900px)]:[gap:16px] [@media(max-width:800px)]:[min-height:70px] [@media(max-width:640px)]:[min-height:64px] [width:100%] [padding-inline:22px] [@media(max-width:480px)]:[min-height:52px] [@media(max-width:480px)]:[padding-inline:12px] [width:min(var(--content-width),_calc(100%_-_48px))] [margin-inline:auto] [@media(max-width:640px)]:[width:min(calc(100%_-_30px),_500px)]", undefined, "header-inner wrap");
+  const brand = element("a", "[display:inline-flex] [align-items:center] [gap:11px] [flex:0_0_auto] [font-weight:800]", undefined, "brand");
   brand.href = "index.html";
   brand.setAttribute("aria-label", "AI Radar، صفحه اصلی");
   const logo = element("span", "[width:34px] [height:34px] [display:grid] [place-items:center] [border:1px_solid_color-mix(in_srgb,_var(--cyan)_32%,_transparent)] [border-radius:9px] [color:var(--hero-core-text)] [background:var(--navy)] [font-size:14px] [letter-spacing:-.08em] [@media(max-width:640px)]:[width:38px] [@media(max-width:640px)]:[height:38px] [@media(max-width:480px)]:[width:30px] [@media(max-width:480px)]:[height:30px]", "AI", "brand-mark");
@@ -123,7 +152,7 @@ function buildHeader() {
   const settings = activeSiteSettings();
   brandName.append(element("strong", "", settings.title), element("small", "", "رادار هوش مصنوعی"));
   brand.append(brandName);
-  const nav = element("nav", "[display:flex] [flex:1] [align-items:center] [justify-content:center] [gap:22px] [@media(max-width:900px)]:[gap:13px] [@media(max-width:800px)]:[order:3] [@media(max-width:800px)]:[flex:0_0_100%] [@media(max-width:800px)]:[justify-content:flex-start] [@media(max-width:800px)]:[overflow-x:auto] [@media(max-width:800px)]:[gap:7px] [@media(max-width:800px)]:[padding:5px_2px_7px] [@media(max-width:800px)]:[scrollbar-width:thin] [@media(max-width:640px)]:[position:fixed] [@media(max-width:640px)]:[z-index:50] [@media(max-width:640px)]:[bottom:calc(12px_+_env(safe-area-inset-bottom))] [@media(max-width:640px)]:[left:50%] [@media(max-width:640px)]:[width:min(calc(100%_-_24px),_440px)] [@media(max-width:640px)]:[min-height:64px] [@media(max-width:640px)]:[display:flex] [@media(max-width:640px)]:[flex:initial] [@media(max-width:640px)]:[align-items:center] [@media(max-width:640px)]:[justify-content:space-between] [@media(max-width:640px)]:[gap:4px] [@media(max-width:640px)]:[overflow:visible] [@media(max-width:640px)]:[padding:6px] [@media(max-width:640px)]:[border:1px_solid_var(--border)] [@media(max-width:640px)]:[border-radius:20px] [@media(max-width:640px)]:[background:var(--surface)] [@media(max-width:640px)]:[box-shadow:var(--shadow-sm)] [@media(max-width:640px)]:[backdrop-filter:blur(14px)] [@media(max-width:640px)]:[transform:translateX(-50%)]", undefined, "navTopBar");
+  const nav = element("nav", "[display:flex] [flex:1] [min-width:0] [align-items:center] [justify-content:center] [gap:22px] [@media(max-width:900px)]:[gap:13px] [@media(max-width:800px)]:[justify-content:space-between] [@media(max-width:800px)]:[overflow-x:auto] [@media(max-width:800px)]:[gap:4px] [@media(max-width:800px)]:[padding:6px] [@media(max-width:800px)]:[scrollbar-width:thin] sm-down:[position:fixed] sm-down:[z-index:50] sm-down:[bottom:calc(12px_+_env(safe-area-inset-bottom))] sm-down:[left:50%] sm-down:[width:min(calc(100%_-_24px),_440px)] sm-down:[min-height:64px] sm-down:[display:flex] sm-down:[flex:initial] sm-down:[align-items:center] sm-down:[justify-content:space-between] sm-down:[gap:4px] sm-down:[overflow-x:auto] sm-down:[padding:6px] sm-down:[border:1px_solid_var(--border)] sm-down:[border-radius:20px] sm-down:[background:var(--surface)] sm-down:[box-shadow:var(--shadow-sm)] sm-down:[backdrop-filter:blur(14px)] sm-down:[transform:translateX(-50%)]", undefined, "navTopBar");
   nav.id = "site-navigation";
   nav.setAttribute("aria-label", "منوی اصلی");
   const currentUser = authStore.getSessionUser();
@@ -144,21 +173,21 @@ function buildHeader() {
   }
   for (const item of links) {
     const active = item.active === true;
-    const linkClasses = "[position:relative] [min-height:44px] [display:inline-flex] [align-items:center] [padding:0] [border:0] [background:transparent] [font-size:14px] [font-family:inherit] [cursor:pointer] [transition:color_.18s_ease] hover:text-primary [@media(max-width:800px)]:[min-height:40px] [@media(max-width:800px)]:[flex:0_0_auto] [@media(max-width:800px)]:[padding-inline:10px] [@media(max-width:800px)]:[border-radius:8px] [@media(max-width:800px)]:[white-space:nowrap] [@media(max-width:800px)]:hover:[background:var(--surface-secondary)] [@media(max-width:640px)]:[min-width:42px] [@media(max-width:640px)]:[min-height:50px] [@media(max-width:640px)]:[display:flex] [@media(max-width:640px)]:[flex:1_1_0] [@media(max-width:640px)]:[flex-direction:row] [@media(max-width:640px)]:[justify-content:center] [@media(max-width:640px)]:[gap:0] [@media(max-width:640px)]:[padding:4px_2px] [@media(max-width:640px)]:[border-radius:14px] [@media(max-width:640px)]:[white-space:nowrap]";
+    const linkClasses = "[position:relative] [min-height:44px] [display:inline-flex] [align-items:center] [padding:0] [border:0] [background:transparent] [font-size:14px] [font-family:inherit] [cursor:pointer] [transition:color_.18s_ease] hover:text-primary [@media(max-width:800px)]:[min-height:50px] [@media(max-width:800px)]:[padding:4px_2px] [@media(max-width:800px)]:[border-radius:14px] [@media(max-width:800px)]:[white-space:nowrap] [@media(max-width:800px)]:hover:[background:var(--surface-secondary)] sm-down:[min-width:42px] sm-down:[min-height:50px] sm-down:[display:flex] sm-down:[flex:1_1_0] sm-down:[flex-direction:column] sm-down:[justify-content:center] sm-down:[gap:2px] sm-down:[padding:4px_2px] sm-down:[border-radius:14px] sm-down:[white-space:nowrap]";
     const linkStateClasses = active
-      ? "text-primary font-bold [@media(max-width:640px)]:[background:color-mix(in_srgb,_var(--primary)_12%,_var(--surface))]"
+      ? "text-primary font-bold sm-down:[background:color-mix(in_srgb,_var(--primary)_12%,_var(--surface))]"
       : "text-ink-soft font-[550]";
     const link = element("a", `${linkClasses} ${linkStateClasses}`, undefined, "nav-link");
     link.href = item.href;
     link.setAttribute("aria-label", item.label);
-    const iconElement = element("span", "[display:none] [@media(max-width:640px)]:[width:25px] [@media(max-width:640px)]:[height:25px] [@media(max-width:640px)]:[flex:0_0_auto] [@media(max-width:640px)]:[display:grid] [@media(max-width:640px)]:[place-items:center] [@media(max-width:640px)]:[border-radius:7px] [@media(max-width:640px)]:[color:var(--button-primary-text)] [@media(max-width:640px)]:[line-height:1] [@media(max-width:640px)]:[background:var(--primary)]", undefined, "nav-icon");
+    const iconElement = element("span", "[display:none] sm-down:[width:25px] sm-down:[height:25px] sm-down:[flex:0_0_auto] sm-down:[display:grid] sm-down:[place-items:center] sm-down:[border-radius:7px] sm-down:[color:var(--button-primary-text)] sm-down:[line-height:1] sm-down:[background:var(--primary)]", undefined, "nav-icon");
     iconElement.setAttribute("aria-hidden", "true");
     iconElement.append(makeNavigationIcon(item.icon));
-    link.append(iconElement, element("span", "[@media(max-width:640px)]:[display:none]", item.label, "nav-label"), element("span", "[display:none] [@media(max-width:640px)]:[display:block] [@media(max-width:640px)]:[max-width:100%] [@media(max-width:640px)]:[overflow:hidden] [@media(max-width:640px)]:[font-size:11px] [@media(max-width:640px)]:[text-overflow:ellipsis]", item.mobileLabel, "nav-mobile-label"));
+    link.append(iconElement, element("span", "sm-down:[display:none]", item.label, "nav-label"), element("span", "[display:none] sm-down:[display:block] sm-down:[max-width:100%] sm-down:[overflow:hidden] sm-down:[font-size:11px] sm-down:[text-overflow:ellipsis]", item.mobileLabel, "nav-mobile-label"));
     if (active) link.setAttribute("aria-current", "page");
     nav.append(link);
   }
-  const theme = element("button", "[--theme-track-width:48px] [--theme-thumb-size:24px] [min-height:38px] [display:inline-flex] [align-items:center] [gap:8px] [padding:4px_7px] [border:1px_solid_transparent] [border-radius:24px] [color:var(--text-secondary)] [background:transparent] [font-size:13px] hover:[border-color:var(--border)] hover:[background:var(--surface)] [@media(max-width:800px)]:[order:1] [@media(max-width:640px)]:[--theme-track-width:44px] [@media(max-width:640px)]:[--theme-thumb-size:22px] [@media(max-width:640px)]:[min-height:40px] [@media(max-width:640px)]:[gap:5px] [@media(max-width:640px)]:[padding-inline:5px] [@media(max-width:640px)]:[font-size:12px] [@media(max-width:480px)]:[min-height:34px]", undefined, "theme-toggle");
+  const theme = element("button", "[--theme-track-width:48px] [--theme-thumb-size:24px] [min-height:38px] [display:inline-flex] [align-items:center] [gap:8px] [padding:4px_7px] [border:1px_solid_transparent] [border-radius:24px] [color:var(--text-secondary)] [background:transparent] [font-size:13px] hover:[border-color:var(--border)] hover:[background:var(--surface)] sm-down:[--theme-track-width:44px] sm-down:[--theme-thumb-size:22px] sm-down:[min-height:40px] sm-down:[gap:5px] sm-down:[padding-inline:5px] sm-down:[font-size:12px] [@media(max-width:480px)]:[min-height:34px]", undefined, "theme-toggle");
   theme.type = "button";
   theme.setAttribute("role", "switch");
   theme.setAttribute("aria-label", "تم تاریک");
@@ -253,18 +282,28 @@ function makeImage(article, className = "[width:100%] [height:100%] [border-radi
   return image;
 }
 
-function makeFavoriteButton(article, favorites = []) {
+function makeFavoriteButton(article, favorites = [], { hideOnMobile = true } = {}) {
   const saved = favorites.includes(article.id);
-  const button = element("button", saved ? "[position:static] [top:12px] [left:12px] [min-height:42px] [display:inline-flex] [align-items:center] [justify-content:center] [padding:8px_13px] [border:1px_solid_color-mix(in_srgb,_var(--white)_70%,_transparent)] [border-radius:var(--radius-sm)] [color:var(--text-primary)] [background:var(--surface)] [font-size:14px] [font-weight:650] [line-height:1] [white-space:nowrap] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[border-color:var(--surface)] hover:[color:var(--primary)] hover:[background:var(--surface-secondary)] [width:auto] [gap:8px] [border-color:var(--border)] [@media(max-width:640px)]:[display:none] [border-color:var(--surface)] [color:var(--primary)] [background:var(--surface)]" : "[position:static] [top:12px] [left:12px] [min-height:42px] [display:inline-flex] [align-items:center] [justify-content:center] [padding:8px_13px] [border:1px_solid_color-mix(in_srgb,_var(--white)_70%,_transparent)] [border-radius:var(--radius-sm)] [color:var(--text-primary)] [background:var(--surface)] [font-size:14px] [font-weight:650] [line-height:1] [white-space:nowrap] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[border-color:var(--surface)] hover:[color:var(--primary)] hover:[background:var(--surface-secondary)] [width:auto] [gap:8px] [border-color:var(--border)] [@media(max-width:640px)]:[display:none]", saved ? "ذخیره‌شده" : "ذخیره", "favorite-button is-saved");
+  const mobileVisibility = hideOnMobile ? "[@media(max-width:640px)]:[display:none]" : "";
+  const iconOnly = !hideOnMobile;
+  const buttonClasses = iconOnly
+    ? "[width:42px] [height:42px] [display:inline-flex] [align-items:center] [justify-content:center] [padding:0] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [color:var(--text-secondary)] [background:transparent] [transition:color_.16s_ease,_background-color_.16s_ease] hover:[color:var(--primary)] hover:[background:var(--surface-secondary)] focus-visible:[outline:2px_solid_var(--primary)] focus-visible:[outline-offset:2px]"
+    : "[position:static] [top:12px] [left:12px] [min-height:42px] [display:inline-flex] [align-items:center] [justify-content:center] [padding:8px_13px] [border:1px_solid_color-mix(in_srgb,_var(--white)_70%,_transparent)] [border-radius:var(--radius-sm)] [color:var(--text-primary)] [background:var(--surface)] [font-size:14px] [font-weight:650] [line-height:1] [white-space:nowrap] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[border-color:var(--surface)] hover:[color:var(--primary)] hover:[background:var(--surface-secondary)] [width:auto] [gap:8px] [border-color:var(--border)]";
+  const savedClasses = saved ? iconOnly ? "[color:var(--primary)]" : "[border-color:var(--surface)] [color:var(--primary)] [background:var(--surface)]" : "";
+  const button = element("button", `${buttonClasses} ${savedClasses} ${mobileVisibility}`, undefined, "favorite-button is-saved");
+  button.append(makeActionIcon("save"));
   button.type = "button";
   button.setAttribute("aria-label", saved ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها");
+  button.title = saved ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها";
   button.setAttribute("aria-pressed", String(saved));
   button.addEventListener("click", () => {
     try {
       const isSaved = toggleFavorite(article.id);
-      button.textContent = isSaved ? "ذخیره‌شده" : "ذخیره";
-      toggleUtilityClass(button, "is-saved", isSaved, "[border-color:var(--surface)] [color:var(--primary)] [background:var(--surface)]");
+      toggleUtilityClass(button, "is-saved", isSaved, iconOnly
+        ? "[color:var(--primary)]"
+        : "[border-color:var(--surface)] [color:var(--primary)] [background:var(--surface)]");
       button.setAttribute("aria-label", isSaved ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها");
+      button.title = isSaved ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها";
       button.setAttribute("aria-pressed", String(isSaved));
       showToast(isSaved ? "خبر به علاقه‌مندی‌ها اضافه شد." : "خبر از علاقه‌مندی‌ها حذف شد.");
       if (page === "favorites" && !isSaved) renderFavorites();
@@ -305,7 +344,7 @@ function makeNewsStats(article, className = "[min-height:22px] [display:flex] [a
 
 function makeNewsCard(article, options = {}) {
   const cardClasses = options.related
-    ? "[min-width:0] [display:grid] [grid-template-columns:minmax(0,_1fr)] [overflow:hidden] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [transition:border-color_.18s_ease,_box-shadow_.18s_ease] hover:[border-color:var(--border)] hover:[box-shadow:var(--shadow-sm)] [cursor:default] [@media(min-width:641px)]:[grid-template-columns:264px_minmax(0,_1fr)]"
+    ? "[min-width:0] [display:grid] [grid-template-columns:minmax(0,_1fr)] [overflow:hidden] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [transition:border-color_.18s_ease,_box-shadow_.18s_ease] hover:[border-color:var(--border)] hover:[box-shadow:var(--shadow-sm)] [cursor:default] [direction:ltr] [@media(min-width:641px)]:[grid-template-columns:264px_minmax(0,_1fr)]"
     : options.compact
       ? "[min-width:0] [display:flex] [flex-direction:column] [overflow:hidden] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [transition:border-color_.18s_ease,_box-shadow_.18s_ease] hover:[border-color:var(--border)] hover:[box-shadow:var(--shadow-sm)] [cursor:default] [display:grid] [grid-template-columns:minmax(0,_1fr)] [@media(min-width:901px)]:[height:200px] [@media(min-width:901px)]:[grid-template-columns:42%_minmax(0,_1fr)] [@media(max-width:900px)]:[grid-template-columns:38%_minmax(0,_1fr)] [@media(max-width:640px)]:[grid-column:auto] [@media(max-width:640px)]:[grid-template-columns:34%_minmax(0,_1fr)] [@media(max-width:640px)]:[min-height:190px]"
       : "[min-width:0] [display:flex] [flex-direction:column] [overflow:hidden] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [transition:border-color_.18s_ease,_box-shadow_.18s_ease] hover:[border-color:var(--border)] hover:[box-shadow:var(--shadow-sm)] [cursor:default]";
@@ -324,7 +363,7 @@ function makeNewsCard(article, options = {}) {
   imageLink.append(makeImage(article));
   imageWrap.append(imageLink);
   const bodyClasses = options.related
-    ? "[display:flex] [min-width:0] [flex-direction:column] [justify-content:center] [padding:20px] [@media(max-width:640px)]:[padding:16px]"
+    ? "[display:flex] [min-width:0] [flex-direction:column] [justify-content:center] [padding:20px] [direction:rtl] [@media(max-width:640px)]:[padding:16px]"
     : "[display:flex] [flex:1] [flex-direction:column] [padding:12px] [align-self:center] [@media(min-width:901px)]:[align-self:stretch] [@media(min-width:901px)]:[justify-content:center] [@media(min-width:901px)]:[padding:8px_12px] [@media(max-width:900px)]:[align-self:stretch] [@media(max-width:900px)]:[justify-content:center] [@media(max-width:900px)]:[padding:13px] [@media(max-width:640px)]:[align-self:stretch] [@media(max-width:640px)]:[justify-content:center] [@media(max-width:640px)]:[padding:11px]";
   const body = element("div", bodyClasses, undefined, "news-card-body");
   const meta = element("div", "[display:flex] [align-items:center] [justify-content:space-between] [gap:9px] [color:var(--text-muted)] [font-size:12px]", undefined, "news-meta");
@@ -529,13 +568,15 @@ function emptyState(title, message, actionHref, actionLabel) {
 
 function renderArticle() {
   const container = document.querySelector("#article-content");
-  if (!container) return;
+  const headingContainer = document.querySelector("#article-heading");
+  if (!container || !headingContainer) return;
   container.replaceChildren();
+  headingContainer.replaceChildren();
   const id = new URLSearchParams(window.location.search).get("id");
   const article = getPublicNews(news).find((item) => item.id === id);
   if (!article) {
     document.title = `خبر پیدا نشد | ${activeSiteSettings().title}`;
-    container.append(emptyState("این خبر در دسترس نیست.", "ممکن است حذف شده باشد یا پیوند آن معتبر نباشد.", "news.html", "بازگشت به خبرها"));
+    headingContainer.append(emptyState("این خبر در دسترس نیست.", "ممکن است حذف شده باشد یا پیوند آن معتبر نباشد.", "news.html", "بازگشت به خبرها"));
     return;
   }
   if (authStore.getSessionUser()) {
@@ -548,25 +589,48 @@ function renderArticle() {
   document.title = `${article.title} | ${activeSiteSettings().title}`;
   document.querySelector('meta[name="description"]')?.setAttribute("content", article.summary);
   const favorites = getFavorites();
-  const title = element("h1", "[max-width:850px] [margin:14px_0] [font-size:clamp(26px,_3.6vw,_40px)] [line-height:1.6] [@media(max-width:640px)]:[font-size:26px]", article.title, "article-title");
-  const meta = element("div", "[display:flex] [align-items:center] [justify-content:space-between] [flex-wrap:wrap] [gap:12px_16px] [margin:16px_0] [padding:12px_14px] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)]", undefined, "article-meta");
+  const title = element("h1", "[min-width:0] [max-width:820px] [flex:0_1_auto] [margin:0] [text-align:center] [font-size:clamp(23px,_2.2vw,_30px)] [line-height:1.55] [@media(max-width:640px)]:[font-size:23px]", article.title, "article-title");
+  const titleRow = element("div", "[display:flex] [align-items:center] [justify-content:center] [gap:8px] [margin:12px_0]", undefined, "article-title-row");
+  const meta = element("div", "[display:flex] [align-items:center] [justify-content:flex-start] [flex-wrap:wrap] [gap:12px_16px] [margin:16px_0_20px] [padding:0_0_14px] [border-bottom:1px_solid_var(--border)]", undefined, "article-meta");
   const metaDetails = element("div", "[display:flex] [align-items:center] [flex-wrap:wrap] [gap:8px_14px] [color:var(--text-muted)] [font-size:13px]", undefined, "article-meta-details");
   const categoryBadge = element("span", "[max-width:100%] [display:inline-flex] [align-items:center] [overflow:hidden] [border-radius:30px] [color:var(--violet-badge-text)] [background:var(--violet-badge-bg)] [font-size:12px] [font-weight:700] [text-overflow:ellipsis] [white-space:nowrap] [padding:4px_9px]", categoryName(article.category), "category-tag");
   categoryBadge.dataset.category = article.category;
   metaDetails.append(categoryBadge);
   const date = element("time", "[white-space:nowrap]", formatDate(article.date));
   date.dateTime = article.date;
-  const source = element("span", "[display:inline-flex] [align-items:center] [border-radius:8px] [padding:4px_8px] [color:var(--text-secondary)] [background:var(--surface-secondary)] [font-size:12px]", article.isSample ? "منبع نمایشی" : `منبع: ${article.source}`);
-  metaDetails.append(date, source);
+  const sourceLabel = element("span", "[display:inline-flex] [align-items:center] [border-radius:8px] [padding:4px_8px] [color:var(--text-secondary)] [background:var(--surface-secondary)] [font-size:12px]", article.isSample ? "منبع نمایشی" : `منبع: ${article.source}`);
+  metaDetails.append(date, sourceLabel);
   const stats = makeNewsStats(article, "[display:flex] [align-items:center] [flex-wrap:wrap] [gap:12px] [margin:0] [color:var(--text-muted)] [font-size:12px] article-stats");
   meta.append(metaDetails, stats);
-  const image = makeImage(article, "[display:block] [width:100%] [height:auto] [max-height:70vh] [object-fit:contain] [border-radius:var(--radius-md)] [background:transparent]");
+  const backLink = element("a", "[width:42px] [height:42px] [display:inline-flex] [flex:0_0_auto] [align-items:center] [justify-content:center] [padding:0] [border:1px_solid_transparent] [border-radius:10px] [color:var(--text-secondary)] [background:transparent] hover:[color:var(--primary)] hover:[background:var(--surface-secondary)] focus-visible:[outline:2px_solid_var(--primary)] focus-visible:[outline-offset:2px]", undefined, "button button-outline");
+  backLink.append(makeActionIcon("back"));
+  backLink.href = "news.html";
+  backLink.setAttribute("aria-label", "بازگشت به خبرها");
+  backLink.title = "بازگشت به خبرها";
+  const shortLink = element("button", "[width:42px] [height:42px] [display:inline-flex] [align-items:center] [justify-content:center] [padding:0] [border:1px_solid_transparent] [border-radius:10px] [color:var(--text-secondary)] [background:transparent] hover:[color:var(--primary)] hover:[background:var(--surface-secondary)] focus-visible:[outline:2px_solid_var(--primary)] focus-visible:[outline-offset:2px]", undefined, "button button-outline");
+  shortLink.type = "button";
+  shortLink.append(makeActionIcon("link"));
+  shortLink.setAttribute("aria-label", "کپی پیوند مقاله");
+  shortLink.title = "کپی پیوند مقاله";
+  shortLink.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      showToast("پیوند مقاله کپی شد.");
+    } catch (error) {
+      showToast("کپی پیوند مقاله در این مرورگر انجام نشد.", "error");
+    }
+  });
+  const image = makeImage(article, "[display:block] [width:min(100%,_820px)] [height:auto] [max-height:55vh] [margin-inline:auto] [object-fit:contain] [border-radius:10px] [background:transparent]");
   image.alt = article.isSample ? `تصویر نمونه برای خبر: ${article.title}` : `تصویر خبر: ${article.title}`;
-  const summary = element("p", "[max-width:760px] [margin:20px_0] [color:var(--text-secondary)] [font-size:18px] [font-weight:650] [line-height:2] [@media(max-width:640px)]:[font-size:16px]", article.summary, "article-lead");
-  const actions = element("div", "[display:flex] [align-items:center] [flex-wrap:wrap] [gap:10px] [margin:22px_0]", undefined, "article-actions");
-  actions.append(makeFavoriteButton(article, favorites));
-  const share = element("button", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [border-color:var(--border)] [color:var(--text-primary)] [background:var(--surface)] hover:[border-color:var(--primary)] hover:[color:var(--primary)]", "اشتراک‌گذاری", "button button-outline");
+  const lead = element("section", "[max-width:820px] [margin:0_0_28px] [padding:14px_18px] [border-right:2px_solid_color-mix(in_srgb,_var(--primary)_55%,_transparent)] [border-radius:var(--radius-sm)] [background:var(--surface-secondary)]", undefined, "article-lead-card");
+  lead.append(element("p", "[margin:0] [color:var(--text-primary)] [font-size:18px] [font-weight:650] [line-height:1.9] [@media(max-width:640px)]:[font-size:16px]", article.summary, "article-lead"));
+  const actions = element("div", "[display:flex] [align-items:center] [justify-content:flex-start] [flex-wrap:wrap] [gap:8px] [margin:18px_0_12px]", undefined, "article-actions");
+  actions.append(makeFavoriteButton(article, favorites, { hideOnMobile: false }));
+  const share = element("button", "[width:42px] [height:42px] [display:inline-flex] [align-items:center] [justify-content:center] [padding:0] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [color:var(--text-secondary)] [background:transparent] [transition:color_.16s_ease,_background-color_.16s_ease] hover:[color:var(--primary)] hover:[background:var(--surface-secondary)] focus-visible:[outline:2px_solid_var(--primary)] focus-visible:[outline-offset:2px]", undefined, "button button-outline");
+  share.append(makeActionIcon("share"));
   share.type = "button";
+  share.setAttribute("aria-label", "اشتراک‌گذاری");
+  share.title = "اشتراک‌گذاری";
   share.addEventListener("click", async () => {
     const payload = { title: article.title, url: window.location.href };
     try {
@@ -580,27 +644,29 @@ function renderArticle() {
       if (error?.name !== "AbortError") showToast("اشتراک‌گذاری در این مرورگر انجام نشد.", "error");
     }
   });
-  actions.append(share);
-  const backLink = element("a", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [border-color:var(--border)] [color:var(--text-primary)] [background:var(--surface)] hover:[border-color:var(--primary)] hover:[color:var(--primary)]", "بازگشت به خبرها", "button button-outline");
-  backLink.href = "news.html";
-  actions.append(backLink);
+  actions.append(share, shortLink);
   const source = safeUrl(article.sourceUrl);
   if (source) {
-    const sourceLink = element("a", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [border-color:var(--border)] [color:var(--text-primary)] [background:var(--surface)] hover:[border-color:var(--primary)] hover:[color:var(--primary)]", "مشاهدهٔ پیوند منبع ↗", "button button-outline");
+    const sourceLink = element("a", "[width:42px] [height:42px] [display:inline-flex] [align-items:center] [justify-content:center] [padding:0] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [color:var(--text-secondary)] [background:transparent] hover:[color:var(--primary)] hover:[background:var(--surface-secondary)] focus-visible:[outline:2px_solid_var(--primary)] focus-visible:[outline-offset:2px]", undefined, "button button-outline");
+    sourceLink.append(makeActionIcon("source"));
+    sourceLink.setAttribute("aria-label", "مشاهدهٔ پیوند منبع");
+    sourceLink.title = "مشاهدهٔ پیوند منبع";
     sourceLink.href = source;
     sourceLink.target = "_blank";
     sourceLink.rel = "noopener noreferrer";
     actions.append(sourceLink);
   }
-  const content = element("div", "[max-width:760px] [color:var(--text-secondary)] [font-size:16px] [line-height:2.15] [margin:0_0_18px] [@media(max-width:640px)]:[font-size:15px]", undefined, "article-copy");
+  const content = element("div", "[max-width:820px] [color:var(--text-secondary)] [font-size:16px] [line-height:2.15] [text-align:justify] [margin:0_0_18px] [@media(max-width:640px)]:[font-size:15px]", undefined, "article-copy");
   article.content.split(/\n{2,}/).filter(Boolean).forEach((paragraph) => content.append(element("p", "", paragraph)));
   const noteText = article.isSample
     ? "توجه: این مطلب نمونه است و گزارش تأییدشده محسوب نمی‌شود."
     : article.aiGenerated
       ? "عنوان و خلاصه با کمک هوش مصنوعی و فقط از متن منبع تهیه شده‌اند. این صفحه بازنشر کامل مقاله نیست؛ متن اصلی در پیوند منبع است."
       : "این صفحه خلاصه و انتساب منبع را نشان می‌دهد، نه متن کامل مقاله. برای زمینهٔ اصلی پیوند منبع را ببینید.";
-  const note = element("aside", "[border-right:3px_solid_var(--warning)] [border-radius:var(--radius-sm)] [color:var(--text-secondary)] [background:var(--surface-secondary)] [max-width:760px] [margin-top:22px] [padding:13px_16px] [font-size:13px]", noteText, "sample-notice");
-  container.append(meta, title, image, summary, actions, content, note);
+  const note = element("aside", "[border-right:2px_solid_color-mix(in_srgb,_var(--warning)_55%,_transparent)] [border-radius:var(--radius-sm)] [color:var(--text-secondary)] [background:var(--surface-secondary)] [max-width:820px] [margin:28px_0_36px] [padding:14px_16px] [font-size:13px]", noteText, "sample-notice");
+  titleRow.append(backLink, title);
+  headingContainer.append(meta, titleRow);
+  container.append(image, actions, lead, content, note);
   if (getNewsBackend() === "sqlite") {
     fetch(`/api/public/articles/${encodeURIComponent(article.id)}/view`, { method: "POST", credentials: "same-origin" }).catch(() => {});
   }
@@ -608,18 +674,20 @@ function renderArticle() {
 }
 
 function renderRelated(article) {
-  const container = document.querySelector("#related-news");
-  if (!container) return;
-  container.replaceChildren();
-  const sameCategory = getPublicNews(news).filter((item) => item.id !== article.id && item.category === article.category);
-  const related = (article.region
-    ? [...sameCategory.filter((item) => item.region === article.region), ...sameCategory.filter((item) => item.region !== article.region)]
-    : sameCategory).slice(0, 3);
-  if (!related.length) {
-    container.append(emptyState("خبر مرتبط دیگری نداریم.", "دسته‌بندی‌های دیگر را در فهرست خبرها ببینید.", "news.html", "رفتن به خبرها"));
-    return;
+  const relatedContainer = document.querySelector("#related-news");
+  const publicNews = getPublicNews(news).filter((item) => item.id !== article.id);
+  const relatedArticles = [...publicNews].sort((a, b) => {
+    const score = (item) => Number(item.category === article.category) * 4
+      + Number(Boolean(article.region) && item.region === article.region) * 2
+      + Number(Boolean(item.featured));
+    return score(b) - score(a) || b.date.localeCompare(a.date);
+  }).slice(0, 4);
+
+  if (relatedContainer) {
+    document.querySelector("#related-icon")?.replaceChildren(makeActionIcon("related"));
+    relatedContainer.replaceChildren();
+    relatedArticles.forEach((item) => relatedContainer.append(makeNewsCard(item, { compact: true })));
   }
-  related.forEach((item) => container.append(makeNewsCard(item, { related: true })));
 }
 
 function renderFavorites() {

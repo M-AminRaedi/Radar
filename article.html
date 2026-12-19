@@ -1,3 +1,4 @@
+
 <!doctype html>
 
 <html class="scroll-smooth scroll-pt-24 font-sans" dir="rtl" lang="fa">
@@ -12,19 +13,25 @@
 </head>
 <body class="m-0 min-w-[320px] bg-page text-base leading-[1.8] text-ink sm-down:pb-[calc(94px+env(safe-area-inset-bottom))]" data-page="article">
 <header class="sticky top-0 z-20 border-b border-line bg-[color-mix(in_srgb,var(--background)_94%,transparent)] backdrop-blur-[14px] sm-down:backdrop-blur-none" id="site-header"></header>
-<main class="mx-auto w-[min(var(--content-width),calc(100%-48px))] sm-down:w-[min(calc(100%-30px),500px)] max-w-[980px] pb-[72px]" data-ui="wrap article-page">
+<main class="mx-auto w-[min(1200px,calc(100%-48px))] sm-down:w-[min(calc(100%-30px),500px)] max-w-[1200px] pb-[72px]" data-ui="wrap article-page">
 <nav aria-label="مسیر صفحه" class="my-6 flex gap-[9px] text-[13px] text-primary" data-ui="breadcrumbs"><a href="index.html">خانه</a><span aria-hidden="true">/</span><span>جزئیات خبر</span></nav>
-<div aria-live="polite" id="article-content"></div>
-<section aria-labelledby="related-title" class="border-t border-line pt-12 sm-down:pt-[35px]" data-ui="related-section">
-  <div class="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4" data-ui="section-heading">
-    <div>
-      <span class="inline-flex items-center gap-2 text-xs font-[750] tracking-[.02em] text-cyan-text" data-ui="eyebrow">ادامهٔ مطالعه</span>
-      <h2 class="mt-1 text-xl font-bold leading-normal tracking-tight text-ink sm-down:text-[21px]" id="related-title">خبرهای مرتبط</h2>
-    </div>
-    <a class="inline-flex items-center gap-2 text-sm font-[650] text-primary hover:text-primary-hover" href="news.html">همهٔ خبرها <span aria-hidden="true">←</span></a>
+<div class="grid grid-cols-1 gap-6" data-ui="article-layout">
+  <div aria-live="polite" class="min-w-0" id="article-heading"></div>
+  <div class="min-w-0" data-ui="article-column">
+    <div aria-live="polite" id="article-content"></div>
+    <section aria-labelledby="related-title" class="mt-10 border-t border-line pt-8 sm-down:mt-8 sm-down:pt-6" data-ui="related-section">
+      <div class="mb-4 flex items-center justify-start gap-2 border-b border-line pb-3" data-ui="section-heading">
+        <h2 class="text-xl font-bold leading-normal tracking-tight text-ink sm-down:text-[21px]" id="related-title">مطالب مرتبط</h2>
+        <span aria-hidden="true" class="inline-flex text-primary" id="related-icon"></span>
+      </div>
+      <div class="grid grid-cols-1 gap-4 lg-up:grid-cols-2" data-ui="news-grid" id="related-news"></div>
+      <a class="group mx-auto mt-6 flex w-fit items-center justify-center gap-1.5 text-sm font-[650] text-primary hover:text-primary-hover" href="news.html">
+        <span>مشاهدهٔ همهٔ مقاله‌ها</span>
+        <span aria-hidden="true" class="inline-block transition-transform group-hover:[transform:translateX(-4px)]">←</span>
+      </a>
+    </section>
   </div>
-  <div class="mx-auto grid w-full max-w-[840px] grid-cols-1 gap-4" data-ui="news-grid" id="related-news"></div>
-</section>
+</div>
 </main>
 <footer class="bg-navy text-inverse-muted" id="site-footer"></footer><div aria-atomic="true" aria-live="polite" class="fixed bottom-5 right-5 z-50 grid gap-2 sm-down:bottom-3 sm-down:left-3 sm-down:right-3" data-ui="toast-region" id="toast-region"></div>
 </body>
