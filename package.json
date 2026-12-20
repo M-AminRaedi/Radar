@@ -12,6 +12,7 @@
     "db:restore": "node server/scripts/db-tool.mjs restore",
     "build:css": "tailwindcss -c tailwind.config.js -i input.css -o tailwind.css --minify",
     "build": "npm run build:css",
+    "build:vercel": "npm run build && node scripts/build-vercel.mjs",
     "watch": "tailwindcss -c tailwind.config.js -i input.css -o tailwind.css --watch"
   },
   "devDependencies": {

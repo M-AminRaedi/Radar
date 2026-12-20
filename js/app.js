@@ -344,18 +344,18 @@ function makeNewsStats(article, className = "[min-height:22px] [display:flex] [a
 
 function makeNewsCard(article, options = {}) {
   const cardClasses = options.related
-    ? "[min-width:0] [display:grid] [grid-template-columns:minmax(0,_1fr)] [overflow:hidden] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [transition:border-color_.18s_ease,_box-shadow_.18s_ease] hover:[border-color:var(--border)] hover:[box-shadow:var(--shadow-sm)] [cursor:default] [direction:ltr] [@media(min-width:641px)]:[grid-template-columns:264px_minmax(0,_1fr)]"
+    ? "[min-width:0] [height:100%] [display:grid] [grid-template-columns:minmax(0,_1fr)] [overflow:hidden] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [transition:border-color_.18s_ease,_box-shadow_.18s_ease] hover:[border-color:var(--border)] hover:[box-shadow:var(--shadow-sm)] [cursor:default] [direction:ltr] [@media(min-width:641px)]:[grid-template-columns:38%_minmax(0,_1fr)]"
     : options.compact
-      ? "[min-width:0] [display:flex] [flex-direction:column] [overflow:hidden] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [transition:border-color_.18s_ease,_box-shadow_.18s_ease] hover:[border-color:var(--border)] hover:[box-shadow:var(--shadow-sm)] [cursor:default] [display:grid] [grid-template-columns:minmax(0,_1fr)] [@media(min-width:901px)]:[height:200px] [@media(min-width:901px)]:[grid-template-columns:42%_minmax(0,_1fr)] [@media(max-width:900px)]:[grid-template-columns:38%_minmax(0,_1fr)] [@media(max-width:640px)]:[grid-column:auto] [@media(max-width:640px)]:[grid-template-columns:34%_minmax(0,_1fr)] [@media(max-width:640px)]:[min-height:190px]"
-      : "[min-width:0] [display:flex] [flex-direction:column] [overflow:hidden] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [transition:border-color_.18s_ease,_box-shadow_.18s_ease] hover:[border-color:var(--border)] hover:[box-shadow:var(--shadow-sm)] [cursor:default]";
+      ? "[min-width:0] [height:100%] [display:grid] [grid-template-columns:minmax(0,_1fr)] [overflow:hidden] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [transition:border-color_.18s_ease,_box-shadow_.18s_ease] hover:[border-color:var(--border)] hover:[box-shadow:var(--shadow-sm)] [cursor:default] [@media(min-width:641px)]:[min-height:200px] [@media(min-width:901px)]:[height:200px] [@media(min-width:641px)]:[grid-template-columns:38%_minmax(0,_1fr)]"
+      : "[min-width:0] [height:100%] [display:flex] [flex-direction:column] [overflow:hidden] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [transition:border-color_.18s_ease,_box-shadow_.18s_ease] hover:[border-color:var(--border)] hover:[box-shadow:var(--shadow-sm)] [cursor:default]";
   const card = element("article", cardClasses, undefined, "news-card news-card-compact");
   const imageWrapClasses = options.featuredMain
     ? "[position:relative] [width:100%] [aspect-ratio:3/2] [flex:none] [overflow:hidden] [border-radius:inherit] [background:transparent] [margin-block-start:12px] [@media(min-width:901px)]:[width:min(82%,_560px)] [@media(min-width:901px)]:[align-self:center]"
     : options.related
-      ? "[position:relative] [width:calc(100%_-_24px)] [max-width:420px] [aspect-ratio:3/2] [height:auto] [flex:none] [overflow:hidden] [border-radius:inherit] [background:transparent] [margin:12px_auto] [@media(min-width:641px)]:[width:240px] [@media(min-width:641px)]:[margin:12px]"
+      ? "[position:relative] [width:100%] [aspect-ratio:16/10] [min-width:0] [flex:none] [overflow:hidden] [border-radius:inherit] [background:transparent]"
       : options.compact
-      ? "[position:relative] [width:auto] [aspect-ratio:3/2] [height:auto] [flex:none] [min-height:0] [overflow:hidden] [border-radius:inherit] [background:transparent] [align-self:center] [margin-inline-start:10px] [margin-block-start:12px]"
-      : "[position:relative] [width:100%] [aspect-ratio:3/2] [flex:none] [overflow:hidden] [border-radius:inherit] [background:transparent]";
+      ? "[position:relative] [width:100%] [aspect-ratio:16/10] [height:auto] [min-width:0] [flex:none] [min-height:0] [overflow:hidden] [border-radius:inherit] [background:transparent] [@media(min-width:641px)]:[height:100%] [@media(min-width:641px)]:[aspect-ratio:auto]"
+      : "[position:relative] [width:100%] [aspect-ratio:16/10] [min-width:0] [flex:none] [overflow:hidden] [border-radius:inherit] [background:transparent]";
   const imageWrap = element("div", imageWrapClasses, undefined, "news-card-image");
   const imageLink = element("a", "[display:block] [width:100%] [height:100%] [overflow:hidden] [border-radius:inherit]");
   imageLink.href = `article.html?id=${encodeURIComponent(article.id)}`;
@@ -363,11 +363,11 @@ function makeNewsCard(article, options = {}) {
   imageLink.append(makeImage(article));
   imageWrap.append(imageLink);
   const bodyClasses = options.related
-    ? "[display:flex] [min-width:0] [flex-direction:column] [justify-content:center] [padding:20px] [direction:rtl] [@media(max-width:640px)]:[padding:16px]"
-    : "[display:flex] [flex:1] [flex-direction:column] [padding:12px] [align-self:center] [@media(min-width:901px)]:[align-self:stretch] [@media(min-width:901px)]:[justify-content:center] [@media(min-width:901px)]:[padding:8px_12px] [@media(max-width:900px)]:[align-self:stretch] [@media(max-width:900px)]:[justify-content:center] [@media(max-width:900px)]:[padding:13px] [@media(max-width:640px)]:[align-self:stretch] [@media(max-width:640px)]:[justify-content:center] [@media(max-width:640px)]:[padding:11px]";
+    ? "[display:flex] [width:100%] [min-width:0] [flex-direction:column] [justify-content:center] [padding:16px] [direction:rtl] [@media(min-width:901px)]:[padding:20px]"
+    : "[display:flex] [width:100%] [min-width:0] [flex:1] [flex-direction:column] [justify-content:center] [padding:16px] [align-self:stretch] [@media(min-width:901px)]:[padding:16px]";
   const body = element("div", bodyClasses, undefined, "news-card-body");
-  const meta = element("div", "[display:flex] [align-items:center] [justify-content:space-between] [gap:9px] [color:var(--text-muted)] [font-size:12px]", undefined, "news-meta");
-  const metaTags = element("div", "[min-width:0] [display:flex] [align-items:center] [gap:6px]", undefined, "news-meta-tags");
+  const meta = element("div", "[min-width:0] [display:flex] [align-items:center] [justify-content:space-between] [flex-wrap:wrap] [gap:6px_9px] [color:var(--text-muted)] [font-size:12px]", undefined, "news-meta");
+  const metaTags = element("div", "[min-width:0] [display:flex] [align-items:center] [flex-wrap:wrap] [gap:6px]", undefined, "news-meta-tags");
   const categoryBadge = element("span", "[max-width:100%] [display:inline-flex] [align-items:center] [overflow:hidden] [border-radius:30px] [color:var(--violet-badge-text)] [background:var(--violet-badge-bg)] [font-size:12px] [font-weight:700] [text-overflow:ellipsis] [white-space:nowrap] [padding:4px_9px]", categoryName(article.category), "category-tag");
   categoryBadge.dataset.category = article.category;
   metaTags.append(categoryBadge);
@@ -379,12 +379,12 @@ function makeNewsCard(article, options = {}) {
   const titleRow = element("div", "[min-width:0] [display:flex] [align-items:flex-start] [gap:8px] [margin-top:10px]", undefined, "news-title-row");
   titleRow.append(title);
   const summaryClasses = options.related
-    ? "[display:-webkit-box] [overflow:hidden] [margin:8px_0_0] [color:var(--text-secondary)] [font-size:14px] [line-height:1.75] [-webkit-box-orient:vertical] [-webkit-line-clamp:3]"
+    ? "[display:-webkit-box] [overflow:hidden] [margin:8px_0_0] [color:var(--text-secondary)] [font-size:13px] [line-height:1.7] [-webkit-box-orient:vertical] [-webkit-line-clamp:2]"
     : options.compact
-    ? "[display:-webkit-box] [overflow:hidden] [min-height:2.8em] [margin:4px_0_0] [color:var(--text-secondary)] [font-size:11px] [line-height:1.4] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [@media(max-width:640px)]:[display:none]"
+    ? "[display:-webkit-box] [overflow:hidden] [margin:6px_0_0] [color:var(--text-secondary)] [font-size:12px] [line-height:1.6] [-webkit-box-orient:vertical] [-webkit-line-clamp:2]"
     : options.featuredMain
       ? "[display:-webkit-box] [overflow:hidden] [margin:8px_0_0] [color:var(--text-secondary)] [font-size:14px] [line-height:1.7] [-webkit-box-orient:vertical] [-webkit-line-clamp:5]"
-      : "[display:none] [overflow:hidden] [min-height:3.7em] [margin:8px_0_13px] [color:var(--text-secondary)] [font-size:13px] [line-height:1.85] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [@media(min-width:901px)]:[display:none] [@media(max-width:640px)]:[display:none]";
+      : "[display:-webkit-box] [overflow:hidden] [margin:7px_0_12px] [color:var(--text-secondary)] [font-size:13px] [line-height:1.7] [-webkit-box-orient:vertical] [-webkit-line-clamp:2]";
   const contentSentence = article.content.match(/[^.!؟]+[.!؟]?/u)?.[0]?.trim();
   const summaryText = options.featuredMain && contentSentence && !article.summary.includes(contentSentence)
     ? `${article.summary} ${contentSentence}`
@@ -421,7 +421,7 @@ function renderFeatured() {
   featured.forEach((article, index) => {
     const isMain = index === 0;
     const card = makeNewsCard(article, { compact: !isMain, featuredMain: isMain });
-    if (isMain) addUtilityClass(card, "featured-main", "[grid-row:span_3] [@media(max-width:900px)]:[grid-column:auto] [@media(max-width:900px)]:[grid-row:auto] [@media(max-width:900px)]:[display:grid] [@media(max-width:900px)]:[grid-template-columns:38%_minmax(0,_1fr)] [@media(max-width:640px)]:[grid-column:auto] [@media(max-width:640px)]:[grid-template-columns:36%_minmax(0,_1fr)] [@media(max-width:640px)]:[min-height:190px]");
+    if (isMain) addUtilityClass(card, "featured-main", "[grid-row:span_3] lg-down:[grid-column:auto] lg-down:[grid-row:auto] lg-down:[display:grid] lg-down:[grid-template-columns:38%_minmax(0,_1fr)] sm-down:[display:flex] sm-down:[flex-direction:column] sm-down:[grid-column:auto] sm-down:[grid-template-columns:minmax(0,_1fr)] sm-down:[min-height:0]");
     container.append(card);
   });
 }
