@@ -1,6 +1,6 @@
 <!doctype html>
 
-<html class="scroll-smooth scroll-pt-24 font-sans" dir="rtl" lang="fa">
+<html  dir="rtl" lang="fa">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
@@ -9,36 +9,38 @@
 <script src="js/theme-init.js"></script>
 <link href="assets/icons/radar.svg" rel="icon" type="image/svg+xml"/>
 <script src="js/app.js" type="module"></script>
-<link href="tailwind.css" rel="stylesheet"/>
+<link href="css/style.css" rel="stylesheet"/>
+<link href="css/responsive.css" rel="stylesheet"/>
+<link href="css/components.css" rel="stylesheet"/>
 </head>
-<body class="m-0 min-w-[320px] bg-page text-base leading-[1.8] text-ink" data-page="login" data-ui="auth-page-body">
-<main class="grid min-h-screen place-items-center py-11 sm-down:pb-10 sm-down:pt-[26px] mx-auto w-[min(var(--content-width),calc(100%-48px))] sm-down:w-[min(calc(100%-30px),500px)]" data-ui="auth-page wrap">
-<section aria-labelledby="auth-page-title" class="w-[min(100%,520px)] rounded-ui-lg border border-line bg-surface p-[clamp(22px,5vw,36px)] shadow-soft sm-down:rounded-ui-md sm-down:p-5" data-ui="auth-page-card">
-<a class="inline-flex min-h-9 items-center text-[13px] font-[650] text-primary" data-ui="auth-back-link" href="index.html">← بازگشت به صفحه اصلی</a>
-<div class="mt-4" data-ui="auth-page-heading">
-<span class="inline-flex items-center gap-2 text-xs font-[750] tracking-[.02em] text-cyan-text" data-ui="eyebrow">حساب کاربری</span>
-<h1 class="mt-1.5 text-2xl font-bold leading-snug tracking-tight text-ink" id="auth-page-title">ورود به AI Radar</h1>
-<p class="mt-2 text-sm leading-normal text-ink-soft">برای ادامه، اطلاعات ورود خود را وارد کنید.</p>
-<p class="mt-2 text-xs text-ink-muted text-sm leading-normal text-ink-soft" data-ui="auth-note">حساب‌ها فقط در همین مرورگر ذخیره می‌شوند و گذرواژه به‌صورت هش‌شده نگه‌داری می‌شود.</p>
+<body class="auth-page-body" data-page="login" data-ui="auth-page-body" data-ui-style="ui-d1550e4c">
+<main class="auth-page wrap" data-ui="auth-page wrap" data-ui-style="ui-308224ed ui-7fdbf4a5">
+<section aria-labelledby="auth-page-title" class="auth-page-card" data-ui="auth-page-card" data-ui-style="ui-ce6ab8be">
+<a class="auth-back-link" data-ui="auth-back-link" href="index.html" data-ui-style="ui-9307cc58">← بازگشت به صفحه اصلی</a>
+<div class="auth-page-heading" data-ui="auth-page-heading" data-ui-style="ui-8381527e">
+<span class="eyebrow" data-ui="eyebrow" data-ui-style="ui-20f00cec">حساب کاربری</span>
+<h1  id="auth-page-title">ورود به AI Radar</h1>
+<p >برای ادامه، اطلاعات ورود خود را وارد کنید.</p>
+<p class="auth-note" data-ui="auth-note" data-ui-style="ui-6ba2ac82">حساب‌ها فقط در همین مرورگر ذخیره می‌شوند و گذرواژه به‌صورت هش‌شده نگه‌داری می‌شود.</p>
 </div>
-<form class="mt-5 grid gap-3.5" data-auth-mode="login" data-ui="auth-form" id="auth-page-form">
-<label class="grid gap-1.5 text-[15px] font-[650] text-ink" data-ui="auth-field" for="auth-email">
+<form class="auth-form" data-auth-mode="login" data-ui="auth-form" id="auth-page-form" data-ui-style="ui-6d59acf0">
+<label class="auth-field" data-ui="auth-field" for="auth-email" data-ui-style="ui-603e6002">
             ایمیل
-            <input autocomplete="email" class="min-h-12 w-full rounded-ui-sm border border-line bg-surface px-[13px] py-2.5 outline-none focus:border-primary focus:shadow-focus invalid:border-danger" id="auth-email" name="email" required="" type="email"/>
+            <input autocomplete="email"  id="auth-email" name="email" required="" type="email"/>
 </label>
-<label class="grid gap-1.5 text-[15px] font-[650] text-ink" data-ui="auth-field" for="auth-password">
+<label class="auth-field" data-ui="auth-field" for="auth-password" data-ui-style="ui-603e6002">
             گذرواژه
-            <input autocomplete="current-password" class="min-h-12 w-full rounded-ui-sm border border-line bg-surface px-[13px] py-2.5 outline-none focus:border-primary focus:shadow-focus invalid:border-danger pe-[78px]" id="auth-password" name="password" required="" type="password"/>
+            <input autocomplete="current-password"  id="auth-password" name="password" required="" type="password"/>
 </label>
-<button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui-sm border border-transparent px-2.5 py-1.5 text-xs font-bold leading-[1.4] transition-colors duration-150 hover:brightness-[.97] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm-down:flex-1 bg-btn-primary text-btn-primary-text hover:bg-primary-hover w-full disabled:cursor-wait disabled:opacity-[.65]" data-ui="button button-primary auth-submit" type="submit">ورود</button>
-<p aria-atomic="true" aria-live="polite" class="rounded-[9px] px-3 py-2.5 text-[13px] empty:hidden" data-ui="auth-status" id="auth-status" role="status"></p>
+<button class="button button-primary auth-submit" data-ui="button button-primary auth-submit" type="submit" data-ui-style="ui-43b27471 ui-dca5ceb2 ui-d87d9fd6">ورود</button>
+<p aria-atomic="true" aria-live="polite" class="auth-status" data-ui="auth-status" id="auth-status" role="status" data-ui-style="ui-3845d3c8"></p>
 </form>
-<p class="mt-5 text-center text-sm font-[750] text-primary" data-ui="auth-page-switch">
+<p class="auth-page-switch" data-ui="auth-page-switch" data-ui-style="ui-f495ef8c">
           مدیر یا مدیر محتوا هستید؟
           <a href="admin-login.html">ورود کارکنان</a>
 </p>
 </section>
 </main>
-<div aria-atomic="true" aria-live="polite" class="fixed bottom-5 right-5 z-50 grid gap-2 sm-down:bottom-3 sm-down:left-3 sm-down:right-3" data-ui="toast-region" id="toast-region"></div>
+<div aria-atomic="true" aria-live="polite" class="toast-region" data-ui="toast-region" id="toast-region" data-ui-style="ui-943187ef"></div>
 </body>
 </html>

@@ -1,20 +1,22 @@
 <!doctype html>
 
-<html class="scroll-smooth scroll-pt-24 font-sans" dir="rtl" lang="fa">
+<html  dir="rtl" lang="fa">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="#101b35" name="theme-color"/><meta content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'" http-equiv="Content-Security-Policy"/><meta content="خبرهای ذخیره‌شده شما در AI Radar" name="description"/><title>علاقه‌مندی‌ها | AI Radar</title>
 <script src="js/theme-init.js"></script>
 <link href="assets/icons/radar.svg" rel="icon" type="image/svg+xml"/>
 <script src="js/app.js" type="module"></script>
-<link href="tailwind.css" rel="stylesheet"/>
+<link href="css/style.css" rel="stylesheet"/>
+<link href="css/responsive.css" rel="stylesheet"/>
+<link href="css/components.css" rel="stylesheet"/>
 </head>
-<body class="m-0 min-w-[320px] bg-page text-base leading-[1.8] text-ink sm-down:pb-[calc(94px+env(safe-area-inset-bottom))]" data-page="favorites">
-<header class="sticky top-0 z-20 border-b border-line bg-[color-mix(in_srgb,var(--background)_94%,transparent)] backdrop-blur-[14px] sm-down:backdrop-blur-none" id="site-header"></header>
-<main class="mx-auto w-[min(var(--content-width),calc(100%-48px))] sm-down:w-[min(calc(100%-30px),500px)] min-h-[65vh] pb-[72px] pt-12 sm-down:pb-[55px] sm-down:pt-[35px]" data-ui="wrap subpage">
-<div class="mb-[26px]" data-ui="page-intro"><span class="inline-flex items-center gap-2 text-xs font-[750] tracking-[.02em] text-cyan-text" data-ui="eyebrow">مجموعه شخصی شما</span><h1 class="mt-1.5 text-[26px] font-bold leading-snug tracking-tight text-ink sm:text-[32px]">خبرهای ذخیره‌شده</h1><p class="mt-1.5 text-[15px] leading-normal text-ink-soft">خبرهایی که برای بازگشت دوباره نشان کرده‌اید.</p></div>
-<div aria-live="polite" class="grid grid-cols-3 gap-4 focus:outline-none xl-down:grid-cols-2 sm-down:grid-cols-1 sm-down:gap-3" data-ui="news-grid" id="favorites-list"></div>
+<body  data-page="favorites">
+<header  id="site-header"></header>
+<main class="wrap subpage" data-ui="wrap subpage" data-ui-style="ui-7fdbf4a5 ui-4699d8a6">
+<div class="page-intro" data-ui="page-intro" data-ui-style="ui-66f8a88d"><span class="eyebrow" data-ui="eyebrow" data-ui-style="ui-20f00cec">مجموعه شخصی شما</span><h1 >خبرهای ذخیره‌شده</h1><p >خبرهایی که برای بازگشت دوباره نشان کرده‌اید.</p></div>
+<div aria-live="polite" class="news-grid" data-ui="news-grid" id="favorites-list" data-ui-style="ui-1115392d"></div>
 </main>
-<footer class="bg-navy text-inverse-muted" id="site-footer"></footer><div aria-atomic="true" aria-live="polite" class="fixed bottom-5 right-5 z-50 grid gap-2 sm-down:bottom-3 sm-down:left-3 sm-down:right-3" data-ui="toast-region" id="toast-region"></div>
+<footer  id="site-footer"></footer><div aria-atomic="true" aria-live="polite" class="toast-region" data-ui="toast-region" id="toast-region" data-ui-style="ui-943187ef"></div>
 </body>
 </html>

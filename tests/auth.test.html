@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>آزمون‌های حساب کاربری AI Radar</title>
-  <link rel="stylesheet" href="../tailwind.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
 </head>
-<body class="mx-auto my-12 max-w-3xl px-4 font-sans">
-  <h1 class="text-2xl font-bold">آزمون‌های حساب کاربری</h1>
-  <p id="summary" class="my-4" aria-live="polite">در حال اجرا…</p>
-  <ol id="results" class="space-y-2"></ol>
+<body class="mx-auto my-12 max-w-3xl px-4 font-sans" data-ui-style="ui-d5d4be14 ui-b5765439 ui-8bb15a91 ui-8f3cd634 ui-6feccde8">
+  <h1 class="text-2xl font-bold" data-ui-style="ui-201466f5 ui-d99ed10">آزمون‌های حساب کاربری</h1>
+  <p id="summary" class="my-4" aria-live="polite" data-ui-style="ui-6fc0276a">در حال اجرا…</p>
+  <ol id="results" class="space-y-2" data-ui-style="ui-d766b2f8"></ol>
   <script type="module">
     // همهٔ آزمون‌ها روی یک storage ساختگی در حافظه اجرا می‌شوند؛ به داده‌های واقعی مرورگر دست نمی‌زنند.
     import { createAuthStore, validateRegistration, normalizeEmail, USERS_KEY, SESSION_KEY, MAX_FAILED_ATTEMPTS, LOCK_MS } from "../js/auth-store.js";

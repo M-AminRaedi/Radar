@@ -1,6 +1,6 @@
 <!doctype html>
 
-<html class="scroll-smooth scroll-pt-24 font-sans" dir="rtl" lang="fa">
+<html  dir="rtl" lang="fa">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
@@ -10,49 +10,51 @@
 <script src="js/theme-init.js"></script>
 <link href="assets/icons/radar.svg" rel="icon" type="image/svg+xml"/>
 <script src="js/app.js" type="module"></script>
-<link href="tailwind.css" rel="stylesheet"/>
+<link href="css/style.css" rel="stylesheet"/>
+<link href="css/responsive.css" rel="stylesheet"/>
+<link href="css/components.css" rel="stylesheet"/>
 </head>
-<body class="m-0 min-w-[320px] bg-page text-base leading-[1.8] text-ink sm-down:pb-[calc(94px+env(safe-area-inset-bottom))]" data-page="news">
-<header class="sticky top-0 z-20 border-b border-line bg-[color-mix(in_srgb,var(--background)_94%,transparent)] backdrop-blur-[14px] sm-down:backdrop-blur-none" id="site-header"></header>
-<main class="mx-auto w-[min(var(--content-width),calc(100%-48px))] sm-down:w-[min(calc(100%-30px),500px)] min-h-[65vh] pb-[72px] pt-12 sm-down:pb-[55px] sm-down:pt-[35px]" data-ui="wrap subpage news-list-page">
-<div class="mb-[26px]" data-ui="page-intro">
-<span class="inline-flex items-center gap-2 text-xs font-[750] tracking-[.02em] text-cyan-text" data-ui="eyebrow">تازه از دنیای فناوری</span>
-<h1 class="mt-1.5 text-[26px] font-bold leading-snug tracking-tight text-ink sm:text-[32px]">همه خبرها</h1>
-<p class="mt-1.5 text-[15px] leading-normal text-ink-soft">خبرها را بر اساس موضوع و زمان انتشار پیدا کنید.</p>
+<body  data-page="news">
+<header  id="site-header"></header>
+<main class="wrap subpage news-list-page" data-ui="wrap subpage news-list-page" data-ui-style="ui-7fdbf4a5 ui-4699d8a6 ui-1d9d8bfb">
+<div class="page-intro" data-ui="page-intro" data-ui-style="ui-66f8a88d">
+<span class="eyebrow" data-ui="eyebrow" data-ui-style="ui-20f00cec">تازه از دنیای فناوری</span>
+<h1 >همه خبرها</h1>
+<p >خبرها را بر اساس موضوع و زمان انتشار پیدا کنید.</p>
 </div>
-<div class="-mt-2 mb-3.5 text-[13px] leading-[1.7] text-ink-muted" data-ui="news-page-count muted small" id="news-count" role="status"></div>
-<form class="mb-5 grid grid-cols-[minmax(0,220px)_minmax(0,160px)_minmax(0,260px)] justify-start gap-2.5 lg-down:grid-cols-[minmax(0,220px)_minmax(0,150px)_minmax(0,250px)] sm-down:grid-cols-2 sm-down:gap-2" data-ui="filter-bar" id="news-filters" role="search">
-<label class="flex min-h-12 w-full min-w-0 cursor-pointer items-center gap-[9px] rounded-ui-sm bg-surface px-3 text-sm text-ink outline-0 focus-within:shadow-focus sm-down:col-start-1 sm-down:row-start-1" data-ui="select-field category-field">
-<span class="sr-only" data-ui="sr-only">دسته‌بندی</span>
-<select class="w-full min-w-0 border-0 bg-transparent text-sm text-ink outline-0 placeholder:text-ink-muted cursor-pointer" id="category-filter">
+<div class="news-page-count muted small" data-ui="news-page-count muted small" id="news-count" role="status" data-ui-style="ui-4f6124cc ui-1c6c9890 ui-a2c4f48c"></div>
+<form class="filter-bar" data-ui="filter-bar" id="news-filters" role="search" data-ui-style="ui-61795917">
+<label class="select-field category-field" data-ui="select-field category-field" data-ui-style="ui-f3a6920c ui-cbb02c88">
+<span class="sr-only" data-ui="sr-only" data-ui-style="ui-b542d3c9">دسته‌بندی</span>
+<select  id="category-filter">
 <option value="all">همه دسته‌ها</option>
 </select>
 </label>
-<label class="flex min-h-12 w-full min-w-0 cursor-pointer items-center gap-[9px] rounded-ui-sm bg-surface px-3 text-sm text-ink outline-0 focus-within:shadow-focus" data-ui="select-field region-field">
-<span class="sr-only" data-ui="sr-only">منطقه</span>
-<select class="w-full min-w-0 border-0 bg-transparent text-sm text-ink outline-0 placeholder:text-ink-muted cursor-pointer" id="region-filter">
+<label class="select-field region-field" data-ui="select-field region-field" data-ui-style="ui-f3a6920c ui-f17ebf5c">
+<span class="sr-only" data-ui="sr-only" data-ui-style="ui-b542d3c9">منطقه</span>
+<select  id="region-filter">
 <option value="all">ایران و جهان</option>
 <option value="iran">خبرهای ایران</option>
 <option value="international">خبرهای بین‌المللی</option>
 </select>
 </label>
-<label class="flex min-h-12 w-full min-w-0 cursor-pointer items-center gap-[9px] rounded-ui-sm bg-surface px-3 text-sm text-ink outline-0 focus-within:shadow-focus sm-down:col-start-2 sm-down:row-start-1" data-ui="select-field sort-field">
-<span class="sr-only" data-ui="sr-only">مرتب‌سازی</span>
-<select class="w-full min-w-0 border-0 bg-transparent text-sm text-ink outline-0 placeholder:text-ink-muted cursor-pointer" id="sort-order">
+<label class="select-field sort-field" data-ui="select-field sort-field" data-ui-style="ui-f3a6920c ui-76cdb9e8">
+<span class="sr-only" data-ui="sr-only" data-ui-style="ui-b542d3c9">مرتب‌سازی</span>
+<select  id="sort-order">
 <option value="newest">جدیدترین</option>
 <option value="oldest">قدیمی‌ترین</option>
 </select>
 </label>
-<label class="flex min-h-12 w-full min-w-0 items-center gap-[9px] rounded-ui-sm bg-surface px-3 text-sm text-ink-muted focus-within:shadow-focus sm-down:col-span-full sm-down:row-start-2" data-ui="search-field">
-<span class="sr-only" data-ui="sr-only">جست‌وجو در خبرها</span>
-<span aria-hidden="true" class="text-[23px] text-ink-muted" data-ui="search-icon">⌕</span>
-<input autocomplete="off" class="w-full min-w-0 border-0 bg-transparent text-sm text-ink outline-0 placeholder:text-ink-muted" id="news-search" placeholder="جست‌وجو در خبرها" type="search"/>
+<label class="search-field" data-ui="search-field" data-ui-style="ui-fc8c0ff0">
+<span class="sr-only" data-ui="sr-only" data-ui-style="ui-b542d3c9">جست‌وجو در خبرها</span>
+<span aria-hidden="true" class="search-icon" data-ui="search-icon" data-ui-style="ui-3e76b71d">⌕</span>
+<input autocomplete="off"  id="news-search" placeholder="جست‌وجو در خبرها" type="search"/>
 </label>
 </form>
-<div class="grid grid-cols-3 gap-4 focus:outline-none xl-down:grid-cols-2 sm-down:grid-cols-1 sm-down:gap-3" data-ui="news-grid" id="latest-news" tabindex="-1"></div>
-<nav aria-label="صفحه‌بندی خبرها" class="mb-0.5 mt-6 flex min-h-[46px] items-center justify-center gap-[15px]" data-ui="pagination" id="pagination"></nav>
+<div class="news-grid" data-ui="news-grid" id="latest-news" tabindex="-1" data-ui-style="ui-1115392d"></div>
+<nav aria-label="صفحه‌بندی خبرها" class="pagination" data-ui="pagination" id="pagination" data-ui-style="ui-46c013c9"></nav>
 </main>
-<footer class="bg-navy text-inverse-muted" id="site-footer"></footer>
-<div aria-atomic="true" aria-live="polite" class="fixed bottom-5 right-5 z-50 grid gap-2 sm-down:bottom-3 sm-down:left-3 sm-down:right-3" data-ui="toast-region" id="toast-region"></div>
+<footer  id="site-footer"></footer>
+<div aria-atomic="true" aria-live="polite" class="toast-region" data-ui="toast-region" id="toast-region" data-ui-style="ui-943187ef"></div>
 </body>
 </html>

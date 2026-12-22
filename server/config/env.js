@@ -77,6 +77,7 @@ export function readConfig(env = process.env, options = {}) {
     aiApiKey: String(env.AI_API_KEY || "").trim(),
     aiBaseUrl: String(env.AI_BASE_URL || "https://api.openai.com/v1").trim().replace(/\/$/, ""),
     aiModel: String(env.AI_MODEL || "gpt-4o-mini").trim(),
+    translateFallback: env.TRANSLATE_FALLBACK !== "false",
     corsOrigin: parseCorsOrigin(env.CORS_ORIGIN),
     trustedProxyAddresses: parseTrustedProxyAddresses(env.TRUST_PROXY_ADDRESSES),
     cookieSecure: env.COOKIE_SECURE === "true" || ((env.NODE_ENV || "development") === "production" && env.COOKIE_SECURE !== "false"),

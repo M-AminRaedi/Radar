@@ -1,43 +1,62 @@
 import { classifyTopic, detectLanguage, extractKeywords, plainText, CATEGORY_IMAGES } from "../utils/text.js";
 import { findSimilarArticle, getArticle, markProcessingFailed, saveProcessedArticle } from "./articles.js";
 import { completeWithProvider } from "./ai.js";
+import { translateToPersian } from "./translate.js";
 
-function attribution(article, aiGenerated) {
-  const note = aiGenerated
+function attribution(article, mode) {
+  const note = mode === "ai"
     ? "عنوان و خلاصه با کمک هوش مصنوعی و فقط از متن دریافتی همین منبع تهیه شده‌اند."
-    : "ترجمهٔ ماشینی پیکربندی نشده است؛ متن بالا برگزیده‌ای از توضیح منبع است، نه ترجمهٔ کامل و نه بازنشر مقاله.";
+    : mode === "translated"
+      ? "عنوان و خلاصه از متن منبع به فارسی ترجمه شده‌اند و ادعای تازه‌ای به آن اضافه نشده است."
+      : "ترجمه انجام نشد؛ متن بالا برگزیده‌ای از توضیح منبع است، نه ترجمهٔ کامل و نه بازنشر مقاله.";
   return `${note}\nمنبع: ${article.source_name}\nپیوند اصلی را جداگانه ببینید. تاریخ انتشار اصلی ذخیره شده است.`;
 }
 
-function heuristic(article) {
+async function heuristic(article, config) {
   const language = detectLanguage(`${article.original_title}\n${article.excerpt}`);
   const excerpt = plainText(article.excerpt, 700);
-  const summary = plainText(excerpt || article.original_title, language === "fa" ? 420 : 360);
   const category = article.category_id || classifyTopic(`${article.original_title} ${excerpt}`, "ai");
   const keywords = extractKeywords(`${article.original_title} ${excerpt}`);
+  let title = article.original_title;
+  let summary = plainText(excerpt || article.original_title, language === "fa" ? 420 : 360) || article.original_title;
+  let reviewNote = "";
+  let provider = null;
+  if (language !== "fa" && config.translateFallback !== false) {
+    const translate = config.translateText || translateToPersian;
+    try {
+      title = await translate(article.original_title);
+      summary = await translate(excerpt || article.original_title);
+      reviewNote = "عنوان و خلاصه از متن منبع به فارسی ترجمه شده‌اند.";
+      provider = "mymemory";
+    } catch {
+      title = article.original_title;
+      summary = plainText(excerpt || article.original_title, 360) || article.original_title;
+      reviewNote = "ترجمهٔ فارسی انجام نشد؛ متن اصلی منبع نگه داشته شد.";
+    }
+  }
   return {
-    title: language === "fa" ? article.original_title : article.original_title,
-    summary: summary || article.original_title,
-    content: `${summary || article.original_title}\n\n${attribution(article, false)}`,
+    title,
+    summary,
+    content: `${summary}\n\n${attribution(article, provider ? "translated" : false)}`,
     category: CATEGORY_IMAGES[category] ? category : "ai",
     keywords,
     language,
-    aiGenerated: false,
-    provider: null,
-    model: null,
-    reviewNote: language === "fa" ? "" : "ترجمه انجام نشد چون کلید هوش مصنوعی تنظیم نشده است."
+    aiGenerated: Boolean(provider),
+    provider,
+    model: provider,
+    reviewNote
   };
 }
 
 export async function buildBrief(article, config, aiComplete = completeWithProvider) {
-  if (!config.aiApiKey) return heuristic(article);
+  if (!config.aiApiKey) return heuristic(article, config);
   const language = detectLanguage(`${article.original_title}\n${article.excerpt}`);
   const generated = await aiComplete(config, { ...article, original_language: language });
   const summary = generated.summary;
   return {
     title: generated.title,
     summary,
-    content: `${summary}\n\n${attribution(article, true)}`,
+    content: `${summary}\n\n${attribution(article, "ai")}`,
     category: generated.category,
     keywords: generated.keywords.length ? generated.keywords : extractKeywords(article.original_title),
     language,

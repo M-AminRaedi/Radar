@@ -138,6 +138,9 @@ export function validateNews(news) {
     if (article.aiGenerated !== undefined && typeof article.aiGenerated !== "boolean") {
       throw new Error(`نشانهٔ تولید هوش مصنوعی در خبر ${article.id} معتبر نیست.`);
     }
+    if (article.translated !== undefined && typeof article.translated !== "boolean") {
+      throw new Error(`نشانهٔ ترجمه در خبر ${article.id} معتبر نیست.`);
+    }
     if (article.author !== undefined && typeof article.author !== "string") {
       throw new Error(`نویسندهٔ خبر ${article.id} معتبر نیست.`);
     }

@@ -1,4 +1,4 @@
-import { toggleUtilityClass, addUtilityClass } from "./tailwind-utilities.js";
+import { toggleUiState, addUiState } from "./ui-state.js";
 import { authStore } from "./auth-store.js";
 import { migrateGuestFavorites } from "./storage.js";
 
@@ -30,8 +30,8 @@ export function setupAuthPage() {
 
   function showStatus(message, type) {
     status.textContent = message;
-    toggleUtilityClass(status, "is-error", type === "error", "[color:var(--danger)] [background:color-mix(in_srgb,_var(--danger)_10%,_var(--surface))]");
-    toggleUtilityClass(status, "is-info", type === "info", "[color:var(--info)] [background:color-mix(in_srgb,_var(--info)_10%,_var(--surface))]");
+    toggleUiState(status, "is-error", type === "error");
+    toggleUiState(status, "is-info", type === "info");
   }
 
   function updateConfirmationValidity() {
@@ -48,7 +48,7 @@ export function setupAuthPage() {
   form.addEventListener("input", () => showStatus("", null));
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    addUtilityClass(form, "was-validated", "[border-color:var(--danger)]");
+    addUiState(form, "was-validated");
     updateConfirmationValidity();
     if (!form.reportValidity()) return;
     const data = new FormData(form);

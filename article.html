@@ -1,38 +1,59 @@
-
 <!doctype html>
+<html dir="rtl" lang="fa">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="#101b35" name="theme-color" />
+    <meta
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'"
+      http-equiv="Content-Security-Policy"
+    />
+    <meta content="خبر کامل از رادار هوش مصنوعی AI Radar" name="description" />
+    <title>جزئیات خبر | AI Radar</title>
+    <script src="js/theme-init.js"></script>
+    <link href="assets/icons/radar.svg" rel="icon" type="image/svg+xml" />
+    <script src="js/app.js" type="module"></script>
+    <link href="css/style.css" rel="stylesheet" />
+    <link href="css/responsive.css" rel="stylesheet" />
+    <link href="css/components.css" rel="stylesheet" />
+  </head>
+  <body data-page="article">
+    <header id="site-header"></header>
 
-<html class="scroll-smooth scroll-pt-24 font-sans" dir="rtl" lang="fa">
-<head>
-<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="#101b35" name="theme-color"/>
-<meta content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'" http-equiv="Content-Security-Policy"/><meta content="خبر کامل از رادار هوش مصنوعی AI Radar" name="description"/><title>جزئیات خبر | AI Radar</title>
-<script src="js/theme-init.js"></script>
-<link href="assets/icons/radar.svg" rel="icon" type="image/svg+xml"/>
-<script src="js/app.js" type="module"></script>
-<link href="tailwind.css" rel="stylesheet"/>
-</head>
-<body class="m-0 min-w-[320px] bg-page text-base leading-[1.8] text-ink sm-down:pb-[calc(94px+env(safe-area-inset-bottom))]" data-page="article">
-<header class="sticky top-0 z-20 border-b border-line bg-[color-mix(in_srgb,var(--background)_94%,transparent)] backdrop-blur-[14px] sm-down:backdrop-blur-none" id="site-header"></header>
-<main class="mx-auto w-[min(1200px,calc(100%-48px))] sm-down:w-[min(calc(100%-30px),500px)] max-w-[1200px] pb-[72px]" data-ui="wrap article-page">
-<nav aria-label="مسیر صفحه" class="my-6 flex gap-[9px] text-[13px] text-primary" data-ui="breadcrumbs"><a href="index.html">خانه</a><span aria-hidden="true">/</span><span>جزئیات خبر</span></nav>
-<div class="grid grid-cols-1 gap-6" data-ui="article-layout">
-  <div aria-live="polite" class="min-w-0" id="article-heading"></div>
-  <div class="min-w-0" data-ui="article-column">
-    <div aria-live="polite" id="article-content"></div>
-    <section aria-labelledby="related-title" class="mt-10 border-t border-line pt-8 sm-down:mt-8 sm-down:pt-6" data-ui="related-section">
-      <div class="mb-4 flex items-center justify-start gap-2 border-b border-line pb-3" data-ui="section-heading">
-        <h2 class="text-xl font-bold leading-normal tracking-tight text-ink sm-down:text-[21px]" id="related-title">مطالب مرتبط</h2>
-        <span aria-hidden="true" class="inline-flex text-primary" id="related-icon"></span>
+    <main class="wrap article-page">
+      <nav aria-label="مسیر صفحه" class="breadcrumbs">
+        <a href="index.html">خانه</a>
+        <span aria-hidden="true">/</span>
+        <a href="news.html">خبرها</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">جزئیات خبر</span>
+      </nav>
+
+      <div class="article-layout">
+        <!-- سربرگ خبر: دسته، دکمهٔ بازگشت + عنوان، تاریخ، منبع، بازدید و زمان مطالعه -->
+        <header aria-live="polite" class="article-header" id="article-heading"></header>
+
+        <div class="article-body">
+          <div aria-live="polite" class="article-column" id="article-content"></div>
+          <!-- پیشنهادی‌ها: کنار مقاله دیده می‌شود -->
+          <aside aria-label="پیشنهادی‌ها" class="article-aside" id="article-aside"></aside>
+        </div>
+
+        <section aria-labelledby="related-title" class="related-section">
+          <div class="section-heading related-heading">
+            <span aria-hidden="true" class="related-icon" id="related-icon"></span>
+            <h2 id="related-title">مطالب مرتبط</h2>
+            <a class="text-link related-more" href="news.html">
+              <span>مشاهدهٔ همهٔ مقاله‌ها</span>
+              <span aria-hidden="true" class="link-arrow">←</span>
+            </a>
+          </div>
+          <div class="news-grid" id="related-news"></div>
+        </section>
       </div>
-      <div class="grid grid-cols-1 gap-4 lg-up:grid-cols-2" data-ui="news-grid" id="related-news"></div>
-      <a class="group mx-auto mt-6 flex w-fit items-center justify-center gap-1.5 text-sm font-[650] text-primary hover:text-primary-hover" href="news.html">
-        <span>مشاهدهٔ همهٔ مقاله‌ها</span>
-        <span aria-hidden="true" class="inline-block transition-transform group-hover:[transform:translateX(-4px)]">←</span>
-      </a>
-    </section>
-  </div>
-</div>
-</main>
-<footer class="bg-navy text-inverse-muted" id="site-footer"></footer><div aria-atomic="true" aria-live="polite" class="fixed bottom-5 right-5 z-50 grid gap-2 sm-down:bottom-3 sm-down:left-3 sm-down:right-3" data-ui="toast-region" id="toast-region"></div>
-</body>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <div aria-atomic="true" aria-live="polite" class="toast-region" id="toast-region"></div>
+  </body>
 </html>

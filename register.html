@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fa" dir="rtl" class="[scroll-behavior:smooth] [scroll-padding-top:96px] [color-scheme:light] [--background:#f8fafc] [--surface:#fff] [--surface-secondary:#f1f5f9] [--text-primary:#0f172a] [--text-secondary:#475569] [--text-muted:#64748b] [--border:#e2e8f0] [--navy:#101828] [--primary:#2563eb] [--primary-hover:#1d4ed8] [--cyan:#0891b2] [--cyan-text:#0e7490] [--violet:#7c3aed] [--success:#15803d] [--warning:#b45309] [--danger:#b91c1c] [--info:#0369a1] [--white:#fff] [--inverse-ink:#101828] [--inverse-text:#f8fafc] [--inverse-muted:#cbd5e1] [--inverse-subtle:#e2e8f0] [--hero-border:#263a59] [--hero-core:#14253b] [--hero-label:#17263b] [--hero-line:#52647a] [--hero-accent:#67e8f9] [--hero-accent-soft:#a5f3fc] [--hero-core-text:#e0faff] [--blue-badge-text:#075985] [--blue-badge-bg:#e0f2fe] [--violet-badge-text:#7c3aed] [--violet-badge-bg:#f3e8ff] [--theme-track-off:#cbd5e1] [--theme-track-dark-border:#47617c] [--theme-track-dark-bg:#1d4e89] [--theme-thumb-text:#475569] [--button-primary-bg:var(--primary)] [--button-primary-text:#fff] [--button-primary-dark-bg:#93c5fd] [--button-primary-dark-text:#081426] [--button-light-bg:#f8fafc] [--button-light-text:var(--inverse-ink)] [--button-light-hover:#e2e8f0] [--modal-backdrop:rgb(8_16_32_/_62%)] [--hero-glow:rgb(8_145_178_/_12%)] [--shadow-sm:0_2px_8px_rgb(15_23_42_/_5%)] [--shadow-md:0_12px_32px_rgb(15_23_42_/_8%)] [--radius-sm:10px] [--radius-md:16px] [--radius-lg:22px] [--content-width:1160px] [--focus-ring:0_0_0_3px_rgb(37_99_235_/_20%)] [--category-glass-bg:rgb(16_24_40_/_78%)] [--category-glass-border:rgb(248_250_252_/_25%)] [--category-glass-text:#f8fafc] [font-family:&quot;Vazirmatn&quot;,_Tahoma,_sans-serif] dark:[color-scheme:dark] dark:[--background:#0b1120] dark:[--surface:#111827] dark:[--surface-secondary:#1e293b] dark:[--text-primary:#f1f5f9] dark:[--text-secondary:#cbd5e1] dark:[--text-muted:#a1aec0] dark:[--border:#334155] dark:[--primary:#60a5fa] dark:[--primary-hover:#bfdbfe] dark:[--cyan:#22d3ee] dark:[--cyan-text:#67e8f9] dark:[--violet:#a78bfa] dark:[--success:#4ade80] dark:[--warning:#fbbf24] dark:[--danger:#f87171] dark:[--info:#38bdf8] dark:[--blue-badge-text:#bae6fd] dark:[--blue-badge-bg:#123249] dark:[--violet-badge-text:#ddd6fe] dark:[--violet-badge-bg:#352453] dark:[--theme-track-off:#64748b] dark:[--shadow-sm:0_2px_8px_rgb(0_0_0_/_14%)] dark:[--shadow-md:0_12px_32px_rgb(0_0_0_/_24%)] dark:[--focus-ring:0_0_0_3px_rgb(96_165_250_/_28%)] dark:[--category-glass-bg:rgb(11_17_32_/_82%)] dark:[--category-glass-border:rgb(161_174_192_/_25%)] dark:[--category-glass-text:#f1f5f9] font-sans">
+<html lang="fa" dir="rtl" >
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,19 +9,21 @@
     <script src="js/theme-init.js"></script>
     <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml">
 
-    <link rel="stylesheet" href="tailwind.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/components.css" />
   </head>
-  <body data-ui="auth-page-body" class="[min-width:320px] [margin:0] [color:var(--text-primary)] [background:var(--background)] [font-size:16px] [line-height:1.8] [@media(max-width:640px)]:[padding-bottom:calc(94px_+_env(safe-area-inset-bottom))] [@media(max-width:640px)]:[padding-bottom:0]">
-    <main data-ui="auth-page wrap" class="[min-height:100vh] [display:grid] [place-items:center] [padding-block:44px] [@media(max-width:640px)]:[min-height:100vh] [@media(max-width:640px)]:[padding-block:26px_40px] [width:min(var(--content-width),_calc(100%_-_48px))] [margin-inline:auto] [@media(max-width:640px)]:[width:min(calc(100%_-_30px),_500px)]">
-      <section aria-labelledby="registration-disabled-title" data-ui="auth-page-card" class="[width:min(100%,_520px)] [padding:clamp(22px,_5vw,_36px)] [border:1px_solid_var(--border)] [border-radius:var(--radius-lg)] [background:var(--surface)] [box-shadow:var(--shadow-sm)] [@media(max-width:640px)]:[padding:20px] [@media(max-width:640px)]:[border-radius:var(--radius-md)]">
-        <a href="index.html" data-ui="auth-back-link" class="[-webkit-tap-highlight-color:transparent] [color:inherit] [text-decoration:none] [display:inline-flex] [min-height:36px] [align-items:center] [color:var(--primary)] [font-size:13px] [font-weight:650]">← بازگشت به صفحهٔ اصلی</a>
-        <div data-ui="auth-page-heading" class="[margin-top:16px] [margin:4px_0_0] [font-size:14px] [line-height:1.5] [color:var(--text-secondary)]">
-          <span data-ui="eyebrow" class="[display:inline-flex] [align-items:center] [gap:8px] [color:var(--hero-accent-soft)] [font-size:12px] [font-weight:750] [letter-spacing:.02em]">حساب کاربری</span>
+  <body data-ui="auth-page-body" class="auth-page-body" data-ui-style="ui-d1550e4c">
+    <main data-ui="auth-page wrap" class="auth-page wrap" data-ui-style="ui-308224ed ui-7fdbf4a5">
+      <section aria-labelledby="registration-disabled-title" data-ui="auth-page-card" class="auth-page-card" data-ui-style="ui-ce6ab8be">
+        <a href="index.html" data-ui="auth-back-link" class="auth-back-link" data-ui-style="ui-9307cc58">← بازگشت به صفحهٔ اصلی</a>
+        <div data-ui="auth-page-heading" class="auth-page-heading" data-ui-style="ui-8381527e">
+          <span data-ui="eyebrow" class="eyebrow" data-ui-style="ui-20f00cec">حساب کاربری</span>
           <h1 id="registration-disabled-title">ثبت‌نام عمومی غیرفعال است</h1>
           <p>حساب‌های کاربران و کارکنان فقط از مسیرهای ازپیش‌تعریف‌شده ساخته می‌شوند.</p>
         </div>
-        <a href="login.html" data-ui="button button-primary auth-submit" class="[-webkit-tap-highlight-color:transparent] [color:inherit] [text-decoration:none] [min-height:40px] [display:inline-flex] [align-items:center] [justify-content:center] [gap:8px] [padding:6px_10px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:12px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [@media(max-width:640px)]:[flex:1] disabled:[opacity:.48] disabled:[cursor:not-allowed] [color:var(--button-primary-text)] [background:var(--button-primary-bg)] dark:[color:var(--button-primary-dark-text)] dark:[background:var(--button-primary-dark-bg)] hover:[background:var(--primary-hover)] [width:100%] disabled:[opacity:.65] disabled:[cursor:wait]">ورود کاربر</a>
-        <p data-ui="auth-page-switch" class="[margin:20px_0_0] [color:var(--primary)] [font-size:14px] [text-align:center] [font-weight:750]">مدیر یا مدیر محتوا هستید؟ <a href="admin-login.html" class="[-webkit-tap-highlight-color:transparent] [color:inherit] [text-decoration:none]">ورود کارکنان</a></p>
+        <a href="login.html" data-ui="button button-primary auth-submit" class="button button-primary auth-submit" data-ui-style="ui-43b27471 ui-dca5ceb2 ui-d87d9fd6">ورود کاربر</a>
+        <p data-ui="auth-page-switch" class="auth-page-switch" data-ui-style="ui-f495ef8c">مدیر یا مدیر محتوا هستید؟ <a href="admin-login.html" >ورود کارکنان</a></p>
       </section>
     </main>
   </body>

@@ -32,6 +32,7 @@ async function boot() {
       MANAGER_EMAIL: "manager@example.test",
       MANAGER_PASSWORD: "manager-password-1",
       AI_API_KEY: "",
+      TRANSLATE_FALLBACK: "false",
       COLLECT_ON_START: "false"
     },
     seedSamples: false,

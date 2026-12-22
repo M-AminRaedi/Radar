@@ -1,4 +1,4 @@
-import { toggleUtilityClass, addUtilityClass } from "./tailwind-utilities.js";
+import { toggleUiState, addUiState } from "./ui-state.js";
 import { staffAuth } from "./staff-auth.js";
 import { detectServer, api } from "./server-api.js";
 
@@ -14,8 +14,8 @@ export function setupStaffLogin() {
 
   function showStatus(message, type = "") {
     status.textContent = message;
-    toggleUtilityClass(status, "is-error", type === "error", "[color:var(--danger)] [background:color-mix(in_srgb,_var(--danger)_10%,_var(--surface))]");
-    toggleUtilityClass(status, "is-info", type === "info", "[color:var(--info)] [background:color-mix(in_srgb,_var(--info)_10%,_var(--surface))]");
+    toggleUiState(status, "is-error", type === "error");
+    toggleUiState(status, "is-info", type === "info");
   }
 
   try {
@@ -34,7 +34,7 @@ export function setupStaffLogin() {
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    addUtilityClass(form, "was-validated", "[border-color:var(--danger)]");
+    addUiState(form, "was-validated");
     if (!form.reportValidity()) return;
 
     const data = new FormData(form);

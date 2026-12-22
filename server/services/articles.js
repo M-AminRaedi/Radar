@@ -51,6 +51,7 @@ export function toPublicArticle(row) {
     status: "published",
     author: row.author || row.source_name,
     aiGenerated: row.ai_generated === 1,
+    translated: Boolean(row.original_language && row.original_language !== "fa" && row.title && row.original_title && row.title !== row.original_title),
     keywords: keywordsOf(row.keywords)
   };
   if (row.region === "iran" || row.region === "international") article.region = row.region;
