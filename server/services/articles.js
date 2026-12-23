@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { httpError } from "../utils/http-errors.js";
 import { canonicalUrl } from "../utils/url.js";
-import { plainText, displayDate, CATEGORY_IMAGES, jaccard, tokenSet } from "../utils/text.js";
+import { plainText, displayDate, CATEGORY_IMAGES, jaccard, tokenSet, stripFeedBoilerplate } from "../utils/text.js";
 import { transaction } from "../database/db.js";
 
 export const ARTICLE_STATUSES = [
@@ -38,8 +38,8 @@ export function toPublicArticle(row) {
   const article = {
     id: row.id,
     title: row.title,
-    summary: row.summary,
-    content: row.content,
+    summary: stripFeedBoilerplate(row.summary) || row.summary,
+    content: stripFeedBoilerplate(row.content) || row.content,
     image: row.image,
     category: row.category_id,
     date: row.display_date,
@@ -64,7 +64,7 @@ export function toAdminArticle(row) {
     status: row.status,
     originalTitle: row.original_title,
     originalLanguage: row.original_language || "",
-    excerpt: row.excerpt,
+    excerpt: stripFeedBoilerplate(row.excerpt) || row.excerpt,
     region: row.region,
     collectedAt: row.collected_at,
     originalPublishedAt: row.original_published_at,

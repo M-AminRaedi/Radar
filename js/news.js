@@ -225,6 +225,11 @@ export function getPublicNews(news) {
   return news.filter((article) => getNewsStatus(article) === "published");
 }
 
+export function selectEditorPicks(news, limit = 4) {
+  const size = Math.max(1, Math.floor(limit) || 4);
+  return sortNewsByDate(getPublicNews(news), "newest").slice(0, size);
+}
+
 export function filterAdminNews(news, { query = "", category = "all", status = "all", order = "newest" } = {}) {
   const normalizedQuery = normalizeText(query);
   const filtered = news.filter((article) => {

@@ -99,6 +99,8 @@ test("RSS excerpts are plain text and scripts are removed", () => {
   assert.match(items[0].excerpt, /language models/);
   const atom = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Vision paper</title><link href="https://example.com/atom/1"/><updated>2026-12-02T00:00:00Z</updated><summary>Computer vision notes</summary></entry></feed>`;
   assert.equal(parseFeed(atom)[0].link, "https://example.com/atom/1");
+  const wordpress = `<?xml version="1.0"?><rss><channel><item><title>خبر وردپرس</title><link>https://example.com/wp/1</link><description>خلاصهٔ واقعی خبر. The post خبر وردپرس appeared first on دیجیاتو .</description></item></channel></rss>`;
+  assert.equal(parseFeed(wordpress)[0].excerpt, "خلاصهٔ واقعی خبر.");
 });
 
 test("server auth, editorial publication, and manager limits", async () => {

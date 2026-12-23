@@ -1,6 +1,6 @@
 import {
   applyNewsPatch, categoryName, diffNews, formatDate, formatNumber, getCategories,
-  getNewsBackend, getPublicNews, loadAdminNews, loadNews, validateNews
+  getNewsBackend, getPublicNews, loadAdminNews, loadNews, selectEditorPicks, validateNews
 } from "./news.js";
 import { getNewsPage } from "./search.js";
 import { removeFavorite, toggleFavorite } from "./favorites.js";
@@ -247,9 +247,19 @@ function buildHeader() {
   });
   actions.append(theme);
 
-  if (page === "admin") shell.append(brand, actions);
-  else shell.append(brand, nav, actions);
-  header.append(shell);
+  if (page === "admin") {
+    shell.append(brand, actions);
+    header.append(shell);
+  } else {
+    shell.append(brand, nav, actions);
+    header.append(shell);
+    const placeNav = () => {
+      if (window.matchMedia("(max-width: 800px)").matches) document.body.append(nav);
+      else shell.insertBefore(nav, actions);
+    };
+    placeNav();
+    window.matchMedia("(max-width: 800px)").addEventListener("change", placeNav);
+  }
 
   const syncScrolled = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
   window.addEventListener("scroll", syncScrolled, { passive: true });
@@ -439,11 +449,7 @@ function makeNewsCard(article, options = {}) {
   const heading = element("h3", "news-heading");
   heading.append(makeArticleLink(article));
 
-  const contentSentence = article.content.match(/[^.!؟]+[.!؟]?/u)?.[0]?.trim();
-  const summaryText = options.featuredMain && contentSentence && !article.summary.includes(contentSentence)
-    ? `${article.summary} ${contentSentence}`
-    : article.summary;
-  const summary = element("p", "news-summary", summaryText);
+  const summary = element("p", "news-summary", article.summary);
 
   const time = element("time", "news-date", formatDate(article.date));
   time.dateTime = article.date;
@@ -472,11 +478,11 @@ export function renderNewsCardPreview(article, container) {
 function renderFeatured() {
   const container = document.querySelector("#featured-news");
   if (!container) return;
-  const featured = getPublicNews(news).filter((article) => article.featured).slice(0, 4);
+  const featured = selectEditorPicks(news, 4);
   container.replaceChildren();
   container.removeAttribute("aria-busy");
   if (!featured.length) {
-    container.append(emptyState("هنوز خبری به‌عنوان ویژه انتخاب نشده است.", "خبرهای ویژه از پنل مدیریت انتخاب می‌شوند."));
+    container.append(emptyState("هنوز خبر منتشرشده‌ای نیست.", "پس از انتشار، تازه‌ترین خبر در این بخش دیده می‌شود."));
     return;
   }
   featured.forEach((article, index) => {
@@ -690,15 +696,26 @@ function renderLatest({ focusList = false } = {}) {
     order: document.querySelector("#sort-order")?.value ?? "newest",
     page: currentPage
   };
-  const result = getNewsPage(getPublicNews(news), filters);
+  const publicNews = getPublicNews(news);
+  const browsingHome = page === "home"
+    && !filters.query
+    && filters.category === "all"
+    && filters.region === "all"
+    && filters.order === "newest";
+  const pickIds = browsingHome ? new Set(selectEditorPicks(publicNews, 4).map((article) => article.id)) : null;
+  const source = pickIds ? publicNews.filter((article) => !pickIds.has(article.id)) : publicNews;
+  const result = getNewsPage(source, filters);
   currentPage = result.currentPage;
   syncUrl({ ...filters, page: currentPage });
   const count = document.querySelector("#news-count");
-  if (count) count.textContent = `${formatNumber(result.totalItems)} خبر`;
+  if (count) count.textContent = `${formatNumber(publicNews.length)} خبر`;
   container.replaceChildren();
   container.removeAttribute("aria-busy");
   if (!result.items.length) {
-    container.append(emptyState("خبری پیدا نشد.", "عبارت جست‌وجو یا دسته‌بندی را تغییر دهید."));
+    container.append(emptyState(
+      browsingHome && publicNews.length ? "خبر تازه‌تری در بخش انتخاب سردبیر آمده است." : "خبری پیدا نشد.",
+      browsingHome && publicNews.length ? "خبرهای بعدی پس از انتشار در این فهرست دیده می‌شوند." : "عبارت جست‌وجو یا دسته‌بندی را تغییر دهید."
+    ));
   } else {
     const visible = page === "home" ? result.items.slice(0, HOME_LATEST_LIMIT) : result.items;
     visible.forEach((article) => container.append(makeNewsCard(article)));

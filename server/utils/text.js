@@ -29,8 +29,17 @@ export function stripHtml(value) {
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
 }
 
+export function stripFeedBoilerplate(value) {
+  return String(value ?? "")
+    .replace(/\s*The post\b[\s\S]*?\bappeared first on\b[\s\S]*?(?=\n|$)/gi, "")
+    .replace(/\s*appeared first on\b[^\n]*/gi, "")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 export function plainText(value, max, { keepLines = false } = {}) {
-  let clean = stripHtml(value);
+  let clean = stripFeedBoilerplate(stripHtml(value));
   if (keepLines) {
     clean = clean.replace(/[^\S\n]+/g, " ").replace(/\n{3,}/g, "\n\n");
   } else {
