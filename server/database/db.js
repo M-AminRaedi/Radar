@@ -5,6 +5,7 @@ import { hashPassword } from "../utils/passwords.js";
 import { resolveSeedPasswords } from "../config/env.js";
 import { canonicalUrl } from "../utils/url.js";
 import { runMigrations } from "./migrate.js";
+import { DEFAULT_SITE_SETTINGS } from "../../js/site-settings.js";
 
 const CATEGORIES = [
   ["ai", "هوش مصنوعی", "assets/images/topic-ai.svg"],
@@ -76,8 +77,7 @@ function seedSources(db) {
 function seedSettings(db) {
   const timestamp = nowIso();
   const insert = db.prepare("INSERT OR IGNORE INTO site_settings (key, value, updated_at) VALUES (?, ?, ?)");
-  insert.run("title", "AI Radar", timestamp);
-  insert.run("description", "نبض تازه‌ترین تحولات دنیای هوش مصنوعی", timestamp);
+  for (const [key, value] of Object.entries(DEFAULT_SITE_SETTINGS)) insert.run(key, value, timestamp);
 }
 
 function seedSamples(db, newsFile) {

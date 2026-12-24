@@ -1,16 +1,14 @@
 import { asyncRoute } from "../utils/http-errors.js";
 import { incrementViews, listPublicArticles, toPublicArticle } from "../services/articles.js";
+import { mergeSiteSettings } from "../../js/site-settings.js";
 
 export function publicRoutes(router) {
   router.get("/settings", (req, res) => {
     const rows = req.app.locals.db.prepare("SELECT key, value FROM site_settings").all();
-    const settings = Object.fromEntries(rows.map((row) => [row.key, row.value]));
+    const settings = mergeSiteSettings(Object.fromEntries(rows.map((row) => [row.key, row.value])));
     res.json({
       backend: "sqlite",
-      settings: {
-        title: settings.title || "AI Radar",
-        description: settings.description || ""
-      }
+      settings
     });
   });
 

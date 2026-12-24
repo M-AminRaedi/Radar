@@ -1,30 +1,47 @@
 <!doctype html>
-<html lang="fa" dir="rtl" >
+<html lang="fa" dir="rtl">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#101b35">
     <meta name="robots" content="noindex, nofollow">
-    <title>ثبت‌نام غیرفعال | AI Radar</title>
+    <meta content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https: data:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'" http-equiv="Content-Security-Policy"/>
+    <title>ثبت‌نام کاربر | AI Radar</title>
     <script src="js/theme-init.js"></script>
     <link rel="icon" href="assets/icons/radar.svg" type="image/svg+xml">
-
+    <script src="js/app.js" type="module"></script>
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/responsive.css" />
     <link rel="stylesheet" href="css/components.css" />
   </head>
-  <body data-ui="auth-page-body" class="auth-page-body" data-ui-style="ui-d1550e4c">
-    <main data-ui="auth-page wrap" class="auth-page wrap" data-ui-style="ui-308224ed ui-7fdbf4a5">
-      <section aria-labelledby="registration-disabled-title" data-ui="auth-page-card" class="auth-page-card" data-ui-style="ui-ce6ab8be">
-        <a href="index.html" data-ui="auth-back-link" class="auth-back-link" data-ui-style="ui-9307cc58">← بازگشت به صفحهٔ اصلی</a>
-        <div data-ui="auth-page-heading" class="auth-page-heading" data-ui-style="ui-8381527e">
-          <span data-ui="eyebrow" class="eyebrow" data-ui-style="ui-20f00cec">حساب کاربری</span>
-          <h1 id="registration-disabled-title">ثبت‌نام عمومی غیرفعال است</h1>
-          <p>حساب‌های کاربران و کارکنان فقط از مسیرهای ازپیش‌تعریف‌شده ساخته می‌شوند.</p>
+  <body class="auth-page-body" data-page="register">
+    <main class="auth-page wrap">
+      <section aria-labelledby="auth-page-title" class="auth-page-card">
+        <a href="index.html" class="auth-back-link">← بازگشت به صفحهٔ اصلی</a>
+        <div class="auth-page-heading">
+          <span class="eyebrow">ثبت‌نام کاربران</span>
+          <h1 id="auth-page-title">ساخت حساب کاربری</h1>
+          <p>ابتدا با ایمیل ثبت‌نام کنید. بعد از ورود، نام، نام خانوادگی و شماره موبایل گرفته می‌شود.</p>
         </div>
-        <a href="login.html" data-ui="button button-primary auth-submit" class="button button-primary auth-submit" data-ui-style="ui-43b27471 ui-dca5ceb2 ui-d87d9fd6">ورود کاربر</a>
-        <p data-ui="auth-page-switch" class="auth-page-switch" data-ui-style="ui-f495ef8c">مدیر یا مدیر محتوا هستید؟ <a href="admin-login.html" >ورود کارکنان</a></p>
+        <form class="auth-form" data-auth-mode="register" id="auth-page-form">
+          <label class="auth-field" for="auth-email">
+            ایمیل
+            <input autocomplete="email" id="auth-email" name="email" required type="email"/>
+          </label>
+          <label class="auth-field" for="auth-password">
+            گذرواژه
+            <input autocomplete="new-password" id="auth-password" name="password" required type="password"/>
+          </label>
+          <label class="auth-field" for="auth-confirm-password">
+            تکرار گذرواژه
+            <input autocomplete="new-password" id="auth-confirm-password" name="confirm-password" required type="password"/>
+          </label>
+          <button class="button button-primary auth-submit" data-ui="button button-primary auth-submit" type="submit">ثبت‌نام</button>
+          <p aria-atomic="true" aria-live="polite" class="auth-status" id="auth-status" role="status"></p>
+        </form>
+        <p class="auth-page-switch">قبلاً ثبت‌نام کرده‌اید؟ <a href="login.html">ورود کاربر</a></p>
       </section>
     </main>
+    <div aria-atomic="true" aria-live="polite" class="toast-region" id="toast-region"></div>
   </body>
 </html>

@@ -56,27 +56,32 @@ test("user dashboard counts read history and recommends published news from sele
   assert.equal(dashboard.newsCount, 3);
 });
 
-test("public local registration is disabled", async () => {
-  const store = createAuthStore(memoryStorage());
+test("public local registration creates a user account from email", async () => {
+  const store = createAuthStore(memoryStorage(), { iterations: 1000 });
+  const created = await store.register({ email: "user@example.test", password: "pass1234word" });
 
-  await assert.rejects(
-    store.register({ name: "کاربر", email: "user@example.test", password: "pass1234word" }),
-    /ثبت‌نام عمومی در این نسخه غیرفعال است/
-  );
+  assert.equal(created.role, "user");
+  assert.equal(created.email, "user@example.test");
+  assert.equal(created.profileComplete, false);
 });
 
-test("user can change the local display name without changing email or role", async () => {
+test("user can complete first name, last name, and phone after email login", async () => {
   const store = createAuthStore(memoryStorage(), { iterations: 1000, allowRegistration: true });
   const created = await store.register({
-    name: "نام قدیمی",
     email: "reader@example.test",
     password: "pass1234word"
   });
 
-  const updated = store.updateProfile({ name: "نام تازه" });
+  const updated = store.updateProfile({
+    firstName: "محمد",
+    lastName: "امینی",
+    phone: "09123456789"
+  });
 
-  assert.equal(updated.name, "نام تازه");
+  assert.equal(updated.name, "محمد امینی");
+  assert.equal(updated.phone, "09123456789");
   assert.equal(updated.email, created.email);
   assert.equal(updated.role, "user");
-  assert.equal(store.getSessionUser().name, "نام تازه");
+  assert.equal(updated.profileComplete, true);
+  assert.equal(store.getSessionUser().name, "محمد امینی");
 });

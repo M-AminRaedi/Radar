@@ -25,7 +25,7 @@ test("unknown roles do not receive permissions", () => {
 });
 
 test("admin and manager navigation expose the editorial sections for their role", () => {
-  assert.deepEqual(getAdminNavViews("admin"), ["overview", "news", "sources", "reports", "categories", "users", "activity", "staff", "settings"]);
-  assert.deepEqual(getAdminNavViews("manager"), ["overview", "news", "reports", "activity"]);
+  assert.deepEqual(getAdminNavViews("admin"), ["overview", "homepage", "news", "sources", "reports", "categories", "users", "activity", "staff", "settings"]);
+  assert.deepEqual(getAdminNavViews("manager"), ["overview", "homepage", "news", "reports", "activity"]);
   assert.deepEqual(getAdminNavViews("unknown"), []);
 });

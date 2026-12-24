@@ -1,4 +1,5 @@
 import { authStore } from "./auth-store.js";
+import { mergeSiteSettings, validateSiteSettings } from "./site-settings.js";
 
 export const READING_HISTORY_KEY = "ai-radar-reading-history-v1";
 export const INTERESTS_KEY = "ai-radar-interests-v1";
@@ -9,11 +10,6 @@ export const ACTIVITY_LOG_KEY = "ai-radar-activity-log-v1";
 const HISTORY_WINDOW_MS = 10 * 60 * 1000;
 const HISTORY_LIMIT = 100;
 const ACTIVITY_LIMIT = 100;
-const DEFAULT_SITE_SETTINGS = Object.freeze({
-  title: "AI Radar",
-  description: "نبض تازه‌ترین تحولات دنیای هوش مصنوعی"
-});
-
 function getDefaultStorage() {
   try {
     return globalThis.localStorage ?? null;
@@ -138,23 +134,25 @@ export function createLocalUserDataStore({
   }
 
   function getSiteSettings() {
-    const settings = read(SITE_SETTINGS_KEY, {});
-    return {
-      title: typeof settings?.title === "string" ? settings.title : DEFAULT_SITE_SETTINGS.title,
-      description: typeof settings?.description === "string" ? settings.description : DEFAULT_SITE_SETTINGS.description
-    };
+    return mergeSiteSettings(read(SITE_SETTINGS_KEY, {}));
   }
 
-  function saveSiteSettings({ title, description }) {
-    const cleanTitle = String(title ?? "").trim();
-    const cleanDescription = String(description ?? "").trim();
-    if (cleanTitle.length < 2 || cleanTitle.length > 60) {
-      throw new Error("عنوان سایت باید بین ۲ تا ۶۰ نویسه باشد.");
+  function saveSiteSettings(input) {
+    const current = getSiteSettings();
+    let patch;
+    try {
+      patch = validateSiteSettings({ ...current, ...input });
+    } catch {
+      if (String(input?.title ?? current.title).trim().length < 2 || String(input?.title ?? current.title).trim().length > 60) {
+        throw new Error("عنوان سایت باید بین ۲ تا ۶۰ نویسه باشد.");
+      }
+      if (String(input?.description ?? current.description).trim().length < 10
+        || String(input?.description ?? current.description).trim().length > 180) {
+        throw new Error("توضیحات سایت باید بین ۱۰ تا ۱۸۰ نویسه باشد.");
+      }
+      throw new Error("یکی از متن‌های صفحهٔ اصلی خارج از محدودهٔ مجاز است.");
     }
-    if (cleanDescription.length < 10 || cleanDescription.length > 180) {
-      throw new Error("توضیحات سایت باید بین ۱۰ تا ۱۸۰ نویسه باشد.");
-    }
-    const settings = { title: cleanTitle, description: cleanDescription };
+    const settings = { ...current, ...patch };
     write(SITE_SETTINGS_KEY, settings);
     return settings;
   }

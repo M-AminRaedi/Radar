@@ -46,7 +46,7 @@ export function normalizeEmail(email) {
 
 export function validateRegistration({ name, email, password, confirmation }) {
   const cleanName = String(name ?? "").trim();
-  if (cleanName.length < 2 || cleanName.length > 60) return "نام باید بین ۲ تا ۶۰ نویسه باشد.";
+  if (cleanName && (cleanName.length < 2 || cleanName.length > 60)) return "نام باید بین ۲ تا ۶۰ نویسه باشد.";
   const cleanEmail = normalizeEmail(email);
   if (cleanEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) return "ایمیل معتبر نیست.";
   const secret = String(password ?? "");
@@ -57,13 +57,49 @@ export function validateRegistration({ name, email, password, confirmation }) {
   return null;
 }
 
+export function normalizePhone(phone) {
+  const digits = String(phone ?? "").replace(/[^\d+]/g, "");
+  if (digits.startsWith("+98")) return `0${digits.slice(3)}`;
+  if (digits.startsWith("0098")) return `0${digits.slice(4)}`;
+  if (digits.startsWith("98") && digits.length === 12) return `0${digits.slice(2)}`;
+  return digits;
+}
+
+export function validateProfile({ firstName, lastName, phone }) {
+  const cleanFirst = String(firstName ?? "").trim();
+  const cleanLast = String(lastName ?? "").trim();
+  const cleanPhone = normalizePhone(phone);
+  if (cleanFirst.length < 2 || cleanFirst.length > 40) return "نام باید بین ۲ تا ۴۰ نویسه باشد.";
+  if (cleanLast.length < 2 || cleanLast.length > 40) return "نام خانوادگی باید بین ۲ تا ۴۰ نویسه باشد.";
+  if (!/^09\d{9}$/.test(cleanPhone)) return "شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.";
+  return null;
+}
+
+function displayName(user) {
+  const full = [user.firstName, user.lastName].map((part) => String(part ?? "").trim()).filter(Boolean).join(" ");
+  return full || String(user.name ?? "").trim();
+}
+
 function publicUser(user) {
-  return { id: user.id, name: user.name, email: user.email, role: "user", createdAt: user.createdAt };
+  const firstName = String(user.firstName ?? "").trim();
+  const lastName = String(user.lastName ?? "").trim();
+  const phone = String(user.phone ?? "").trim();
+  return {
+    id: user.id,
+    name: displayName(user),
+    firstName,
+    lastName,
+    phone,
+    email: user.email,
+    role: "user",
+    createdAt: user.createdAt,
+    profileComplete: Boolean(firstName && lastName && phone)
+  };
 }
 
 export function createAuthStore(
   storage = (() => { try { return globalThis.localStorage; } catch { return null; } })(),
-  { iterations = PBKDF2_ITERATIONS, now = () => Date.now(), allowRegistration = false } = {}
+  { iterations = PBKDF2_ITERATIONS, now = () => Date.now(), allowRegistration = true } = {}
 ) {
   function readJson(key, fallback) {
     try {
@@ -123,7 +159,10 @@ export function createAuthStore(
     const hash = await derive(password, salt, iterations);
     const user = {
       id: crypto.randomUUID(),
-      name: String(name).trim(),
+      name: String(name ?? "").trim(),
+      firstName: "",
+      lastName: "",
+      phone: "",
       email: cleanEmail,
       role: "user",
       salt: toBase64(salt),
@@ -167,17 +206,36 @@ export function createAuthStore(
     removeKey(SESSION_KEY);
   }
 
-  function updateProfile({ name }) {
-    const user = getSessionUser();
-    if (!user) throw new AuthError("نشست کاربری معتبر نیست؛ دوباره وارد شوید.");
-    const cleanName = String(name ?? "").trim();
-    if (cleanName.length < 2 || cleanName.length > 60) {
-      throw new AuthError("نام نمایشی باید بین ۲ تا ۶۰ نویسه باشد.");
-    }
+  function updateProfile({ name, firstName, lastName, phone }) {
+    const session = getSessionUser();
+    if (!session) throw new AuthError("نشست کاربری معتبر نیست؛ دوباره وارد شوید.");
     const users = getUsers();
-    const updated = users.map((item) => item.id === user.id ? { ...item, name: cleanName } : item);
-    writeJson(USERS_KEY, updated);
-    return publicUser(updated.find((item) => item.id === user.id));
+    const current = users.find((item) => item.id === session.id);
+    if (!current) throw new AuthError("نشست کاربری معتبر نیست؛ دوباره وارد شوید.");
+    let next = { ...current };
+    if (firstName !== undefined || lastName !== undefined || phone !== undefined) {
+      const problem = validateProfile({
+        firstName: firstName ?? current.firstName,
+        lastName: lastName ?? current.lastName,
+        phone: phone ?? current.phone
+      });
+      if (problem) throw new AuthError(problem);
+      next = {
+        ...next,
+        firstName: String(firstName ?? current.firstName).trim(),
+        lastName: String(lastName ?? current.lastName).trim(),
+        phone: normalizePhone(phone ?? current.phone)
+      };
+      next.name = `${next.firstName} ${next.lastName}`.trim();
+    } else {
+      const cleanName = String(name ?? "").trim();
+      if (cleanName.length < 2 || cleanName.length > 60) {
+        throw new AuthError("نام نمایشی باید بین ۲ تا ۶۰ نویسه باشد.");
+      }
+      next.name = cleanName;
+    }
+    writeJson(USERS_KEY, users.map((item) => item.id === session.id ? next : item));
+    return publicUser(next);
   }
 
   return { register, login, logout, getSessionUser, getUsers, updateProfile };

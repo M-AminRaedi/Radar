@@ -1131,9 +1131,18 @@ html.theme-transitioning *::after {
 .empty-state h1, .empty-state h2 { margin: 5px 0; color: var(--text-primary); font-size: 18px; }
 .empty-state p { margin: 4px 0 16px; font-size: 14px; }
 .toast-region { position: fixed; z-index: 80; inset-inline-end: 20px; bottom: 20px; display: grid; gap: 8px; }
-.toast { max-width: min(420px, calc(100vw - 36px)); padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; color: var(--text-primary); background: var(--surface); box-shadow: var(--shadow-md); font-size: 14px; animation: toast-in .18s ease-out; }
-.toast-success { border-right: 3px solid var(--success); }
-.toast-error { border-right: 3px solid var(--danger); }
+.toast { --toast-tone: var(--success); max-width: min(420px, calc(100vw - 36px)); min-width: min(300px, calc(100vw - 36px)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 13px 12px 13px 14px; border: 1px solid color-mix(in srgb, var(--toast-tone) 42%, var(--border)); border-inline-start: 5px solid var(--toast-tone); border-radius: 14px; color: var(--text-primary); background: color-mix(in srgb, var(--toast-tone) 18%, var(--surface)); box-shadow: var(--shadow-md); font-size: 14px; animation: toast-in .18s ease-out; }
+.toast-success { --toast-tone: var(--success); }
+.toast-error, .toast-delete { --toast-tone: var(--danger); }
+.toast-warning { --toast-tone: var(--warning); }
+.toast-info { --toast-tone: var(--info); }
+.toast-icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--toast-tone); }
+.toast-icon svg { width: 16px; height: 16px; }
+.toast-copy { min-width: 0; display: grid; gap: 2px; }
+.toast-title { color: var(--toast-tone); font-size: 13px; font-weight: 800; line-height: 1.5; }
+.toast-message { margin: 0; color: var(--text-primary); font-size: 13.5px; line-height: 1.7; }
+.toast-close { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; color: var(--text-muted); background: transparent; font-size: 18px; line-height: 1; cursor: pointer; }
+.toast-close:hover { color: var(--text-primary); background: color-mix(in srgb, var(--toast-tone) 12%, var(--surface)); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1182,6 +1191,8 @@ html.theme-transitioning *::after {
 .account-history-title:hover { color: var(--primary); }
 .account-history-meta { flex: 0 0 auto; color: var(--text-muted); font-size: 12px; }
 .account-settings-grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.account-profile-complete { max-width: 520px; }
+.account-profile-complete h2 { margin: 6px 0 8px; }
 .account-form { display: grid; gap: 12px; }
 .account-form > label { display: grid; gap: 6px; color: var(--text-secondary); font-size: 13px; font-weight: 650; }
 .account-form input:not([type="checkbox"]) { width: 100%; min-height: 44px; padding: 8px 11px; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-primary); background: var(--surface); }

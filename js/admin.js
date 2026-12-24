@@ -1,5 +1,6 @@
 import {
-  CATEGORIES, categoryName, filterAdminNews, formatNumber, getCategories, getNewsStatus, isValidImageSource, loadAdminNews, validateNews
+  CATEGORIES, categoryName, filterAdminNews, formatNumber, getCategories, getNewsStatus, getPublicNews,
+  isValidImageSource, loadAdminNews, selectEditorPicks, sortNewsByDate, validateNews
 } from "./news.js";
 import {
   addCategory, createCategoryConfiguration, getManagedCategories, removeCategory, updateCategory
@@ -14,6 +15,8 @@ import {
 } from "./app.js";
 import { api, isServerMode } from "./server-api.js";
 import { userData } from "./user-data.js";
+import { authStore } from "./auth-store.js";
+import { mergeSiteSettings } from "./site-settings.js";
 
 function addUiState(element, state) {
   if (!element) return;
@@ -50,7 +53,7 @@ const visibleAdminViews = new Set(getAdminNavViews(currentStaff.role));
 const staffAccessNote = document.querySelector("#staff-access-note");
 staffAccessNote.textContent = currentStaff.role === "admin"
   ? "مدیر اصلی · دسترسی کامل به محتوای تحریریه و تنظیمات مدیریتی."
-  : "مدیر محتوا · مدیریت و انتشار خبرها، گزارش‌ها و رویدادهای تحریریه.";
+  : "مدیر محتوا · مدیریت و انتشار خبرها، صفحه اصلی سایت، گزارش‌ها و رویدادهای تحریریه.";
 document.querySelectorAll("[data-admin-view]").forEach((item) => {
   item.hidden = !visibleAdminViews.has(item.dataset.adminView);
 });
@@ -479,7 +482,8 @@ function applyNewsStatus(article, status) {
         approved: "خبر تأیید شد و هنوز در سایت عمومی نیست.",
         rejected: "خبر رد شد و در سایت عمومی دیده نمی‌شود."
       };
-      notify(successMessages[nextStatus] || "وضعیت خبر به‌روز شد.", nextStatus === "rejected" ? "error" : "success");
+      const toastType = nextStatus === "published" ? "success" : nextStatus === "rejected" || nextStatus === "draft" ? "warning" : "info";
+      notify(successMessages[nextStatus] || "وضعیت خبر به‌روز شد.", toastType);
     }).catch((error) => notify(error.message || "انتشار انجام نشد.", "error"));
     return;
   }
@@ -501,7 +505,7 @@ function applyNewsStatus(article, status) {
     notify(activityError
       ? `وضعیت خبر تغییر کرد؛ ثبت گزارش ناموفق بود: ${activityError}`
       : status === "published" ? "خبر منتشر شد." : "خبر به پیش‌نویس منتقل شد.",
-    activityError ? "error" : "success");
+    activityError ? "error" : status === "published" ? "success" : "warning");
   } catch (error) {
     notify(error.message, "error");
   }
@@ -670,7 +674,7 @@ function submitForm(event) {
       showTab("tab-news-list");
       renderList();
       renderOverview();
-      notify(id ? "تغییرات خبر در سرور ذخیره شد." : "خبر در سرور ذخیره شد.");
+      notify(id ? "تغییرات خبر در سرور ذخیره شد." : "خبر در سرور ذخیره شد.", id ? "info" : status === "published" ? "success" : "info");
     }).catch((error) => notify(error.message, "error"));
     return;
   }
@@ -693,7 +697,7 @@ function submitForm(event) {
       ? `${id ? "تغییرات ذخیره شد" : "خبر ذخیره شد"}؛ فقط ۴ خبر ویژه در صفحه اصلی نمایش داده می‌شود.`
       : id ? "تغییرات خبر ذخیره شد." : status === "published" ? "خبر منتشر شد." : "پیش‌نویس خبر ذخیره شد.";
     notify(activityError ? `${saveMessage} ثبت گزارش ناموفق بود: ${activityError}` : saveMessage,
-      activityError ? "error" : "success");
+      activityError ? "error" : id ? "info" : status === "published" ? "success" : "info");
   } catch (error) {
     notify(error.message, "error");
   }
@@ -737,7 +741,7 @@ function deleteNews(id) {
       resetForm();
       renderList();
       renderOverview();
-      notify("خبر از پایگاه داده حذف شد.");
+      notify("خبر از پایگاه داده حذف شد.", "delete");
     }).catch((error) => notify(error.message, "error"));
     return;
   }
@@ -754,7 +758,7 @@ function deleteNews(id) {
     renderList();
     renderOverview();
     notify(activityError ? `خبر حذف شد؛ ثبت گزارش ناموفق بود: ${activityError}` : "خبر حذف شد.",
-      activityError ? "error" : "success");
+      activityError ? "error" : "delete");
   } catch (error) {
     notify(error.message, "error");
   }
@@ -1132,20 +1136,123 @@ function resetStaffForm() {
   if (cancelEdit) cancelEdit.hidden = true;
 }
 
-async function renderSettings() {
+async function loadSiteSettings() {
   if (isServerMode()) {
-    try {
-      const response = await api("/api/public/settings");
-      document.querySelector("#site-title").value = response.settings.title;
-      document.querySelector("#site-description").value = response.settings.description;
-    } catch (error) {
-      notify(error.message, "error");
-    }
+    const response = await api("/api/public/settings");
+    return mergeSiteSettings(response.settings);
+  }
+  return userData.getSiteSettings();
+}
+
+async function renderSettings() {
+  try {
+    const settings = await loadSiteSettings();
+    document.querySelector("#site-title").value = settings.title;
+    document.querySelector("#site-description").value = settings.description;
+  } catch (error) {
+    notify(error.message, "error");
+  }
+}
+
+function renderHomepageArticles(container, articles, emptyMessage) {
+  if (!container) return;
+  container.replaceChildren();
+  if (!articles.length) {
+    renderEmpty(container, emptyMessage);
     return;
   }
-  const settings = userData.getSiteSettings();
-  document.querySelector("#site-title").value = settings.title;
-  document.querySelector("#site-description").value = settings.description;
+  articles.forEach((article) => {
+    const item = node("article", "", undefined, "homepage-item");
+    item.append(
+      node("strong", "", article.title),
+      node("small", "", `${categoryName(article.category)} · ${formatNumber(article.views ?? 0)} بازدید`)
+    );
+    const actions = node("div", "", undefined, "homepage-item-actions");
+    const view = node("a", "button button-outline button-sm", "مشاهده در سایت");
+    view.href = `article.html?id=${encodeURIComponent(article.id)}`;
+    view.target = "_blank";
+    view.rel = "noopener";
+    const edit = node("button", "button button-quiet button-sm", "ویرایش");
+    edit.type = "button";
+    edit.addEventListener("click", () => openArticleForm(article));
+    actions.append(view, edit);
+    item.append(actions);
+    container.append(item);
+  });
+}
+
+async function renderHomepage() {
+  const news = getCurrentNews();
+  const picks = selectEditorPicks(news, 4);
+  const pickIds = new Set(picks.map((article) => article.id));
+  const latest = sortNewsByDate(getPublicNews(news).filter((article) => !pickIds.has(article.id)), "newest").slice(0, 8);
+  const popular = [...getPublicNews(news)].sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 6);
+  renderHomepageArticles(document.querySelector("#admin-homepage-picks"), picks, "هنوز خبر منتشرشده‌ای برای این بخش نیست.");
+  renderHomepageArticles(document.querySelector("#admin-homepage-latest"), latest, "خبر تازه‌ای بعد از انتخاب سردبیر باقی نمانده است.");
+  renderHomepageArticles(document.querySelector("#admin-homepage-popular"), popular, "هنوز بازدیدی برای رتبه‌بندی ثبت نشده است.");
+  const categories = document.querySelector("#admin-homepage-categories");
+  if (categories) {
+    categories.replaceChildren();
+    getCategories().forEach((category) => {
+      const count = getPublicNews(news).filter((article) => article.category === category.id).length;
+      const item = node("article", "", undefined, "homepage-item");
+      item.append(node("strong", "", category.name), node("small", "", `${formatNumber(count)} خبر منتشرشده`));
+      categories.append(item);
+    });
+  }
+  try {
+    const settings = await loadSiteSettings();
+    const canEdit = hasPermission(currentStaff.role, PERMISSIONS.SETTINGS_MANAGE);
+    document.querySelector("#hero-title-input").value = settings.heroTitle;
+    document.querySelector("#hero-accent-input").value = settings.heroAccent;
+    document.querySelector("#hero-text-input").value = settings.heroText;
+    document.querySelector("#newsletter-title-input").value = settings.newsletterTitle;
+    document.querySelector("#newsletter-text-input").value = settings.newsletterText;
+    ["#hero-title-input", "#hero-accent-input", "#hero-text-input", "#newsletter-title-input", "#newsletter-text-input"]
+      .forEach((selector) => { document.querySelector(selector).disabled = !canEdit; });
+    const saveButton = document.querySelector("#save-homepage-copy");
+    if (saveButton) saveButton.hidden = !canEdit;
+    const preview = document.querySelector("#admin-newsletter-preview");
+    if (preview) {
+      preview.replaceChildren(node("strong", "", settings.newsletterTitle), node("p", "", settings.newsletterText));
+    }
+  } catch (error) {
+    notify(error.message, "error");
+  }
+}
+
+async function renderUsers() {
+  const container = document.querySelector("#admin-user-list");
+  if (!container) return;
+  const localUsers = authStore.getUsers().map((user) => ({
+    name: user.name || [user.firstName, user.lastName].filter(Boolean).join(" ") || "—",
+    email: user.email,
+    source: "مرورگر",
+    createdAt: user.createdAt
+  }));
+  let serverUsers = [];
+  if (isServerMode()) {
+    try {
+      const response = await api("/api/admin/users");
+      serverUsers = (response.users || []).map((user) => ({
+        name: user.displayName || "—",
+        email: user.email,
+        source: "سرور",
+        createdAt: user.createdAt
+      }));
+    } catch (error) {
+      renderEmpty(container, error.message);
+      return;
+    }
+  }
+  const rows = [...serverUsers, ...localUsers];
+  renderTable(container, [
+    { label: "نام", className: "table-primary" },
+    { label: "ایمیل" },
+    { label: "محل حساب" },
+    { label: "تاریخ عضویت" }
+  ], rows.map((user) => [user.name, user.email, user.source, dateLabel(user.createdAt)]),
+  "حساب کاربری عمومی ثبت نشده است.");
 }
 
 const viewPermissions = {
@@ -1335,6 +1442,8 @@ function showAdminView(name, { updateHash = true } = {}) {
     renderStaff();
   }
   if (name === "settings") renderSettings();
+  if (name === "homepage") renderHomepage();
+  if (name === "users") renderUsers();
   if (name === "activity") renderActivityList(document.querySelector("#admin-activity-list"));
   if (name === "sources") renderSources().catch((error) => notify(error.message, "error"));
   if (name === "reports") renderReports().catch((error) => notify(error.message, "error"));
@@ -1526,6 +1635,34 @@ document.querySelector("#cancel-staff-edit").addEventListener("click", () => {
   resetStaffForm();
   document.querySelector("#staff-dialog")?.close();
 });
+document.querySelector("#homepage-copy-form")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const active = getActiveStaff();
+  if (!active) return;
+  if (!hasPermission(active.role, PERMISSIONS.SETTINGS_MANAGE)) {
+    notify("نقش شما اجازهٔ تغییر متن صفحه اصلی را ندارد.", "error");
+    return;
+  }
+  const payload = {
+    heroTitle: document.querySelector("#hero-title-input").value,
+    heroAccent: document.querySelector("#hero-accent-input").value,
+    heroText: document.querySelector("#hero-text-input").value,
+    newsletterTitle: document.querySelector("#newsletter-title-input").value,
+    newsletterText: document.querySelector("#newsletter-text-input").value
+  };
+  try {
+    const current = await loadSiteSettings();
+    const settings = isServerMode()
+      ? (await api("/api/admin/settings", { method: "PUT", body: JSON.stringify({ ...current, ...payload }) })).settings
+      : userData.saveSiteSettings({ ...current, ...payload });
+    globalThis.__AI_RADAR_SETTINGS = mergeSiteSettings(settings);
+    applySiteSettings();
+    await renderHomepage();
+    notify("متن صفحه اصلی ذخیره شد.", "info");
+  } catch (error) {
+    notify(error.message, "error");
+  }
+});
 document.querySelector("#site-settings-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const active = getActiveStaff();
@@ -1589,5 +1726,6 @@ onExternalNewsChange(() => {
   renderList();
   renderOverview();
   if (!document.querySelector("#admin-view-categories").hidden) renderCategories();
+  if (!document.querySelector("#admin-view-homepage")?.hidden) renderHomepage();
   notify("خبرها در تب دیگری تغییر کرد و فهرست به‌روز شد.");
 });

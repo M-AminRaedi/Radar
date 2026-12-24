@@ -27,8 +27,8 @@ const ROLE_PERMISSIONS = Object.freeze({
 });
 
 const ADMIN_NAV_VIEWS = Object.freeze({
-  admin: ["overview", "news", "sources", "reports", "categories", "users", "activity", "staff", "settings"],
-  manager: ["overview", "news", "reports", "activity"]
+  admin: ["overview", "homepage", "news", "sources", "reports", "categories", "users", "activity", "staff", "settings"],
+  manager: ["overview", "homepage", "news", "reports", "activity"]
 });
 
 export function hasPermission(role, permission) {

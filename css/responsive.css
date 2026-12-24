@@ -102,7 +102,8 @@
 
 @media (max-width: 640px) {
   .wrap { width: min(calc(100% - 30px), 500px); }
-  body[data-page="admin"] { padding-bottom: 0; }
+  body[data-page="admin"],
+  body[data-page="account"] { padding-bottom: 0; }
   .header-inner { min-height: 64px; }
   #site-header { backdrop-filter: none; }
   body { padding-bottom: calc(94px + env(safe-area-inset-bottom)); }

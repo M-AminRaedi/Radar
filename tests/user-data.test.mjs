@@ -54,6 +54,9 @@ test("site settings and local activity are persisted with validation", () => {
 
   data.saveSiteSettings({ title: "رادار تازه", description: "آخرین خبرهای هوش مصنوعی در یک‌جا" });
   assert.equal(data.getSiteSettings().title, "رادار تازه");
+  data.saveSiteSettings({ heroTitle: "نبض تازه فناوری", newsletterTitle: "خبرنامه رادار" });
+  assert.equal(data.getSiteSettings().heroTitle, "نبض تازه فناوری");
+  assert.equal(data.getSiteSettings().newsletterTitle, "خبرنامه رادار");
   assert.throws(() => data.saveSiteSettings({ title: "x", description: "کوتاه" }), /عنوان سایت/);
   data.recordActivity({ action: "ویرایش خبر", entity: "خبر آزمایشی", actor: "admin@example.test" });
   assert.equal(data.getActivityLog()[0].entity, "خبر آزمایشی");

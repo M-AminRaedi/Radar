@@ -14,6 +14,7 @@ import {
   collectEnabledSources, collectSource, createSource, getSource, listSources, removeSource, setSourceEnabled, updateSource
 } from "../services/collector.js";
 import { processArticle, processQueue, retryArticle } from "../services/pipeline.js";
+import { mergeSiteSettings, validateSiteSettings } from "../../js/site-settings.js";
 
 function actor(req) {
   return req.user.email;
@@ -191,6 +192,20 @@ export function adminRoutes(router) {
     });
   });
 
+  router.get("/users", requirePermission(PERMISSIONS.USERS_MANAGE), (req, res) => {
+    res.json({
+      users: req.app.locals.db.prepare(`SELECT id, email, display_name, role_id, created_at
+        FROM users WHERE role_id = 'user' ORDER BY created_at DESC`).all()
+        .map((user) => ({
+          id: user.id,
+          email: user.email,
+          displayName: user.display_name,
+          role: user.role_id,
+          createdAt: user.created_at
+        }))
+    });
+  });
+
   router.get("/staff", requirePermission(PERMISSIONS.STAFF_MANAGE), (req, res) => {
     res.json({
       staff: req.app.locals.db.prepare("SELECT id, email, display_name, role_id FROM users WHERE role_id IN ('admin', 'manager') ORDER BY email").all()
@@ -282,14 +297,28 @@ export function adminRoutes(router) {
   });
 
   router.put("/settings", requirePermission(PERMISSIONS.SETTINGS_MANAGE), (req, res) => {
-    const title = plainText(req.body?.title, 60);
-    const description = plainText(req.body?.description, 180);
-    if (title.length < 2 || description.length < 10) throw httpError(400, "عنوان یا توضیحات سایت کوتاه است.");
+    const current = mergeSiteSettings(Object.fromEntries(
+      req.app.locals.db.prepare("SELECT key, value FROM site_settings").all().map((row) => [row.key, row.value])
+    ));
+    let patch;
+    try {
+      patch = validateSiteSettings({
+        title: req.body?.title ?? current.title,
+        description: req.body?.description ?? current.description,
+        heroTitle: req.body?.heroTitle ?? current.heroTitle,
+        heroAccent: req.body?.heroAccent ?? current.heroAccent,
+        heroText: req.body?.heroText ?? current.heroText,
+        newsletterTitle: req.body?.newsletterTitle ?? current.newsletterTitle,
+        newsletterText: req.body?.newsletterText ?? current.newsletterText
+      });
+    } catch {
+      throw httpError(400, "عنوان یا متن صفحهٔ اصلی خارج از محدودهٔ مجاز است.");
+    }
     const timestamp = new Date().toISOString();
     const save = req.app.locals.db.prepare(`INSERT INTO site_settings (key, value, updated_at) VALUES (?, ?, ?)
       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`);
-    save.run("title", title, timestamp);
-    save.run("description", description, timestamp);
-    res.json({ settings: { title, description } });
+    for (const [key, value] of Object.entries(patch)) save.run(key, plainText(value, 220), timestamp);
+    recordAdminEvent(req, "update-settings", "site", Object.keys(patch).join(","));
+    res.json({ settings: mergeSiteSettings({ ...current, ...patch }) });
   });
 }

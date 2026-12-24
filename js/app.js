@@ -14,6 +14,7 @@ import { bootstrapServerStaff } from "./server-api.js";
 import {
   CATEGORY_CONFIG_KEY, INTERESTS_KEY, READING_HISTORY_KEY, SITE_SETTINGS_KEY, userData
 } from "./user-data.js";
+import { mergeSiteSettings } from "./site-settings.js";
 import {
   FAVORITES_KEY, NEWS_PATCH_KEY, THEME_KEY, clearNewsOverride, getFavorites, getLegacyNews, getNewsPatch, getTheme, saveNewsPatch, saveTheme
 } from "./storage.js";
@@ -28,7 +29,7 @@ let themeTransitionTimer;
 const HOME_LATEST_LIMIT = 8;
 
 function activeSiteSettings() {
-  return globalThis.__AI_RADAR_SETTINGS || userData.getSiteSettings();
+  return mergeSiteSettings(globalThis.__AI_RADAR_SETTINGS || userData.getSiteSettings());
 }
 
 function element(tag, markers = "", text) {
@@ -114,6 +115,9 @@ function makeActionIcon(name) {
     link: [["path", { d: "M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.6 1.6" }], ["path", { d: "M14 10.5a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 19.2l1.6-1.6" }]],
     source: [["path", { d: "M14 4h6v6m-9 5 9-9" }], ["path", { d: "M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" }]],
     search: [["circle", { cx: "11", cy: "11", r: "6.5" }], ["path", { d: "m16 16 4.5 4.5" }]],
+    close: [["path", { d: "M6 6l12 12M18 6 6 18" }]],
+    trash: [["path", { d: "M5 7h14M10 7V5h4v2M8 7v12h8V7" }]],
+    alert: [["path", { d: "M12 3 22 21H2z" }], ["path", { d: "M12 10v5M12 18h.01" }]],
     related: [["rect", { x: "4", y: "4", width: "16", height: "16", rx: "2" }], ["path", { d: "M8 8h8M8 12h8M8 16h5" }]],
     calendar: [["rect", { x: "4", y: "5", width: "16", height: "15", rx: "2.5" }], ["path", { d: "M4 10h16M8 3v4M16 3v4" }]],
     eye: [["path", { d: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" }], ["circle", { cx: "12", cy: "12", r: "3" }]],
@@ -147,9 +151,27 @@ function safeUrl(value, fallback = "") {
 
 export function showToast(message, type = "success") {
   if (!toastRegion) return;
+  const kinds = {
+    success: { className: "toast-success", title: "انجام شد", icon: "check", role: "status" },
+    error: { className: "toast-error", title: "خطا", icon: "alert", role: "alert" },
+    warning: { className: "toast-warning", title: "توجه", icon: "alert", role: "status" },
+    info: { className: "toast-info", title: "ویرایش شد", icon: "info", role: "status" },
+    delete: { className: "toast-delete", title: "حذف شد", icon: "trash", role: "status" }
+  };
+  const kind = kinds[type] || kinds.success;
   toastRegion.replaceChildren();
-  const toast = element("div", `toast ${type === "error" ? "toast-error" : "toast-success"}`, message);
-  toast.setAttribute("role", type === "error" ? "alert" : "status");
+  const toast = element("div", `toast ${kind.className}`);
+  toast.setAttribute("role", kind.role);
+  const icon = element("span", "toast-icon");
+  icon.setAttribute("aria-hidden", "true");
+  icon.append(makeActionIcon(kind.icon));
+  const copy = element("div", "toast-copy");
+  copy.append(element("strong", "toast-title", kind.title), element("p", "toast-message", message));
+  const close = element("button", "toast-close", "×");
+  close.type = "button";
+  close.setAttribute("aria-label", "بستن اعلان");
+  close.addEventListener("click", () => toast.remove());
+  toast.append(icon, copy, close);
   toastRegion.append(toast);
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => toast.remove(), 5200);
@@ -167,6 +189,7 @@ function addSkipLink() {
 
 function buildHeader() {
   addSkipLink();
+  if (page === "account") return;
   const header = document.querySelector("#site-header");
   if (!header) return;
   const shell = element("div", "header-inner wrap");
@@ -183,6 +206,12 @@ function buildHeader() {
   nav.id = "site-navigation";
   nav.setAttribute("aria-label", "منوی اصلی");
   const currentUser = authStore.getSessionUser();
+  const accountLabel = currentUser
+    ? (currentUser.profileComplete ? currentUser.name : "تکمیل پروفایل")
+    : "ورود کاربران";
+  const accountMobile = currentUser
+    ? (currentUser.profileComplete ? currentUser.name.split(" ")[0] : "پروفایل")
+    : "ورود";
   const links = page === "admin" ? [] : [
     { href: "index.html", label: "صفحه اصلی", mobileLabel: "خانه", icon: "home", active: page === "home" && !window.location.hash },
     { href: "news.html", label: "آخرین خبرها", mobileLabel: "خبرها", icon: "search", active: page === "news" },
@@ -190,8 +219,8 @@ function buildHeader() {
     { href: "favorites.html", label: "علاقه‌مندی‌ها", mobileLabel: "ذخیره‌ها", icon: "favorites", active: page === "favorites" },
     {
       href: currentUser ? "account.html" : "login.html",
-      label: currentUser ? "حساب کاربری" : "ورود کاربران",
-      mobileLabel: currentUser ? "حساب" : "ورود",
+      label: accountLabel,
+      mobileLabel: accountMobile,
       icon: "account",
       active: page === "login" || page === "register" || page === "account"
     }
@@ -268,7 +297,7 @@ function buildHeader() {
 }
 
 function addBackToTop() {
-  if (page === "admin") return;
+  if (page === "admin" || page === "account") return;
   const button = element("button", "back-to-top");
   button.type = "button";
   button.hidden = true;
@@ -287,14 +316,15 @@ function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   const themeColor = document.querySelector('meta[name="theme-color"]');
   if (themeColor) themeColor.content = getComputedStyle(document.documentElement).getPropertyValue("--background").trim();
-  const button = document.querySelector("[data-ui~='theme-toggle']");
-  if (button) {
-    const isDark = theme === "dark";
-    button.querySelector("[data-ui~='theme-label']").textContent = isDark ? "تاریک" : "روشن";
-    button.querySelector("[data-ui~='theme-thumb-icon']").src = isDark ? "assets/icons/moon.svg" : "assets/icons/sun.svg";
+  const isDark = theme === "dark";
+  document.querySelectorAll(".theme-toggle").forEach((button) => {
+    const label = button.querySelector(".theme-label");
+    const icon = button.querySelector(".theme-thumb-icon");
+    if (label) label.textContent = isDark ? "تاریک" : "روشن";
+    if (icon) icon.src = isDark ? "assets/icons/moon.svg" : "assets/icons/sun.svg";
     button.setAttribute("aria-checked", String(isDark));
     button.title = `تغییر به تم ${isDark ? "روشن" : "تاریک"}`;
-  }
+  });
 }
 
 export function applySiteSettings() {
@@ -303,13 +333,25 @@ export function applySiteSettings() {
     name.textContent = settings.title;
   });
   document.querySelector('meta[name="description"]')?.setAttribute("content", settings.description);
-  if (page === "home") document.title = `${settings.title} | رادار هوش مصنوعی`;
-  else document.title = document.title.replace(/ \| AI Radar$/, ` | ${settings.title}`);
+  if (page === "home") {
+    document.title = `${settings.title} | رادار هوش مصنوعی`;
+    const heroTitle = document.querySelector("#hero-title");
+    if (heroTitle) {
+      heroTitle.replaceChildren(document.createTextNode(settings.heroTitle), document.createElement("br"));
+      heroTitle.append(element("span", "", settings.heroAccent));
+    }
+    const heroText = document.querySelector("#hero-text");
+    if (heroText) heroText.textContent = settings.heroText;
+    const newsletterTitle = document.querySelector("#newsletter-title");
+    if (newsletterTitle) newsletterTitle.textContent = settings.newsletterTitle;
+    const newsletterText = document.querySelector("#newsletter-text");
+    if (newsletterText) newsletterText.textContent = settings.newsletterText;
+  } else document.title = document.title.replace(/ \| AI Radar$/, ` | ${settings.title}`);
 }
 
 function buildFooter() {
   const footer = document.querySelector("#site-footer");
-  if (!footer || page === "admin") return;
+  if (!footer || page === "admin" || page === "account") return;
   const settings = activeSiteSettings();
   const inner = element("div", "footer-inner wrap");
 
@@ -338,7 +380,7 @@ function buildFooter() {
   quickColumn.append(element("h2", "footer-heading", "دسترسی سریع"));
   const quick = element("nav", "footer-links");
   quick.setAttribute("aria-label", "پیوندهای سریع");
-  [["index.html", "صفحه اصلی"], ["news.html", "آخرین خبرها"], ["favorites.html", "علاقه‌مندی‌ها"], [authStore.getSessionUser() ? "account.html" : "login.html", authStore.getSessionUser() ? "حساب کاربری" : "ورود کاربران"]]
+  [["index.html", "صفحه اصلی"], ["news.html", "آخرین خبرها"], ["favorites.html", "علاقه‌مندی‌ها"], [authStore.getSessionUser() ? "account.html" : "login.html", authStore.getSessionUser() ? (authStore.getSessionUser().profileComplete ? authStore.getSessionUser().name : "تکمیل پروفایل") : "ورود کاربران"]]
     .forEach(([href, label]) => {
       const link = element("a", "", label);
       link.href = href;
@@ -1150,13 +1192,249 @@ function computeLocalNews() {
   }
 }
 
+const ACCOUNT_VIEWS = {
+  overview: { title: "نمای کلی", description: "خلاصه‌ای از حساب، خبرهای ذخیره‌شده و پیشنهادها." },
+  history: { title: "تاریخچه مطالعه", description: "آخرین خبرهایی که باز کرده‌ای." },
+  interests: { title: "موضوع‌های من", description: "دسته‌هایی که برای پیشنهاد خبر انتخاب می‌کنی." },
+  profile: { title: "تنظیمات حساب", description: "نام، شماره موبایل و خروج از حساب." }
+};
+let currentAccountView = "overview";
+let accountShellReady = false;
+
+function spriteIcon(id) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", `#${id}`);
+  svg.append(use);
+  return svg;
+}
+
+function accountControl(tag, className, label, iconId) {
+  const node = element(tag, className);
+  if (tag === "button") node.type = "button";
+  if (iconId) node.append(spriteIcon(iconId));
+  node.append(document.createTextNode(label));
+  return node;
+}
+
+function accountPanel(title, iconId) {
+  const panel = element("section", "admin-panel");
+  const head = element("div", "panel-head");
+  const heading = element("h3");
+  if (iconId) heading.append(spriteIcon(iconId));
+  heading.append(document.createTextNode(title));
+  head.append(heading);
+  panel.append(head);
+  return { panel, head };
+}
+
+function accountStat(label, value, iconId, tone) {
+  const card = element("article", `stat-card ${tone}`);
+  const icon = element("span", "stat-icon");
+  icon.append(spriteIcon(iconId));
+  const body = element("div", "stat-body");
+  body.append(element("span", "stat-label", label), element("strong", "", formatNumber(value)));
+  card.append(icon, body);
+  return card;
+}
+
+function accountView(name) {
+  const meta = ACCOUNT_VIEWS[name];
+  const section = element("section", "admin-view account-view");
+  section.dataset.accountSection = name;
+  section.dataset.title = meta.title;
+  section.dataset.description = meta.description;
+  section.hidden = name !== currentAccountView;
+  return section;
+}
+
+function logoutAccount() {
+  authStore.logout();
+  window.location.replace("index.html");
+}
+
+function setAccountDrawer(open) {
+  const app = document.querySelector("#account-app");
+  const toggle = document.querySelector("#account-sidebar-toggle");
+  if (!app) return;
+  app.dataset.drawer = open ? "open" : "closed";
+  toggle?.setAttribute("aria-expanded", String(open));
+}
+
+function setAccountSidebar(collapsed) {
+  const app = document.querySelector("#account-app");
+  const collapse = document.querySelector("#account-sidebar-collapse");
+  const label = document.querySelector("#account-sidebar-collapse-label");
+  if (!app) return;
+  app.dataset.sidebar = collapsed ? "collapsed" : "expanded";
+  collapse?.setAttribute("aria-expanded", String(!collapsed));
+  if (label) label.textContent = collapsed ? "باز کردن منو" : "جمع کردن منو";
+}
+
+function showAccountView(name, { updateHash = true } = {}) {
+  const view = ACCOUNT_VIEWS[name] ? name : "overview";
+  currentAccountView = view;
+  const meta = ACCOUNT_VIEWS[view];
+  document.querySelectorAll("[data-account-section]").forEach((section) => {
+    section.hidden = section.dataset.accountSection !== view;
+  });
+  const currentTitle = document.querySelector("#account-current-title");
+  const pageTitle = document.querySelector("#account-page-title");
+  const pageDescription = document.querySelector("#account-page-description");
+  if (currentTitle) currentTitle.textContent = meta.title;
+  if (pageTitle) pageTitle.textContent = meta.title;
+  if (pageDescription) pageDescription.textContent = meta.description;
+  document.title = `${meta.title} | داشبورد کاربر`;
+  document.querySelectorAll("[data-account-view]").forEach((button) => {
+    if (button.dataset.accountView === view) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+  if (updateHash && window.location.hash !== `#${view}`) window.history.replaceState(null, "", `#${view}`);
+  setAccountDrawer(false);
+}
+
+function setupAccountShell() {
+  if (accountShellReady) return;
+  accountShellReady = true;
+  const app = document.querySelector("#account-app");
+  const toggle = document.querySelector("#account-sidebar-toggle");
+  const compact = window.matchMedia("(max-width: 1000px)");
+  const toggleSidebar = () => {
+    if (compact.matches) setAccountDrawer(app?.dataset.drawer !== "open");
+    else setAccountSidebar(app?.dataset.sidebar !== "collapsed");
+  };
+  toggle?.addEventListener("click", toggleSidebar);
+  document.querySelector("#account-bottom-more")?.addEventListener("click", () => setAccountDrawer(true));
+  document.querySelector("#account-drawer-close")?.addEventListener("click", () => setAccountDrawer(false));
+  document.querySelector("#account-scrim")?.addEventListener("click", () => setAccountDrawer(false));
+  document.querySelector("#account-sidebar-collapse")?.addEventListener("click", () => {
+    setAccountSidebar(app?.dataset.sidebar !== "collapsed");
+  });
+  document.querySelectorAll("[data-account-view]").forEach((button) => {
+    button.addEventListener("click", () => showAccountView(button.dataset.accountView));
+  });
+  document.querySelector("#account-sidebar-logout")?.addEventListener("click", () => {
+    if (!authStore.getSessionUser()) {
+      window.location.href = "login.html?next=account.html";
+      return;
+    }
+    logoutAccount();
+  });
+  document.querySelector("#account-theme-toggle")?.addEventListener("click", () => {
+    try {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      saveTheme(next);
+      document.documentElement.classList.add("theme-transitioning");
+      applyTheme(next);
+      window.clearTimeout(themeTransitionTimer);
+      themeTransitionTimer = window.setTimeout(
+        () => document.documentElement.classList.remove("theme-transitioning"),
+        320
+      );
+    } catch (error) {
+      showToast(error.message, "error");
+    }
+  });
+  compact.addEventListener("change", () => {
+    setAccountDrawer(false);
+    if (compact.matches) setAccountSidebar(false);
+  });
+  window.addEventListener("hashchange", () => {
+    const name = window.location.hash.slice(1).replace(/^user-/, "");
+    if (ACCOUNT_VIEWS[name]) showAccountView(name, { updateHash: false });
+  });
+}
+
+function syncAccountIdentity(user) {
+  const initial = document.querySelector("#account-user-initial");
+  const logout = document.querySelector("#account-sidebar-logout");
+  const label = logout?.querySelector(".nav-label");
+  if (initial) initial.textContent = (user?.firstName || user?.name || "ک").trim().charAt(0) || "ک";
+  if (label) label.textContent = user ? "خروج" : "ورود";
+}
+
 function renderAccount() {
   const container = document.querySelector("#account-content");
   if (!container) return;
+  setupAccountShell();
   const user = authStore.getSessionUser();
+  syncAccountIdentity(user);
   container.replaceChildren();
   if (!user) {
-    container.append(emptyState("وارد حساب خود نشده‌اید.", "برای دیدن پروفایل ابتدا وارد شوید.", "login.html?next=account.html", "ورود به حساب"));
+    const panel = accountPanel("ورود لازم است", "i-user").panel;
+    panel.classList.add("narrow-panel");
+    panel.append(emptyState("وارد حساب خود نشده‌اید.", "برای دیدن پروفایل ابتدا وارد شوید.", "login.html?next=account.html", "ورود به حساب"));
+    container.append(panel);
+    showAccountView("overview", { updateHash: false });
+    return;
+  }
+  if (!user.profileComplete) {
+    currentAccountView = "profile";
+    const panel = accountPanel("تکمیل پروفایل", "i-user").panel;
+    panel.classList.add("narrow-panel", "account-profile-complete");
+    panel.append(element("p", "muted", "ورود با ایمیل انجام شد. برای ساخت داشبورد، نام، نام خانوادگی و شماره موبایل را وارد کنید."));
+    const form = element("form", "admin-form");
+    const nameRow = element("div", "form-row");
+    const firstLabel = element("label", "", "نام");
+    const firstInput = element("input");
+    firstInput.name = "firstName";
+    firstInput.autocomplete = "given-name";
+    firstInput.required = true;
+    firstInput.minLength = 2;
+    firstInput.maxLength = 40;
+    firstInput.value = user.firstName || "";
+    firstLabel.append(firstInput);
+    const lastLabel = element("label", "", "نام خانوادگی");
+    const lastInput = element("input");
+    lastInput.name = "lastName";
+    lastInput.autocomplete = "family-name";
+    lastInput.required = true;
+    lastInput.minLength = 2;
+    lastInput.maxLength = 40;
+    lastInput.value = user.lastName || "";
+    lastLabel.append(lastInput);
+    nameRow.append(firstLabel, lastLabel);
+    const phoneLabel = element("label", "", "شماره موبایل");
+    const phoneInput = element("input");
+    phoneInput.name = "phone";
+    phoneInput.type = "tel";
+    phoneInput.inputMode = "tel";
+    phoneInput.autocomplete = "tel";
+    phoneInput.required = true;
+    phoneInput.placeholder = "09123456789";
+    phoneInput.dir = "ltr";
+    phoneInput.value = user.phone || "";
+    phoneLabel.append(phoneInput);
+    const save = accountControl("button", "button button-primary", "ذخیره و ورود به داشبورد", "i-check");
+    save.type = "submit";
+    const actions = element("div", "form-actions");
+    actions.append(save);
+    form.append(nameRow, phoneLabel, actions);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      try {
+        authStore.updateProfile({
+          firstName: firstInput.value,
+          lastName: lastInput.value,
+          phone: phoneInput.value
+        });
+        showToast("پروفایل تکمیل شد.");
+        window.location.reload();
+      } catch (error) {
+        showToast(error.message, "error");
+      }
+    });
+    panel.append(form);
+    container.append(panel);
+    const currentTitle = document.querySelector("#account-current-title");
+    const pageTitle = document.querySelector("#account-page-title");
+    const pageDescription = document.querySelector("#account-page-description");
+    if (currentTitle) currentTitle.textContent = "تکمیل پروفایل";
+    if (pageTitle) pageTitle.textContent = "تکمیل پروفایل";
+    if (pageDescription) pageDescription.textContent = "نام، نام خانوادگی و شماره موبایل را وارد کنید.";
     return;
   }
 
@@ -1172,74 +1450,67 @@ function renderAccount() {
     return;
   }
 
-  const layout = element("div", "account-dashboard", undefined);
-  const welcome = element("section", "account-welcome", undefined);
-  welcome.append(
-    element("span", "eyebrow", "فضای شخصی شما"),
-    element("h2", "", `خوش آمدی، ${user.name}`),
-    element("p", "", "خبرهای ذخیره‌شده، مطالعه‌ها و موضوع‌های موردعلاقه‌ات را مدیریت کن.")
-  );
-  const personalNav = element("nav", "account-nav", undefined);
-  personalNav.setAttribute("aria-label", "بخش‌های داشبورد کاربر");
-  [
-    ["#user-overview", "نمای کلی"],
-    ["favorites.html", "علاقه‌مندی‌ها"],
-    ["#user-history", "تاریخچه مطالعه"],
-    ["#user-interests", "موضوع‌های من"],
-    ["#user-profile", "تنظیمات حساب"]
-  ].forEach(([href, label]) => {
-    const link = element("a", "account-nav-link", label);
-    link.href = href;
-    personalNav.append(link);
-  });
+  const hashView = window.location.hash.slice(1).replace(/^user-/, "");
+  if (ACCOUNT_VIEWS[hashView]) currentAccountView = hashView;
 
-  const stats = element("section", "account-dashboard-stats", undefined);
+  const overview = accountView("overview");
+  const stats = element("section", "admin-stats");
   stats.setAttribute("aria-label", "آمار حساب کاربری");
-  [
-    ["خبرهای منتشرشده", dashboard.newsCount],
-    ["علاقه‌مندی‌ها", dashboard.savedCount],
-    ["مطالعه‌های ثبت‌شده", dashboard.readCount]
-  ].forEach(([label, value]) => {
-    const card = element("article", "account-dashboard-stat", undefined);
-    card.append(
-      element("span", "", label),
-      element("strong", "", formatNumber(value))
-    );
-    stats.append(card);
-  });
+  stats.append(
+    accountStat("خبرهای منتشرشده", dashboard.newsCount, "i-news", "tone-blue"),
+    accountStat("علاقه‌مندی‌ها", dashboard.savedCount, "i-bookmark", "tone-green"),
+    accountStat("مطالعه‌های ثبت‌شده", dashboard.readCount, "i-clock", "tone-amber")
+  );
+  const quick = element("div", "quick-actions");
+  const favoritesLink = accountControl("a", "button button-outline", "دیدن علاقه‌مندی‌ها", "i-bookmark");
+  favoritesLink.href = "favorites.html";
+  const newsLink = accountControl("a", "button button-outline", "مرور آخرین خبرها", "i-news");
+  newsLink.href = "news.html";
+  quick.append(favoritesLink, newsLink);
 
-  const recent = element("section", "account-recent-saved", undefined);
-  recent.id = "user-overview";
-  const recentHeading = element("div", "section-heading", undefined);
-  const recentHeadingCopy = element("div");
-  recentHeadingCopy.append(element("span", "eyebrow", "برای مطالعهٔ بعدی"), element("h2", "", "آخرین خبرهای ذخیره‌شده"));
-  const allFavorites = element("a", "text-link", "مشاهدهٔ همه");
+  const recent = accountPanel("آخرین خبرهای ذخیره‌شده", "i-bookmark");
+  const allFavorites = accountControl("a", "button button-quiet button-sm", "مشاهدهٔ همه", "i-external");
   allFavorites.href = "favorites.html";
-  recentHeading.append(recentHeadingCopy, allFavorites);
-  const savedList = element("div", "account-saved-list", undefined);
+  recent.head.append(allFavorites);
+  const savedList = element("div", "account-saved-list");
   if (!dashboard.latestSaved.length) {
     savedList.append(emptyState("هنوز خبری ذخیره نکرده‌ای.", "برای پیدا کردن خبرها، فهرست کامل را ببین.", "news.html", "مرور خبرها"));
   } else {
     dashboard.latestSaved.forEach((article) => savedList.append(makeNewsCard(article, { compact: true })));
   }
-  recent.append(recentHeading, savedList);
+  recent.panel.append(savedList);
 
-  const historyPanel = element("section", "account-card account-history-card", undefined);
-  historyPanel.id = "user-history";
-  const historyHeading = element("div", "section-heading", undefined);
-  historyHeading.append(element("h2", "", "تاریخچهٔ مطالعه"));
-  const clearHistory = element("button", "button button-quiet", "پاک‌کردن تاریخچه");
-  clearHistory.type = "button";
-  historyHeading.append(clearHistory);
-  const historyList = element("ol", "account-history-list", undefined);
+  const recommendations = accountPanel("پیشنهاد خبر", "i-tag");
+  const recommendationList = element("div", "account-saved-list");
+  if (!interests.length) {
+    const empty = emptyState("موضوعی انتخاب نشده است.", "دسته‌های موردعلاقه‌ات را تعیین کن تا خبرهای مرتبط پیشنهاد شوند.");
+    const pick = accountControl("button", "button button-primary", "انتخاب موضوع‌ها", "i-tag");
+    pick.addEventListener("click", () => showAccountView("interests"));
+    empty.append(pick);
+    recommendationList.append(empty);
+  } else if (!dashboard.recommendations.length) {
+    recommendationList.append(emptyState("خبر تازه‌ای در موضوع‌های انتخابی نیست.", "بعداً دوباره به این بخش سر بزن."));
+  } else {
+    dashboard.recommendations.forEach((article) => recommendationList.append(makeNewsCard(article, { compact: true })));
+  }
+  recommendations.panel.append(recommendationList);
+  const overviewGrid = element("div", "overview-grid");
+  overviewGrid.append(recent.panel, recommendations.panel);
+  overview.append(stats, quick, overviewGrid);
+
+  const historyView = accountView("history");
+  const historyPanel = accountPanel("تاریخچهٔ مطالعه", "i-clock");
+  const clearHistory = accountControl("button", "button button-quiet button-sm", "پاک‌کردن تاریخچه");
+  historyPanel.head.append(clearHistory);
+  const historyList = element("ol", "account-history-list");
   const publicArticles = getPublicNews(news);
   if (!dashboard.latestHistory.length) {
-    const emptyItem = element("li", "account-history-empty", undefined);
+    const emptyItem = element("li", "account-history-empty");
     emptyItem.append(emptyState("تاریخچه‌ای نداریم.", "وقتی خبری را باز کنی، آخرین مطالعه‌ها اینجا ثبت می‌شوند.", "news.html", "رفتن به خبرها"));
     historyList.append(emptyItem);
   } else {
     dashboard.latestHistory.forEach((entry) => {
-      const item = element("li", "account-history-item", undefined);
+      const item = element("li", "account-history-item");
       const article = publicArticles.find((candidate) => candidate.id === entry.articleId);
       const title = article ? makeArticleLink(article, "account-history-title") : element("span", "account-history-title", entry.title);
       const metadata = element("span", "account-history-meta", `${categoryName(entry.category)} · ${new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(entry.viewedAt))}`);
@@ -1252,84 +1523,21 @@ function renderAccount() {
     try {
       userData.clearReadingHistory();
       showToast("تاریخچه پاک شد.");
+      currentAccountView = "history";
       renderAccount();
     } catch (error) {
       showToast(error.message, "error");
     }
   });
-  historyPanel.append(historyHeading, historyList);
+  historyPanel.panel.append(historyList);
+  historyView.append(historyPanel.panel);
 
-  const recommendations = element("section", "account-recommendations", undefined);
-  recommendations.id = "user-recommendations";
-  const recommendationHeading = element("div", "section-heading", undefined);
-  const recommendationHeadingCopy = element("div");
-  recommendationHeadingCopy.append(element("span", "eyebrow", "بر اساس موضوع‌های تو"), element("h2", "", "پیشنهاد خبر"));
-  recommendationHeading.append(recommendationHeadingCopy);
-  const recommendationList = element("div", "account-saved-list", undefined);
-  if (!interests.length) {
-    recommendationList.append(emptyState("موضوعی انتخاب نشده است.", "دسته‌های موردعلاقه‌ات را تعیین کن تا خبرهای مرتبط پیشنهاد شوند.", "#user-interests", "انتخاب موضوع‌ها"));
-  } else if (!dashboard.recommendations.length) {
-    recommendationList.append(emptyState("خبر تازه‌ای در موضوع‌های انتخابی نیست.", "بعداً دوباره به این بخش سر بزن."));
-  } else {
-    dashboard.recommendations.forEach((article) => recommendationList.append(makeNewsCard(article, { compact: true })));
-  }
-  recommendations.append(recommendationHeading, recommendationList);
-
-  const settingsGrid = element("div", "account-settings-grid", undefined);
-  const profile = element("section", "account-card", undefined);
-  profile.id = "user-profile";
-  profile.append(element("h2", "", "تنظیمات حساب"));
-  const profileForm = element("form", "account-form", undefined);
-  profileForm.id = "user-profile-form";
-  const nameLabel = element("label", "", "نام نمایشی");
-  const nameInput = element("input");
-  nameInput.className = "profile-input";
-  nameInput.name = "name";
-  nameInput.autocomplete = "name";
-  nameInput.value = user.name;
-  nameInput.minLength = 2;
-  nameInput.maxLength = 60;
-  nameInput.required = true;
-  nameLabel.append(nameInput);
-  const emailLabel = element("label", "", "ایمیل");
-  const emailInput = element("input");
-  emailInput.className = "profile-input";
-  emailInput.type = "email";
-  emailInput.value = user.email;
-  emailInput.readOnly = true;
-  emailInput.dir = "ltr";
-  emailLabel.append(emailInput);
-  const saveProfile = element("button", "button button-primary", "ذخیرهٔ نام");
-  saveProfile.type = "submit";
-  profileForm.append(nameLabel, emailLabel, saveProfile);
-  profileForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (!profileForm.reportValidity()) return;
-    try {
-      authStore.updateProfile({ name: nameInput.value });
-      showToast("نام نمایشی به‌روزرسانی شد.");
-      renderAccount();
-    } catch (error) {
-      showToast(error.message, "error");
-    }
-  });
-  const themeNote = element("p", "muted small", "برای تغییر تم روشن یا تاریک از کلید تم در سربرگ استفاده کن. تصویر پروفایل در نسخهٔ فعلی پشتیبانی نمی‌شود.");
-  const passwordNote = element("p", "muted small", "تغییر گذرواژه غیرفعال است؛ این نسخه بک‌اند امن برای تغییر اعتبارنامه ندارد.");
-  const logout = element("button", "button button-danger", "خروج از حساب");
-  logout.type = "button";
-  logout.addEventListener("click", () => {
-    authStore.logout();
-    window.location.replace("index.html");
-  });
-  profile.append(profileForm, themeNote, passwordNote, logout);
-
-  const interestPanel = element("section", "account-card", undefined);
-  interestPanel.id = "user-interests";
-  interestPanel.append(element("h2", "", "دسته‌های موردعلاقه"));
-  const interestForm = element("form", "account-form", undefined);
-  const interestList = element("div", "interest-list", undefined);
+  const interestsView = accountView("interests");
+  const interestPanel = accountPanel("دسته‌های موردعلاقه", "i-tag").panel;
+  const interestForm = element("form", "admin-form");
+  const interestList = element("div", "interest-list");
   getCategories().forEach((category) => {
-    const label = element("label", "interest-option", undefined);
+    const label = element("label", "interest-option");
     const checkbox = element("input");
     checkbox.className = "interest-checkbox";
     checkbox.type = "checkbox";
@@ -1339,33 +1547,102 @@ function renderAccount() {
     label.append(checkbox, element("span", "", category.name));
     interestList.append(label);
   });
-  const saveInterests = element("button", "button button-primary", "ذخیرهٔ موضوع‌ها");
+  const saveInterests = accountControl("button", "button button-primary", "ذخیرهٔ موضوع‌ها", "i-check");
   saveInterests.type = "submit";
-  interestForm.append(interestList, saveInterests);
+  const interestActions = element("div", "form-actions");
+  interestActions.append(saveInterests);
+  interestForm.append(interestList, interestActions);
   interestForm.addEventListener("submit", (event) => {
     event.preventDefault();
     try {
       const selected = [...interestForm.querySelectorAll('input[name="interest"]:checked')].map((input) => input.value);
       userData.saveInterests(selected, getCategories().map((category) => category.id));
       showToast("موضوع‌های موردعلاقه ذخیره شدند.");
+      currentAccountView = "interests";
       renderAccount();
     } catch (error) {
       showToast(error.message, "error");
     }
   });
   interestPanel.append(interestForm);
-  settingsGrid.append(profile, interestPanel);
+  interestsView.append(interestPanel);
 
-  const quickLinks = element("section", "account-quick-links", undefined);
-  quickLinks.setAttribute("aria-label", "دسترسی سریع");
-  const favoritesLink = element("a", "button button-outline", "دیدن علاقه‌مندی‌ها");
-  favoritesLink.href = "favorites.html";
-  const newsLink = element("a", "button button-outline", "مرور آخرین خبرها");
-  newsLink.href = "news.html";
-  quickLinks.append(favoritesLink, newsLink);
+  const profileView = accountView("profile");
+  const profile = accountPanel("تنظیمات حساب", "i-settings").panel;
+  profile.classList.add("narrow-panel");
+  const profileForm = element("form", "admin-form");
+  profileForm.id = "user-profile-form";
+  const profileRow = element("div", "form-row");
+  const firstLabel = element("label", "", "نام");
+  const firstInput = element("input");
+  firstInput.className = "profile-input";
+  firstInput.name = "firstName";
+  firstInput.autocomplete = "given-name";
+  firstInput.value = user.firstName;
+  firstInput.minLength = 2;
+  firstInput.maxLength = 40;
+  firstInput.required = true;
+  firstLabel.append(firstInput);
+  const lastLabel = element("label", "", "نام خانوادگی");
+  const lastInput = element("input");
+  lastInput.className = "profile-input";
+  lastInput.name = "lastName";
+  lastInput.autocomplete = "family-name";
+  lastInput.value = user.lastName;
+  lastInput.minLength = 2;
+  lastInput.maxLength = 40;
+  lastInput.required = true;
+  lastLabel.append(lastInput);
+  profileRow.append(firstLabel, lastLabel);
+  const phoneLabel = element("label", "", "شماره موبایل");
+  const phoneInput = element("input");
+  phoneInput.className = "profile-input";
+  phoneInput.name = "phone";
+  phoneInput.type = "tel";
+  phoneInput.autocomplete = "tel";
+  phoneInput.value = user.phone;
+  phoneInput.dir = "ltr";
+  phoneInput.required = true;
+  phoneLabel.append(phoneInput);
+  const emailLabel = element("label", "", "ایمیل");
+  const emailInput = element("input");
+  emailInput.className = "profile-input";
+  emailInput.type = "email";
+  emailInput.value = user.email;
+  emailInput.readOnly = true;
+  emailInput.dir = "ltr";
+  emailLabel.append(emailInput);
+  const saveProfile = accountControl("button", "button button-primary", "ذخیرهٔ مشخصات", "i-check");
+  saveProfile.type = "submit";
+  const logout = accountControl("button", "button button-danger", "خروج از حساب", "i-logout");
+  logout.addEventListener("click", logoutAccount);
+  const profileActions = element("div", "form-actions");
+  profileActions.append(saveProfile, logout);
+  profileForm.append(profileRow, phoneLabel, emailLabel, profileActions);
+  profileForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!profileForm.reportValidity()) return;
+    try {
+      authStore.updateProfile({
+        firstName: firstInput.value,
+        lastName: lastInput.value,
+        phone: phoneInput.value
+      });
+      showToast("مشخصات حساب به‌روزرسانی شد.");
+      window.location.reload();
+    } catch (error) {
+      showToast(error.message, "error");
+    }
+  });
+  profile.append(
+    profileForm,
+    element("p", "muted small", "برای تغییر تم روشن یا تاریک از کلید تم در نوار بالا استفاده کن. تصویر پروفایل در نسخهٔ فعلی پشتیبانی نمی‌شود."),
+    element("p", "muted small", "تغییر گذرواژه غیرفعال است؛ این نسخه بک‌اند امن برای تغییر اعتبارنامه ندارد.")
+  );
+  profileView.append(profile);
 
-  layout.append(welcome, personalNav, stats, recent, historyPanel, recommendations, settingsGrid, quickLinks);
-  container.append(layout);
+  container.append(overview, historyView, interestsView, profileView);
+  showAccountView(currentAccountView, { updateHash: false });
 }
 
 function renderAdminBlocked(message) {
@@ -1423,8 +1700,8 @@ async function loadServerSettings() {
     const response = await fetch("/api/public/settings", { headers: { Accept: "application/json" } });
     if (!response.ok) return;
     const body = await response.json();
-    if (body?.backend === "sqlite" && body.settings?.title && body.settings?.description) {
-      globalThis.__AI_RADAR_SETTINGS = body.settings;
+    if (body?.backend === "sqlite" && body.settings?.title) {
+      globalThis.__AI_RADAR_SETTINGS = mergeSiteSettings(body.settings);
     }
   } catch {
     /* اجرای ایستا بدون سرور */

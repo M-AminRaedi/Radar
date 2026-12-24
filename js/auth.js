@@ -18,8 +18,9 @@ export function setupAuthPage() {
   }
   form.noValidate = true;
 
-  if (authStore.getSessionUser()) {
-    window.location.replace(nextPage());
+  const existing = authStore.getSessionUser();
+  if (existing) {
+    window.location.replace(existing.profileComplete ? nextPage() : "account.html");
     return;
   }
 
@@ -64,7 +65,7 @@ export function setupAuthPage() {
         })
         : await authStore.login({ email: data.get("email"), password: data.get("password") });
       migrateGuestFavorites(user.id);
-      window.location.replace(nextPage());
+      window.location.replace(user.profileComplete ? nextPage() : "account.html");
     } catch (error) {
       showStatus(error.message, "error");
       if (password) password.value = "";
