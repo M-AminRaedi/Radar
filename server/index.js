@@ -9,8 +9,8 @@ const server = app.listen(port, host, () => {
   const ai = app.locals.config.aiApiKey ? "فعال" : "غیرفعال (کلید تنظیم نشده)";
   console.log(`AI Radar روی http://${host}:${port} در حال اجراست. پردازش هوشمند: ${ai}`);
 });
-server.requestTimeout = 30_000;
-server.headersTimeout = 35_000;
+server.requestTimeout = 180_000;
+server.headersTimeout = 185_000;
 
 function shutdown() {
   app.locals.stopScheduler?.();

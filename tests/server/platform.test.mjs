@@ -209,6 +209,7 @@ test("collection stores one copy, keeps failures, and works without an AI key", 
     assert.ok(stored);
     assert.equal(stored.status, "pending_review");
     assert.equal(stored.aiGenerated, false);
+    assert.equal(stored.image, "assets/images/cover.svg");
     assert.equal((await fetch(`${ctx.base}/api/public/news`).then((response) => response.json())).articles.some((item) => item.id === stored.id), false);
     const duplicates = await fetch(`${ctx.base}/api/admin/logs/duplicates`, { headers: withAuth(adminAuth) });
     assert.equal((await duplicates.json()).reports.length >= 1, true);
@@ -292,6 +293,20 @@ test("static pages and the database file are not exposed as server internals", a
     assert.equal(dbFile.status, 404);
     const envFile = await fetch(`${ctx.base}/.env`);
     assert.equal(envFile.status, 404);
+  } finally {
+    await ctx.close();
+  }
+});
+
+test("page assets and session checks are not blocked by the login rate limit", async () => {
+  const ctx = await boot();
+  try {
+    for (let index = 0; index < 30; index += 1) {
+      const page = await fetch(`${ctx.base}/news.html`);
+      assert.equal(page.status, 200);
+      const me = await fetch(`${ctx.base}/api/auth/me`);
+      assert.equal(me.status, 401);
+    }
   } finally {
     await ctx.close();
   }

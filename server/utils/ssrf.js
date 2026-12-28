@@ -123,10 +123,11 @@ function requestOnce(url, addresses, timeoutMs, maxBytes, request = {}) {
         }
       });
       res.on("end", () => {
+        const buffer = Buffer.concat(chunks);
         resolve({
           status: res.statusCode || 0,
           headers: res.headers,
-          body: Buffer.concat(chunks).toString("utf8")
+          body: request.binary ? buffer : buffer.toString("utf8")
         });
       });
     });
@@ -143,14 +144,18 @@ function requestOnce(url, addresses, timeoutMs, maxBytes, request = {}) {
   });
 }
 
-export async function fetchPublicText(rawUrl, options = {}) {
+async function fetchPublic(rawUrl, options = {}) {
   const timeoutMs = options.timeoutMs ?? 12000;
   const maxBytes = options.maxBytes ?? 2_000_000;
   const lookup = options.lookup;
+  const headers = options.headers || {};
   let current = String(rawUrl);
   for (let hop = 0; hop < 4; hop += 1) {
     const target = await assertPublicHttpUrl(current, { lookup });
-    const response = await requestOnce(target.url, target.addresses, timeoutMs, maxBytes);
+    const response = await requestOnce(target.url, target.addresses, timeoutMs, maxBytes, {
+      headers,
+      binary: Boolean(options.binary)
+    });
     if (response.status >= 300 && response.status < 400) {
       const location = response.headers.location;
       if (!location) throw httpError(502, "منبع بدون نشانی انتقال پاسخ داد.");
@@ -160,9 +165,28 @@ export async function fetchPublicText(rawUrl, options = {}) {
     if (response.status < 200 || response.status >= 300) {
       throw httpError(502, `منبع با وضعیت ${response.status} پاسخ داد.`);
     }
-    return response.body;
+    return response;
   }
   throw httpError(502, "تعداد انتقال‌های منبع بیش از حد مجاز است.");
+}
+
+export async function fetchPublicText(rawUrl, options = {}) {
+  const response = await fetchPublic(rawUrl, options);
+  return response.body;
+}
+
+export async function fetchPublicBuffer(rawUrl, options = {}) {
+  const response = await fetchPublic(rawUrl, {
+    timeoutMs: options.timeoutMs ?? 8000,
+    maxBytes: options.maxBytes ?? 4_000_000,
+    lookup: options.lookup,
+    binary: true,
+    headers: {
+      Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+      ...(options.headers || {})
+    }
+  });
+  return { buffer: response.body, headers: response.headers };
 }
 
 export async function postPublicJson(rawUrl, payload, options = {}) {

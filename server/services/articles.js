@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { httpError } from "../utils/http-errors.js";
 import { canonicalUrl } from "../utils/url.js";
 import { plainText, displayDate, CATEGORY_IMAGES, jaccard, tokenSet, stripFeedBoilerplate } from "../utils/text.js";
+import { FALLBACK_ARTICLE_IMAGE } from "./images.js";
 import { transaction } from "../database/db.js";
 
 export const ARTICLE_STATUSES = [
@@ -95,7 +96,7 @@ function cleanImage(value, category) {
   } catch {
     /* دستهٔ پیش‌فرض */
   }
-  return CATEGORY_IMAGES[category] || CATEGORY_IMAGES.ai;
+  return FALLBACK_ARTICLE_IMAGE;
 }
 
 export function findSimilarArticle(db, title, exceptId = "") {
@@ -145,7 +146,7 @@ export function insertCollectedArticle(db, source, item) {
       item.title,
       (item.excerpt || item.title).slice(0, 360),
       `${(item.excerpt || item.title).slice(0, 700)}\n\nاین متن هنوز پردازش تحریریه نشده است.`,
-      CATEGORY_IMAGES[category] || CATEGORY_IMAGES.ai,
+      FALLBACK_ARTICLE_IMAGE,
       category,
       source.region,
       source.name,
@@ -196,7 +197,7 @@ export function saveProcessedArticle(db, articleId, result) {
       result.summary,
       result.content,
       result.category,
-      CATEGORY_IMAGES[result.category] || CATEGORY_IMAGES.ai,
+      getArticle(db, articleId)?.image || FALLBACK_ARTICLE_IMAGE,
       result.language,
       JSON.stringify(result.keywords),
       result.aiGenerated ? 1 : 0,
@@ -379,7 +380,7 @@ export function updateArticle(db, id, input, actor, options = {}) {
       summary,
       content,
       category,
-      input.image ? cleanImage(input.image, category) : (CATEGORY_IMAGES[category] || current.image),
+      input.image ? cleanImage(input.image, category) : current.image,
       region,
       plainText(input.source, 80) || current.source_name,
       plainText(input.author, 80) || current.author,

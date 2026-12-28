@@ -23,13 +23,14 @@ export async function createApp(options = {}) {
   app.locals.config = config;
   app.locals.gate = options.gate || createJobGate();
   app.locals.fetchText = options.fetchText;
+  app.locals.fetchBuffer = options.fetchBuffer;
   app.locals.aiComplete = options.aiComplete;
   app.locals.logger = options.logger || createLogger(config);
   recoverStaleJobs(db);
 
   app.use(securityHeaders);
   app.use(cors(config));
-  app.use(rateLimit({ windowMs: 60_000, max: 180 }));
+  app.use("/api", rateLimit({ windowMs: 60_000, max: 180 }));
   app.use(express.json({ limit: "1mb" }));
   app.use((req, res, next) => {
     const requestId = randomBytes(8).toString("hex");
@@ -71,7 +72,6 @@ export async function createApp(options = {}) {
   });
 
   const auth = express.Router();
-  auth.use(rateLimit({ windowMs: 15 * 60_000, max: 20 }));
   authRoutes(auth);
   app.use("/api/auth", auth);
 
@@ -109,7 +109,7 @@ export async function createApp(options = {}) {
       db,
       config,
       gate: app.locals.gate,
-      deps: { fetchText: options.fetchText, aiComplete: options.aiComplete }
+      deps: { fetchText: options.fetchText, fetchBuffer: options.fetchBuffer, aiComplete: options.aiComplete, rootDir: config.rootDir }
     });
   }
   return app;

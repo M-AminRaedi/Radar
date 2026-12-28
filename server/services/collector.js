@@ -1,9 +1,10 @@
 import { httpError } from "../utils/http-errors.js";
-import { fetchPublicText } from "../utils/ssrf.js";
+import { fetchPublicBuffer, fetchPublicText } from "../utils/ssrf.js";
 import { CATEGORY_IMAGES, mentionsAi, plainText } from "../utils/text.js";
 import { canonicalUrl } from "../utils/url.js";
 import { parseFeed } from "./rss.js";
-import { insertCollectedArticle, recordDuplicate } from "./articles.js";
+import { getArticle, insertCollectedArticle, recordDuplicate } from "./articles.js";
+import { attachArticleImage, refreshPlaceholderImages } from "./images.js";
 import { processQueue } from "./pipeline.js";
 
 const PER_SOURCE_LIMIT = 20;
@@ -30,17 +31,26 @@ function finishLog(db, logId, sourceId, status, counts, message) {
   }
 }
 
-export async function collectSource(db, source, deps) {
+export async function collectSource(db, source, deps = {}) {
+  const runtime = {
+    fetchText: deps.fetchText || fetchPublicText,
+    fetchBuffer: deps.fetchBuffer || fetchPublicBuffer,
+    rootDir: deps.rootDir
+  };
   const log = startLog(db, source.id);
   const counts = { fetched: 0, inserted: 0, duplicates: 0 };
   try {
-    const xml = await deps.fetchText(source.url);
+    const xml = await runtime.fetchText(source.url);
     const items = parseFeed(xml).slice(0, PER_SOURCE_LIMIT);
     counts.fetched = items.length;
     for (const item of items) {
       if (source.keyword_filter && !mentionsAi(`${item.title} ${item.excerpt}`)) continue;
       const outcome = insertCollectedArticle(db, source, item);
-      if (outcome.result === "inserted") counts.inserted += 1;
+      if (outcome.result === "inserted") {
+        counts.inserted += 1;
+        const stored = getArticle(db, outcome.id);
+        if (stored) await attachArticleImage(db, { ...stored, images: item.images || [] }, runtime);
+      }
       if (outcome.result === "duplicate") {
         counts.duplicates += 1;
         recordDuplicate(db, source.id, item, outcome.matchedId, outcome.reason);
@@ -54,14 +64,29 @@ export async function collectSource(db, source, deps) {
   }
 }
 
+function collectionDeps(config, deps = {}) {
+  return {
+    fetchText: deps.fetchText || fetchPublicText,
+    fetchBuffer: deps.fetchBuffer || fetchPublicBuffer,
+    rootDir: deps.rootDir || config.rootDir
+  };
+}
+
 export async function collectEnabledSources(db, config, deps = {}) {
-  const fetchText = deps.fetchText || fetchPublicText;
+  const runtime = collectionDeps(config, deps);
   const sources = db.prepare("SELECT * FROM news_sources WHERE enabled = 1 ORDER BY id").all();
   const results = [];
   for (const source of sources) {
-    results.push({ id: source.id, name: source.name, ...(await collectSource(db, source, { fetchText })) });
+    results.push({ id: source.id, name: source.name, ...(await collectSource(db, source, runtime)) });
   }
-  await processQueue(db, config, { aiComplete: deps.aiComplete, limit: deps.processLimit ?? 30 });
+  await refreshPlaceholderImages(db, runtime, { limit: deps.imageLimit ?? 80 });
+  await processQueue(db, config, {
+    aiComplete: deps.aiComplete,
+    limit: deps.processLimit ?? 30,
+    fetchText: runtime.fetchText,
+    fetchBuffer: runtime.fetchBuffer,
+    rootDir: runtime.rootDir
+  });
   return results;
 }
 

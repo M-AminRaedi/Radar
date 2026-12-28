@@ -1,5 +1,6 @@
 import { verifyPassword, newSessionToken, hashSessionToken, isValidStaffPassword } from "../utils/passwords.js";
 import { asyncRoute, httpError } from "../utils/http-errors.js";
+import { rateLimit } from "../middleware/security.js";
 import { clearSessionCookie, issueCsrfCookie, requireCsrf, requireUser, setSessionCookie, readCookie, SESSION_COOKIE } from "../middleware/auth.js";
 
 function publicUser(user) {
@@ -14,7 +15,7 @@ export function authRoutes(router) {
     res.json({ token });
   });
 
-  router.post("/login", asyncRoute(async (req, res) => {
+  router.post("/login", rateLimit({ windowMs: 15 * 60_000, max: 20 }), asyncRoute(async (req, res) => {
     const email = String(req.body?.email || "").trim().toLowerCase();
     const password = String(req.body?.password || "");
     if (!isValidStaffPassword(password)) {

@@ -14,6 +14,7 @@ import {
   collectEnabledSources, collectSource, createSource, getSource, listSources, removeSource, setSourceEnabled, updateSource
 } from "../services/collector.js";
 import { processArticle, processQueue, retryArticle } from "../services/pipeline.js";
+import { refreshPlaceholderImages } from "../services/images.js";
 import { mergeSiteSettings, validateSiteSettings } from "../../js/site-settings.js";
 
 function actor(req) {
@@ -106,7 +107,11 @@ export function adminRoutes(router) {
   router.post("/articles/:id/retry", requirePermission(PERMISSIONS.NEWS_UPDATE), asyncRoute(async (req, res) => {
     if (!getArticle(req.app.locals.db, req.params.id)) throw httpError(404, "خبر پیدا نشد.");
     retryArticle(req.app.locals.db, req.params.id);
-    await processArticle(req.app.locals.db, req.params.id, req.app.locals.config, req.app.locals.aiComplete);
+    await processArticle(req.app.locals.db, req.params.id, req.app.locals.config, req.app.locals.aiComplete, {
+      fetchText: req.app.locals.fetchText,
+      fetchBuffer: req.app.locals.fetchBuffer,
+      rootDir: req.app.locals.config.rootDir
+    });
     res.json({ article: toAdminArticle(getArticle(req.app.locals.db, req.params.id)) });
   }));
 
@@ -144,10 +149,19 @@ export function adminRoutes(router) {
     const source = getSource(req.app.locals.db, Number(req.params.id));
     if (!source) throw httpError(404, "منبع پیدا نشد.");
     const result = await req.app.locals.gate.run(async () => {
-      const counts = await collectSource(req.app.locals.db, source, {
-        fetchText: req.app.locals.fetchText || fetchPublicText
+      const imageDeps = {
+        fetchText: req.app.locals.fetchText || fetchPublicText,
+        fetchBuffer: req.app.locals.fetchBuffer,
+        rootDir: req.app.locals.config.rootDir
+      };
+      const counts = await collectSource(req.app.locals.db, source, imageDeps);
+      await refreshPlaceholderImages(req.app.locals.db, imageDeps, { limit: 80 });
+      await processQueue(req.app.locals.db, req.app.locals.config, {
+        aiComplete: req.app.locals.aiComplete,
+        fetchText: req.app.locals.fetchText,
+        fetchBuffer: req.app.locals.fetchBuffer,
+        rootDir: req.app.locals.config.rootDir
       });
-      await processQueue(req.app.locals.db, req.app.locals.config, { aiComplete: req.app.locals.aiComplete });
       return counts;
     });
     res.json(result);
@@ -158,6 +172,8 @@ export function adminRoutes(router) {
       publishDueArticles(req.app.locals.db);
       return collectEnabledSources(req.app.locals.db, req.app.locals.config, {
         fetchText: req.app.locals.fetchText,
+        fetchBuffer: req.app.locals.fetchBuffer,
+        rootDir: req.app.locals.config.rootDir,
         aiComplete: req.app.locals.aiComplete
       });
     });

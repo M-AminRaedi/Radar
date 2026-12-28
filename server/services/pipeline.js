@@ -1,5 +1,6 @@
 import { classifyTopic, detectLanguage, extractKeywords, plainText, CATEGORY_IMAGES } from "../utils/text.js";
 import { findSimilarArticle, getArticle, markProcessingFailed, saveProcessedArticle } from "./articles.js";
+import { attachArticleImage } from "./images.js";
 import { completeWithProvider } from "./ai.js";
 import { translateToPersian } from "./translate.js";
 
@@ -67,7 +68,7 @@ export async function buildBrief(article, config, aiComplete = completeWithProvi
   };
 }
 
-export async function processArticle(db, articleId, config, aiComplete) {
+export async function processArticle(db, articleId, config, aiComplete, imageDeps = {}) {
   const article = getArticle(db, articleId);
   if (!article) return;
   db.prepare("UPDATE articles SET status = 'processing', updated_at = ? WHERE id = ?")
@@ -75,6 +76,7 @@ export async function processArticle(db, articleId, config, aiComplete) {
   db.prepare("UPDATE processing_jobs SET status = 'processing', updated_at = ? WHERE article_id = ?")
     .run(new Date().toISOString(), articleId);
   try {
+    await attachArticleImage(db, article, { rootDir: config.rootDir, ...imageDeps });
     const brief = await buildBrief(article, config, aiComplete);
     const similar = findSimilarArticle(db, brief.title, articleId);
     if (similar) {
@@ -110,7 +112,7 @@ export function recoverStaleJobs(db, { staleMs = 10 * 60 * 1000 } = {}) {
   return stuck.length;
 }
 
-export async function processQueue(db, config, { limit = 20, aiComplete } = {}) {
+export async function processQueue(db, config, { limit = 20, aiComplete, fetchText, fetchBuffer, rootDir } = {}) {
   const jobs = db.prepare(`SELECT article_id, attempts FROM processing_jobs
     WHERE status IN ('pending', 'failed') AND attempts < ?
     ORDER BY id ASC LIMIT ?`).all(MAX_ATTEMPTS, limit);
@@ -124,7 +126,7 @@ export async function processQueue(db, config, { limit = 20, aiComplete } = {}) 
       db.prepare("UPDATE articles SET status = 'pending_processing', updated_at = ? WHERE id = ?")
         .run(new Date().toISOString(), article.id);
     }
-    await processArticle(db, article.id, config, aiComplete);
+    await processArticle(db, article.id, config, aiComplete, { fetchText, fetchBuffer, rootDir: rootDir || config.rootDir });
   }
   return jobs.length;
 }
