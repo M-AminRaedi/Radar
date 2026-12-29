@@ -47,14 +47,15 @@ export function cors(config) {
 }
 
 export function blockPrivatePaths(req, res, next) {
-  const pathName = decodeURIComponent(req.path);
+  let pathName;
+  try {
+    pathName = decodeURIComponent(req.path).replace(/\\/g, "/").replace(/\/+/g, "/").toLowerCase();
+  } catch {
+    return res.status(400).end();
+  }
   if (
     pathName.includes("..")
-    || pathName.startsWith("/server")
-    || pathName.startsWith("/node_modules")
-    || pathName.startsWith("/.git")
-    || pathName === "/.env"
-    || pathName.startsWith("/.env")
+    || /^\/(server|node_modules|backups|supabase|tests|\.git|\.env)(\/|$|\.)/.test(pathName)
   ) {
     return res.status(404).end();
   }

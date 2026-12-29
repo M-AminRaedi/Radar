@@ -469,3 +469,9 @@ body[data-page="account"] #site-navigation { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .admin-app, .admin-app * { transition-duration: .01ms !important; animation: none !important; }
 }
+.admin-app .row-actions { display: grid; grid-template-columns: repeat(3, 34px); gap: 4px; justify-content: center; }
+.admin-app .row-action { width: 34px; height: 34px; display: inline-grid; place-items: center; padding: 0; border: 1px solid var(--border); border-radius: 8px; color: var(--text-secondary); background: var(--surface); cursor: pointer; }
+.admin-app .row-action:hover { background: var(--surface-secondary); border-color: currentColor; }
+.admin-app .row-action.is-success { color: #15803d; }
+.admin-app .row-action.is-warning { color: #b45309; }
+.admin-app .row-action.is-danger { color: var(--danger); }

@@ -188,6 +188,23 @@ function actionMenu(actions, label = "عملیات") {
   return details;
 }
 
+function iconButtons(actions, label) {
+  const group = document.createElement("div");
+  group.className = "row-actions";
+  group.setAttribute("aria-label", label);
+  for (const action of actions) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `row-action ${action.tone || ""}`;
+    button.title = action.label;
+    button.setAttribute("aria-label", action.label);
+    button.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#${action.icon}"/></svg>`;
+    button.addEventListener("click", action.onClick);
+    group.append(button);
+  }
+  return group;
+}
+
 const notify = showToast;
 const STATUS_LABELS = {
   draft: "پیش‌نویس",
@@ -312,20 +329,20 @@ function renderList() {
       .filter(Boolean).join(" · ");
     if (context) title.append(node("small", "", context));
     const actions = [];
-    actions.push({ label: "ویرایش خبر", onClick: () => openArticleForm(article) });
+    actions.push({ label: "ویرایش خبر", icon: "i-pencil", onClick: () => openArticleForm(article) });
     if (hasPermission(currentStaff.role, PERMISSIONS.NEWS_PUBLISH)) {
       actions.push({
-        label: status === "published" ? "انتقال به پیش‌نویس" : "انتشار",
+        label: status === "published" ? "انتقال به پیش‌نویس" : "انتشار", icon: status === "published" ? "i-restore" : "i-check", tone: status === "published" ? "" : "is-success",
         onClick: () => changeNewsStatus(article, status === "published" ? "draft" : "published")
       });
       if (isServerMode() && ["pending_review", "approved", "draft"].includes(status)) {
-        actions.push({ label: "زمان‌بندی انتشار", onClick: () => scheduleArticle(article) });
-        actions.push({ label: "تأیید بدون انتشار", onClick: () => changeNewsStatus(article, "approved") });
-        actions.push({ label: "رد خبر", onClick: () => changeNewsStatus(article, "rejected") });
+        if (status !== "approved") actions.push({ label: "زمان‌بندی انتشار", icon: "i-clock", onClick: () => scheduleArticle(article) });
+        if (status !== "approved") actions.push({ label: "تأیید بدون انتشار", icon: "i-shield", onClick: () => changeNewsStatus(article, "approved") });
+        actions.push({ label: "رد خبر", icon: "i-close", tone: "is-warning", onClick: () => changeNewsStatus(article, "rejected") });
       }
       if (isServerMode() && article.duplicateOf) {
         actions.push({
-          label: "رفع نشان تکراری",
+          label: "رفع نشان تکراری", icon: "i-layers",
           onClick: () => api(`/api/admin/articles/${article.id}/duplicate/clear`, { method: "POST" })
             .then(async () => {
               await reloadServerNews();
@@ -335,11 +352,11 @@ function renderList() {
         });
       }
       if (isServerMode() && status === "failed") {
-        actions.push({ label: "تلاش دوباره", onClick: () => retryServerArticle(article.id) });
+        actions.push({ label: "تلاش دوباره", icon: "i-play", onClick: () => retryServerArticle(article.id) });
       }
     }
     if (hasPermission(staffAuth.getStaffUser()?.role, PERMISSIONS.NEWS_DELETE)) {
-      actions.push({ label: "حذف خبر", danger: true, onClick: () => deleteNews(article.id) });
+      actions.push({ label: "حذف خبر", icon: "i-trash", tone: "is-danger", onClick: () => deleteNews(article.id) });
     }
     return [
       title,
@@ -348,7 +365,7 @@ function renderList() {
       statusBadge(scheduled ? "scheduled" : status),
       scheduled ? dateTimeLabel(article.scheduledAt) : dateLabel(article.date),
       dateLabel(article.collectedAt),
-      actionMenu(actions, `عملیات خبر ${article.title}`)
+      iconButtons(actions, `عملیات خبر ${article.title}`)
     ];
   });
   renderTable(list, [
@@ -468,10 +485,12 @@ function openStatusConfirm(message, onConfirm, title = "تأیید تغییر و
 
 function applyNewsStatus(article, status) {
   if (isServerMode()) {
-    api(`/api/admin/articles/${encodeURIComponent(article.id)}/status`, {
+    const send = (next) => api(`/api/admin/articles/${encodeURIComponent(article.id)}/status`, {
       method: "POST",
-      body: JSON.stringify({ status })
-    }).then(async (response) => {
+      body: JSON.stringify({ status: next })
+    });
+    const needsReview = status === "published" && ["pending_processing", "failed", "rejected"].includes(article.status);
+    (needsReview ? send("pending_review") : Promise.resolve()).then(() => send(status)).then(async (response) => {
       await reloadServerNews();
       renderList();
       renderOverview();

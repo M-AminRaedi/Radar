@@ -40,7 +40,9 @@
     <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
     <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M16 8l4 4-4 4M20 12H9"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
     <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
@@ -437,6 +439,19 @@
 </div>
 
 <footer id="site-footer"></footer>
+<dialog aria-labelledby="status-confirm-title" class="admin-dialog" id="status-confirm-dialog">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <h3 id="status-confirm-title">تأیید تغییر وضعیت</h3>
+      <button aria-label="بستن" class="icon-btn" id="close-status-confirm" type="button">×</button>
+    </div>
+    <p class="muted" id="status-confirm-message"></p>
+    <div class="form-actions">
+      <button class="button button-primary" id="confirm-status-change" type="button">تأیید</button>
+      <button class="button button-quiet" id="cancel-status-change" type="button">انصراف</button>
+    </div>
+  </div>
+</dialog>
 <div aria-atomic="true" aria-live="polite" class="toast-region" id="toast-region"></div>
 </body>
 </html>
