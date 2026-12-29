@@ -66,7 +66,7 @@ addUiState(document.querySelector("#restore-news"), "hidden");
 if (isServerMode()) {
   document.querySelectorAll("[data-local-only]").forEach((item) => { item.hidden = true; });
   const notice = document.querySelector(".admin-notice");
-  if (notice) notice.textContent = "اطلاعات مدیریتی سرور از پایگاه SQLite خوانده می‌شود؛ دسترسی‌ها در هر درخواست سمت سرور بررسی می‌شوند.";
+  notice?.remove();
   staffRoleLabel.textContent = currentStaff.role === "admin" ? "مدیر اصلی · سرور" : "مدیر محتوا · سرور";
 }
 document.querySelectorAll("[data-permission]").forEach((item) => {
@@ -206,6 +206,15 @@ function iconButtons(actions, label) {
 }
 
 const notify = showToast;
+const modalOf = (selector) => window.bootstrap.Modal.getOrCreateInstance(document.querySelector(selector));
+function confirmModal(message) {
+  return new Promise((resolve) => {
+    const element = document.querySelector("#status-confirm-dialog");
+    let answer = false;
+    openStatusConfirm(message, () => { answer = true; }, "تأیید حذف");
+    element.addEventListener("hidden.bs.modal", () => resolve(answer), { once: true });
+  });
+}
 const STATUS_LABELS = {
   draft: "پیش‌نویس",
   published: "منتشرشده",
@@ -325,7 +334,8 @@ function renderList() {
     const scheduled = status === "approved" && Boolean(article.scheduledAt);
     const title = node("div", "table-primary", undefined, "table-primary");
     title.append(node("strong", "", article.title));
-    const context = [article.originalTitle, article.reviewNote, article.duplicateOf ? "تکراری؛ انتشار مسدود است" : ""]
+    title.firstElementChild.dir = "auto";
+    const context = [article.originalTitle === article.title ? "" : article.originalTitle, article.reviewNote, article.duplicateOf ? "تکراری؛ انتشار مسدود است" : ""]
       .filter(Boolean).join(" · ");
     if (context) title.append(node("small", "", context));
     const actions = [];
@@ -447,40 +457,42 @@ function changeNewsStatus(article, status) {
     notify("نقش شما اجازهٔ تغییر وضعیت انتشار را نمی‌دهد.", "error");
     return;
   }
-  if (status === "published" || status === "rejected") {
+  if (["published", "rejected", "draft", "approved"].includes(status)) {
     const confirmed = status === "published"
       ? `خبر «${article.title}» منتشر شود؟`
-      : `خبر «${article.title}» رد شود؟`;
+      : status === "rejected" ? `خبر «${article.title}» رد شود؟`
+      : status === "draft" ? `خبر «${article.title}» به پیش‌نویس برود؟`
+      : `خبر «${article.title}» تأیید شود؟`;
     openStatusConfirm(confirmed, () => applyNewsStatus(article, status),
-      status === "published" ? "انتشار خبر" : "رد خبر");
+      { published: "انتشار خبر", rejected: "رد خبر", draft: "انتقال به پیش‌نویس", approved: "تأیید خبر" }[status]);
     return;
   }
   applyNewsStatus(article, status);
 }
 
 function openStatusConfirm(message, onConfirm, title = "تأیید تغییر وضعیت") {
-  const dialog = document.querySelector("#status-confirm-dialog");
-  const titleNode = document.querySelector("#status-confirm-title");
-  const messageNode = document.querySelector("#status-confirm-message");
-  const confirmButton = document.querySelector("#confirm-status-change");
-  const cancelButton = document.querySelector("#cancel-status-change");
-  const closeButton = document.querySelector("#close-status-confirm");
-  if (!dialog || !titleNode || !messageNode || !confirmButton) return;
-  titleNode.textContent = title;
-  messageNode.textContent = message;
-  const close = () => {
-    confirmButton.onclick = null;
-    if (cancelButton) cancelButton.onclick = null;
-    if (closeButton) closeButton.onclick = null;
-    if (dialog.open) dialog.close();
+  document.querySelector("#status-confirm-title").textContent = title;
+  document.querySelector("#status-confirm-message").textContent = message;
+  const confirmStyles = {
+    "تأیید حذف": ["danger", "i-trash"],
+    "انتشار خبر": ["success", "i-check"],
+    "رد خبر": ["warning", "i-close"],
+    "انتقال به پیش‌نویس": ["neutral", "i-restore"],
+    "تأیید خبر": ["info", "i-shield"]
   };
-  confirmButton.onclick = () => {
-    close();
-    onConfirm();
-  };
-  if (cancelButton) cancelButton.onclick = close;
-  if (closeButton) closeButton.onclick = close;
-  if (!dialog.open) dialog.showModal();
+  const [tone, icon] = confirmStyles[title] || ["info", "i-check"];
+  const box = document.querySelector("#status-confirm-dialog .modal-content");
+  box.dataset.tone = tone;
+  const confirmLabels = { danger: "بله، حذف شود", success: "منتشر شود", warning: "رد شود", neutral: "به پیش‌نویس برود", info: "تأیید شود" };
+  document.querySelector("#confirm-status-change").textContent = confirmLabels[tone];
+  box.querySelector(".confirm-icon")?.remove();
+  box.querySelector(".modal-body").insertAdjacentHTML("afterbegin",
+    `<div class="confirm-icon" aria-hidden="true"><svg class="icon"><use href="#${icon}"/></svg></div>`);
+  const modal = modalOf("#status-confirm-dialog");
+  document.querySelector("#confirm-status-change").onclick = () => { modal.hide(); onConfirm(); };
+  document.querySelector("#cancel-status-change").onclick = () => modal.hide();
+  document.querySelector("#close-status-confirm").onclick = () => modal.hide();
+  modal.show();
 }
 
 function applyNewsStatus(article, status) {
@@ -745,7 +757,7 @@ function loadImageFile(event) {
   reader.readAsDataURL(file);
 }
 
-function deleteNews(id) {
+async function deleteNews(id) {
   const active = getActiveStaff();
   if (!active) return;
   if (!hasPermission(active.role, PERMISSIONS.NEWS_DELETE)) {
@@ -753,7 +765,7 @@ function deleteNews(id) {
     return;
   }
   const article = getCurrentNews().find((item) => item.id === id);
-  if (!article || !window.confirm(`خبر «${article.title}» حذف شود؟`)) return;
+  if (!article || !await confirmModal(`خبر «${article.title}» حذف شود؟`)) return;
   if (isServerMode()) {
     api(`/api/admin/articles/${encodeURIComponent(id)}`, { method: "DELETE" }).then(async () => {
       await reloadServerNews();
@@ -783,14 +795,14 @@ function deleteNews(id) {
   }
 }
 
-function restoreSamples() {
+async function restoreSamples() {
   const active = getActiveStaff();
   if (!active) return;
   if (!hasPermission(active.role, PERMISSIONS.NEWS_RESET)) {
     notify("بازگردانی خبرها فقط برای مدیر اصلی مجاز است.", "error");
     return;
   }
-  if (!window.confirm("همه تغییرات محلی حذف و ۲۰ خبر نمونه بازگردانده شوند؟")) return;
+  if (!await confirmModal("همه تغییرات محلی حذف و ۲۰ خبر نمونه بازگردانده شوند؟")) return;
   try {
     restoreSampleNews();
     try {
@@ -984,14 +996,14 @@ removeUiState(document.querySelector("#cancel-category-edit"), "hidden");
     if (!category.system) {
       const remove = node("button", "[min-height:31px] [display:inline-flex] [align-items:center] [justify-content:flex-start] [gap:8px] [padding:4px_8px] [border:1px_solid_transparent] [border-radius:var(--radius-sm)] [font-size:10px] [font-weight:700] [line-height:1.4] [transition:color_.16s_ease,_background-color_.16s_ease,_border-color_.16s_ease] hover:[filter:brightness(.97)] active:[transform:translateY(1px)] [flex:0_0_auto] [text-align:right] [@media(max-width:480px)]:[min-height:33px] [@media(max-width:480px)]:[padding:5px_8px] [@media(max-width:480px)]:[font-size:10px] [color:var(--danger)] [background:color-mix(in_srgb,_var(--danger)_9%,_var(--surface))] hover:[background:color-mix(in_srgb,_var(--danger)_15%,_var(--surface))]", "حذف", "button button-danger");
       remove.type = "button";
-      remove.addEventListener("click", () => {
+      remove.addEventListener("click", async () => {
         const active = getActiveStaff();
         if (!active) return;
         if (!hasPermission(active.role, PERMISSIONS.CATEGORIES_MANAGE)) {
           notify("نقش شما اجازهٔ مدیریت دسته‌بندی‌ها را ندارد.", "error");
           return;
         }
-        if (!window.confirm(`دستهٔ «${category.name}» حذف شود؟`)) return;
+        if (!await confirmModal(`دستهٔ «${category.name}» حذف شود؟`)) return;
         try {
           const next = removeCategory(currentCategoryConfiguration(), category.id, getCurrentNews(), CATEGORIES);
           userData.saveCategoryConfiguration(next);
@@ -1038,9 +1050,9 @@ function renderStaff() {
         label: "حذف حساب",
         danger: true,
         disabled: isCurrent,
-        onClick: () => {
+        onClick: async () => {
           const active = getActiveStaff();
-          if (!active || isCurrent || !window.confirm(`حساب «${account.email}» حذف شود؟`)) return;
+          if (!active || isCurrent || !await confirmModal(`حساب «${account.email}» حذف شود؟`)) return;
           if (isServerMode()) {
             api("/api/admin/staff", { method: "DELETE", body: JSON.stringify({ email: account.email }) })
               .then(() => {
@@ -1091,7 +1103,7 @@ function openStaffDialog(account = null) {
   }
   const cancelEdit = document.querySelector("#cancel-staff-edit");
   if (cancelEdit) cancelEdit.hidden = !account;
-  if (dialog && !dialog.open) dialog.showModal();
+  if (dialog) modalOf("#staff-dialog").show();
   document.querySelector("#staff-account-email").focus();
 }
 
@@ -1538,7 +1550,7 @@ document.querySelector("#admin-page-size")?.addEventListener("change", () => {
   renderList();
 });
 document.querySelector("#open-staff-dialog")?.addEventListener("click", () => openStaffDialog());
-document.querySelector("#close-staff-dialog")?.addEventListener("click", () => document.querySelector("#staff-dialog")?.close());
+document.querySelector("#close-staff-dialog")?.addEventListener("click", () => modalOf("#staff-dialog").hide());
 document.querySelector("#staff-search")?.addEventListener("input", (event) => {
   staffSearchTerm = event.currentTarget.value.trim().toLocaleLowerCase();
   renderStaff();
@@ -1628,7 +1640,7 @@ document.querySelector("#staff-form").addEventListener("submit", (event) => {
   const done = () => {
     submitButton.disabled = false;
     resetStaffForm();
-    document.querySelector("#staff-dialog")?.close();
+    modalOf("#staff-dialog").hide();
     renderStaff();
     notify("حساب ذخیره شد.", "success");
   };
@@ -1652,7 +1664,7 @@ document.querySelector("#staff-form").addEventListener("submit", (event) => {
 });
 document.querySelector("#cancel-staff-edit").addEventListener("click", () => {
   resetStaffForm();
-  document.querySelector("#staff-dialog")?.close();
+  modalOf("#staff-dialog").hide();
 });
 document.querySelector("#homepage-copy-form")?.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -1748,3 +1760,18 @@ onExternalNewsChange(() => {
   if (!document.querySelector("#admin-view-homepage")?.hidden) renderHomepage();
   notify("خبرها در تب دیگری تغییر کرد و فهرست به‌روز شد.");
 });
+function showAdminTheme() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  const button = document.querySelector("#admin-theme");
+  button.querySelector("use").setAttribute("href", dark ? "#i-sun" : "#i-moon");
+  button.title = dark ? "حالت روشن" : "حالت تاریک";
+  button.setAttribute("aria-label", button.title);
+  document.documentElement.dataset.bsTheme = dark ? "dark" : "light";
+}
+document.querySelector("#admin-theme")?.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem("ai-radar-theme-v1", JSON.stringify(next));
+  showAdminTheme();
+});
+if (document.querySelector("#admin-theme")) showAdminTheme();

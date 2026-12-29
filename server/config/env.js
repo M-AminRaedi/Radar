@@ -62,7 +62,7 @@ function parseTrustedProxyAddresses(value) {
 }
 
 export function readConfig(env = process.env, options = {}) {
-  const dataDir = options.dataDir || path.join(ROOT, "server", "data");
+  const dataDir = options.dataDir || env.DATA_DIR || path.join(ROOT, "server", "data");
   fs.mkdirSync(dataDir, { recursive: true });
   return {
     rootDir: options.rootDir || ROOT,

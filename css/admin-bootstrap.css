@@ -1,0 +1,211 @@
+/* تنظیمات تکمیلی برای گرید Bootstrap در پنل مدیریت */
+
+/* فاصلهٔ ستون‌ها فقط با gutterهای Bootstrap تعیین شود */
+.admin-app .row { gap: 0; }
+.admin-app .row > * {
+  min-width: 0;
+  margin-top: var(--bs-gutter-y);
+  padding-inline: calc(var(--bs-gutter-x) * .5);
+}
+
+/* کارت‌ها و پنل‌های هم‌ردیف هم‌ارتفاع شوند */
+.admin-app .row > * > .stat-card,
+.admin-app .row > * > .admin-panel { height: 100%; margin: 0; }
+
+.admin-app .admin-content,
+.admin-app .admin-main { min-width: 0; }
+
+/* تب‌ها در موبایل افقی اسکرول شوند */
+.admin-app .tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.admin-app .tabs > * { flex: 0 0 auto; white-space: nowrap; }
+
+.admin-app .admin-table-scroll { overflow-x: auto; }
+.admin-app .matrix-table { width: 100%; min-width: 420px; }
+
+.admin-app input:not([type="checkbox"]):not([type="hidden"]),
+.admin-app select,
+.admin-app textarea { max-width: 100%; }
+.admin-app .admin-form .row input:not([type="checkbox"]),
+.admin-app .admin-form .row select,
+.admin-app .admin-filters input,
+.admin-app .admin-filters select { width: 100%; }
+
+@media (max-width: 575.98px) {
+  .admin-app .form-actions > .button:not([hidden]),
+  .admin-app .quick-actions > * > .button { width: 100%; justify-content: center; }
+  /* جلوگیری از زوم خودکار iOS روی فیلدها */
+  .admin-app input, .admin-app select, .admin-app textarea { font-size: 16px; }
+}
+
+/* جلوگیری از اسکرول افقی صفحه */
+.admin-app, .admin-app *, .admin-app *::before, .admin-app *::after { box-sizing: border-box; }
+html:has(body[data-page="admin"]),
+body[data-page="admin"] { max-width: 100%; overflow-x: clip; }
+
+@media (max-width: 760px) {
+  /* جدول‌ها داخل قاب خودشان اسکرول شوند، نه کل صفحه */
+  .admin-app .admin-news-list { min-width: 0; max-width: 100%; overflow-x: auto; }
+}
+
+/* در موبایل هر ردیف جدول به یک کارت تبدیل شود (بدون اسکرول افقی) */
+@media (max-width: 640px) {
+  .admin-app .admin-table:not(.matrix-table),
+  .admin-app .admin-table:not(.matrix-table) tbody { display: block; width: 100%; }
+  .admin-app .admin-table:not(.matrix-table) thead { display: none; }
+  .admin-app .admin-table:not(.matrix-table) tr {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+    padding: 12px; border-bottom: 1px solid var(--border);
+  }
+  .admin-app .admin-table:not(.matrix-table) td { padding: 0; border: 0; white-space: normal; }
+  .admin-app .admin-table:not(.matrix-table) td.table-primary { flex: 1 0 100%; width: 100%; min-width: 0; }
+  .admin-app .admin-table:not(.matrix-table) td.table-actions-column { width: 100%; }
+}
+
+/* responsive.css برچسب‌های .nav-label را در موبایل پنهان می‌کند؛ در منوی ادمین باید دیده شوند */
+.admin-app .admin-form label.check-label { display: flex; }
+
+/* دکمه‌های وضعیت: همه دیده شوند و در چند ردیف بشکنند */
+.admin-app .chip-tabs { display: flex; flex-wrap: wrap; overflow: visible; }
+
+@media (max-width: 640px) {
+  .admin-app .chip-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-app .chip { min-width: 0; min-height: 40px; white-space: normal; }
+  .admin-app .list-meta > .button { width: 100%; }
+}
+
+/* icon-rail */
+@media (min-width: 1001px) {
+  .admin-app[data-sidebar="expanded"] .admin-sidebar .nav-label { display: block; }
+}
+
+@media (max-width: 1000px) {
+  .admin-app, .admin-app[data-sidebar] { grid-template-columns: 64px minmax(0, 1fr); }
+  .admin-app .admin-main { grid-column: 2; }
+
+  /* حالت بسته: فقط آیکون‌ها */
+  .admin-app .admin-sidebar {
+    grid-column: 1; position: sticky; top: 0; width: 64px; padding-inline: 8px;
+    transform: none; visibility: visible; box-shadow: none;
+  }
+  .admin-app .admin-sidebar .brand-text,
+  .admin-app .admin-sidebar .nav-label,
+  .admin-app .admin-sidebar .nav-group-label,
+  .admin-app .icon-btn.drawer-close { display: none; }
+  .admin-app .sidebar-brand { justify-content: center; padding-inline: 0; }
+  .admin-app .admin-nav-link { justify-content: center; padding-inline: 0; }
+  .admin-app .admin-nav-link[aria-current="page"]::before { inset-inline-start: -8px; }
+  .admin-app .sidebar-footer { display: block; }
+  .admin-app .collapse-icon { transform: none; }
+
+  /* حالت باز: روی محتوا */
+  .admin-app[data-drawer="open"] .admin-sidebar {
+    position: fixed; inset-block: 0; inset-inline-start: 0;
+    width: min(260px, 82vw); padding-inline: 12px; box-shadow: var(--shadow-lg);
+  }
+  .admin-app[data-drawer="open"] .admin-sidebar .brand-text { display: grid; }
+  .admin-app[data-drawer="open"] .admin-sidebar .nav-label,
+  .admin-app[data-drawer="open"] .admin-sidebar .nav-group-label { display: block; }
+  .admin-app[data-drawer="open"] .sidebar-brand { justify-content: space-between; }
+  .admin-app[data-drawer="open"] .admin-nav-link { justify-content: flex-start; padding-inline: 12px; }
+  .admin-app[data-drawer="open"] .collapse-icon { transform: rotate(180deg); }
+
+  /* نوار پایین دیگر لازم نیست */
+  .admin-app .admin-bottom-nav { display: none; }
+  .admin-app .admin-content { padding-bottom: 32px; }
+}
+
+/* با وجود ریل کناری، در گوشی جا کمتر است */
+@media (max-width: 480px) {
+  .admin-app .admin-content { padding-inline: 8px; }
+  .admin-app .admin-panel { padding: 10px; }
+  .admin-app .admin-stats > [class*="col-"] { width: 100%; }
+}
+
+/* bottom-tabbar */
+@media (max-width: 760px) {
+  .admin-app, .admin-app[data-sidebar] { grid-template-columns: minmax(0, 1fr); }
+  .admin-app .admin-main { grid-column: 1; }
+
+  /* سایدبار پنهان است و فقط با «بیشتر» باز می‌شود */
+  .admin-app .admin-sidebar {
+    position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 50;
+    width: min(280px, 84vw); padding-inline: 12px;
+    visibility: hidden; transform: translateX(100%);
+  }
+  .admin-app[data-drawer="open"] .admin-sidebar { visibility: visible; transform: none; }
+  .admin-app[data-drawer="open"] .icon-btn.drawer-close { display: inline-grid; }
+  .admin-app .sidebar-footer { display: none; }
+
+  /* نوار تب پایین */
+  .admin-app .admin-bottom-nav {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+    inset-inline: 10px; bottom: calc(10px + env(safe-area-inset-bottom));
+    max-width: 480px; margin-inline: auto; padding: 6px; gap: 4px;
+    border: 1px solid var(--border); border-radius: 20px;
+    box-shadow: var(--shadow-md);
+  }
+  .admin-app .bottom-item { min-width: 0; border-radius: 14px; white-space: nowrap; }
+  .admin-app .admin-content { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+  body[data-page="admin"] .toast-region { bottom: calc(90px + env(safe-area-inset-bottom)); }
+
+  /* بدون ریل کناری جا برای دو کارت آمار کنار هم هست */
+  .admin-app .admin-content { padding-inline: 14px; }
+  .admin-app .admin-panel { padding: 14px; }
+  .admin-app .admin-stats > [class*="col-"] { width: 50%; }
+}
+
+/* sidebar-theme */
+.admin-app .admin-sidebar {
+  color: var(--text-secondary); background: var(--surface);
+  border-inline-end: 1px solid var(--border); scrollbar-width: none;
+}
+.admin-app .sidebar-brand { border-bottom-color: var(--border); padding-bottom: 14px; }
+.admin-app .brand-link,
+.admin-app .brand-text strong { color: var(--text-primary); }
+.admin-app .brand-text small,
+.admin-app .nav-group-label { color: var(--text-muted); opacity: 1; }
+.admin-app .icon-btn.drawer-close { color: var(--text-secondary); border-color: var(--border); }
+
+.admin-app .nav-group { gap: 4px; }
+.admin-app .admin-nav-link { min-height: 44px; border-radius: 12px; color: var(--text-secondary); }
+.admin-app .admin-nav-link .icon { width: 20px; height: 20px; }
+.admin-app .admin-nav-link:hover { color: var(--text-primary); background: var(--surface-secondary); }
+.admin-app .admin-nav-link[aria-current="page"] {
+  color: var(--primary); font-weight: 800;
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+}
+.admin-app .admin-nav-link[aria-current="page"]::before { background: var(--primary); inset-block: 11px; }
+
+.admin-app .sidebar-footer,
+.admin-app[data-sidebar] .nav-group + .nav-group { border-top-color: var(--border); }
+.admin-app .sidebar-collapse { border: 1px solid var(--border); }
+
+/* sidebar-beside */
+.admin-app .sidebar-nav { min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.admin-app .sidebar-brand, .admin-app .sidebar-footer { flex: 0 0 auto; }
+
+/* سایدبار و منوی بالا کنار هم، هر دو با ۲ پیکسل فاصله */
+.admin-app .admin-sidebar {
+  top: 2px; height: calc(100dvh - 4px);
+  margin-block: 2px; margin-inline: 2px 0;
+  border: 1px solid var(--border); border-radius: 12px;
+}
+.admin-app .admin-topbar {
+  top: 2px; margin: 2px 2px 0;
+  border: 1px solid var(--border); border-radius: 12px;
+}
+.admin-app[data-drawer="open"] .admin-sidebar {
+  inset-block: 2px; inset-inline-start: 2px; height: auto; margin: 0;
+}
+@media (max-width: 760px) {
+  .admin-app .admin-sidebar {
+    inset-block: 2px; inset-inline-start: 2px; height: auto; margin: 0;
+    transform: translateX(calc(100% + 2px));
+  }
+  .admin-app[data-drawer="open"] .admin-sidebar { transform: none; }
+}

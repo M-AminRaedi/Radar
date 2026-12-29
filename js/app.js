@@ -159,6 +159,24 @@ export function showToast(message, type = "success") {
     delete: { className: "toast-delete", title: "حذف شد", icon: "trash", role: "status" }
   };
   const kind = kinds[type] || kinds.success;
+  if (window.bootstrap) {
+    const tones = { success: "success", error: "danger", warning: "warning", info: "primary", delete: "danger" };
+    const box = element("div", `toast text-bg-${tones[type] || "success"} border-0`);
+    box.setAttribute("role", kind.role);
+    const row = element("div", "d-flex");
+    const body = element("div", "toast-body");
+    body.append(element("strong", "d-block", kind.title), element("span", "", message));
+    const dismiss = element("button", "btn-close btn-close-white m-auto mx-2");
+    dismiss.type = "button";
+    dismiss.dataset.bsDismiss = "toast";
+    dismiss.setAttribute("aria-label", "بستن اعلان");
+    row.append(body, dismiss);
+    box.append(row);
+    toastRegion.replaceChildren(box);
+    box.addEventListener("hidden.bs.toast", () => box.remove());
+    window.bootstrap.Toast.getOrCreateInstance(box, { delay: 5200 }).show();
+    return;
+  }
   toastRegion.replaceChildren();
   const toast = element("div", `toast ${kind.className}`);
   toast.setAttribute("role", kind.role);
@@ -746,7 +764,7 @@ function renderLatest({ focusList = false } = {}) {
     && filters.order === "newest";
   const pickIds = browsingHome ? new Set(selectEditorPicks(publicNews, 4).map((article) => article.id)) : null;
   const source = pickIds ? publicNews.filter((article) => !pickIds.has(article.id)) : publicNews;
-  const result = getNewsPage(source, filters);
+  const result = getNewsPage(source, { ...filters, pageSize: page === "news" ? 20 : 8 });
   currentPage = result.currentPage;
   syncUrl({ ...filters, page: currentPage });
   const count = document.querySelector("#news-count");
