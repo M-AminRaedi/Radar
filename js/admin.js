@@ -339,7 +339,6 @@ function renderList() {
       .filter(Boolean).join(" · ");
     if (context) title.append(node("small", "", context));
     const actions = [];
-    actions.push({ label: "ویرایش خبر", icon: "i-pencil", onClick: () => openArticleForm(article) });
     if (hasPermission(currentStaff.role, PERMISSIONS.NEWS_PUBLISH)) {
       actions.push({
         label: status === "published" ? "انتقال به پیش‌نویس" : "انتشار", icon: status === "published" ? "i-restore" : "i-check", tone: status === "published" ? "" : "is-success",
@@ -1203,10 +1202,7 @@ function renderHomepageArticles(container, articles, emptyMessage) {
     view.href = `article.html?id=${encodeURIComponent(article.id)}`;
     view.target = "_blank";
     view.rel = "noopener";
-    const edit = node("button", "button button-quiet button-sm", "ویرایش");
-    edit.type = "button";
-    edit.addEventListener("click", () => openArticleForm(article));
-    actions.append(view, edit);
+    actions.append(view);
     item.append(actions);
     container.append(item);
   });
