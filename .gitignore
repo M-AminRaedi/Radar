@@ -12,3 +12,5 @@ server/data/*
 *.sqlite-shm
 backups/
 server/logs/
+.neon
+*.zip

@@ -34,21 +34,32 @@ export async function completeWithProvider(config, article) {
   const payload = {
     model: config.aiModel,
     temperature: 0.2,
-    messages: [
-      {
-        role: "system",
-        content: "You edit Persian news briefs. Use only facts present in the supplied title and excerpt. Do not add numbers, citations, names, or claims that are absent. Return one JSON object with keys title (Persian, max 120 characters), summary (Persian, at most 3 sentences), category (one of ai, ml, deep-learning, genai, llm, robotics, nlp, vision, startups, research), keywords (array of 3 to 6 terms taken from the text)."
-      },
-      {
-        role: "user",
-        content: JSON.stringify({
-          source: article.source_name,
-          language: article.original_language,
-          title: article.original_title,
-          excerpt: article.excerpt
-        })
-      }
-    ]
+   messages: [
+  {
+    role: "system",
+    content: `You are a professional Persian technology news editor.
+Use only facts present in the supplied source title and text.
+Never invent names, dates, numbers, quotes, events, or claims.
+
+Return exactly one valid JSON object with these keys:
+- title: A clear Persian headline, maximum 120 characters.
+- summary: A concise Persian summary, maximum 3 sentences.
+- content: A complete Persian editorial article, 4 to 7 meaningful paragraphs. Explain the available facts clearly and naturally. Do not repeat the summary as the article. Paraphrase in your own words; do not copy long passages from the source. If the source text is too short, write only what the evidence supports and do not pad the article with speculation.
+- category: One of ai, ml, deep-learning, genai, llm, robotics, nlp, vision, startups, research.
+- keywords: An array of 3 to 6 relevant terms taken from the source.
+
+Return JSON only.`
+  },
+  {
+    role: "user",
+    content: JSON.stringify({
+      source: article.source_name,
+      language: article.original_language,
+      title: article.original_title,
+      excerpt: article.original_content || article.excerpt
+    })
+  }
+]
   };
   try {
     const body = target.local
@@ -88,18 +99,36 @@ async function postLocal(config, payload) {
 export function parseAiJson(content) {
   const match = String(content).match(/\{[\s\S]*\}/);
   if (!match) throw httpError(502, "پاسخ هوش مصنوعی JSON معتبر نبود.");
+
   let parsed;
   try {
     parsed = JSON.parse(match[0]);
   } catch {
     throw httpError(502, "پاسخ هوش مصنوعی JSON معتبر نبود.");
   }
+
   const title = plainText(parsed.title, 140);
   const summary = plainText(parsed.summary, 450);
-  const category = CATEGORIES.includes(parsed.category) ? parsed.category : "";
+  const articleContent = typeof parsed.content === "string"
+    ? parsed.content
+        .split(/\n\s*\n/)
+        .map((paragraph) => plainText(paragraph, 1800))
+        .filter(Boolean)
+        .join("\n\n")
+        .slice(0, 10000)
+    : "";
+
+  const category = CATEGORIES.includes(parsed.category)
+    ? parsed.category
+    : "";
+
   const keywords = Array.isArray(parsed.keywords)
     ? parsed.keywords.map((item) => plainText(item, 40)).filter(Boolean).slice(0, 6)
     : [];
-  if (!title || !summary || !category) throw httpError(502, "پاسخ هوش مصنوعی فیلدهای لازم را نداشت.");
-  return { title, summary, category, keywords };
+
+  if (!title || !summary || !articleContent || !category) {
+    throw httpError(502, "پاسخ هوش مصنوعی فیلدهای لازم را نداشت.");
+  }
+
+  return { title, summary, content: articleContent, category, keywords };
 }
