@@ -1,3 +1,4 @@
+
 import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
@@ -69,7 +70,7 @@ export function readConfig(env = process.env, options = {}) {
     dataDir,
     dbPath: options.dbPath || path.join(dataDir, "radar.sqlite"),
     newsFile: options.newsFile || path.join(ROOT, "data", "news.json"),
-    host: env.HOST || "127.0.0.1",
+    host: env.HOST || "0.0.0.0",
     port: integer(env.PORT, 8787, 1, 65535),
     nodeEnv: env.NODE_ENV || "development",
     collectIntervalMinutes: integer(env.COLLECT_INTERVAL_MINUTES, 60, 5, 24 * 60),
@@ -139,3 +140,4 @@ export function resolveSeedPasswords(config) {
     }
   };
 }
+
