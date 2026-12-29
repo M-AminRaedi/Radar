@@ -84,8 +84,10 @@ export async function processArticle(db, articleId, config, aiComplete, imageDep
       brief.reviewNote = "عنوان به خبر دیگری شبیه است. تا رفع تعارض، انتشار مسدود است.";
     }
     saveProcessedArticle(db, articleId, brief);
-  } catch (error) {
-    markProcessingFailed(db, articleId, error.message || "پردازش ناموفق بود.");
+   } catch (error) {
+    const message = error?.stack || error?.message || String(error);
+    console.error(`[AI Radar] Article ${articleId} processing failed:`, message);
+    markProcessingFailed(db, articleId, message);
   }
 }
 
