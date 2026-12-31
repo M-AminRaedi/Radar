@@ -65,7 +65,7 @@ Return JSON only.`
     const body = target.local
       ? await postLocal(config, payload)
       : await postPublicJson(`${config.aiBaseUrl}/chat/completions`, payload, {
-        headers: { Authorization: `Bearer ${config.aiApiKey}` }
+        headers: { Authorization: `Bearer ${config.aiApiKey}` }, timeoutMs: 90000
       });
     const content = body?.choices?.[0]?.message?.content;
     if (typeof content !== "string" || !content.trim()) throw httpError(502, "خدمت هوش مصنوعی متنی برنگرداند.");
