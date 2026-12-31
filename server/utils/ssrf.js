@@ -207,6 +207,7 @@ export async function postPublicJson(rawUrl, payload, options = {}) {
     throw httpError(502, "خدمت هوش مصنوعی نباید درخواست را به نشانی دیگری بفرستد.");
   }
   if (response.status < 200 || response.status >= 300) {
+    console.error("[AI Radar] AI HTTP", response.status, String(response.body).slice(0, 400));
     throw httpError(502, "خدمت هوش مصنوعی پاسخ موفق نداد.");
   }
   try {
