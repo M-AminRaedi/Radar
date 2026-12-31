@@ -91,7 +91,8 @@ export function adminRoutes(router) {
     const status = req.body?.status;
     const { db, config, aiComplete } = req.app.locals;
     const job = db.prepare("SELECT status FROM processing_jobs WHERE article_id = ?").get(req.params.id);
-    if (["pending_review", "published"].includes(status) && job && job.status !== "done"
+    if (["pending_review", "published"].includes(status) && job
+        && (job.status !== "done" || (config.aiApiKey && !getArticle(db, req.params.id)?.content.includes("با کمک هوش مصنوعی")))
         && getArticle(db, req.params.id)?.status !== "processing") {
       // خبر پردازش‌نشده قبل از انتشار، تصویر و متن بگیرد
       await processArticle(db, req.params.id, config, aiComplete, { rootDir: config.rootDir });
