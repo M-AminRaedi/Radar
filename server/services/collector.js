@@ -82,7 +82,7 @@ export async function collectEnabledSources(db, config, deps = {}) {
   await refreshPlaceholderImages(db, runtime, { limit: deps.imageLimit ?? 80 });
   await processQueue(db, config, {
     aiComplete: deps.aiComplete,
-    limit: deps.processLimit ?? 30,
+    limit: deps.processLimit ?? 3,
     fetchText: runtime.fetchText,
     fetchBuffer: runtime.fetchBuffer,
     rootDir: runtime.rootDir

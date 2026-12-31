@@ -208,7 +208,7 @@ export async function postPublicJson(rawUrl, payload, options = {}) {
   }
   if (response.status < 200 || response.status >= 300) {
     console.error("[AI Radar] AI HTTP", response.status, String(response.body).slice(0, 400));
-    throw httpError(502, "خدمت هوش مصنوعی پاسخ موفق نداد.");
+    throw httpError(502, `AI HTTP ${response.status}: ${String(response.body).replace(/\s+/g, " ").slice(0, 300)}`);
   }
   try {
     return JSON.parse(response.body);
