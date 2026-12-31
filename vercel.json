@@ -3,6 +3,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://radar-ai-backend-1ktl.onrender.com/api/:path*"
+    },
+    {
+      "source": "/assets/images/articles/:path*",
+      "destination": "https://radar-ai-backend-1ktl.onrender.com/assets/images/articles/:path*"
     }
   ]
 }

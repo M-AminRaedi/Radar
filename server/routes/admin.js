@@ -87,13 +87,23 @@ export function adminRoutes(router) {
     res.json({ article: toAdminArticle(article) });
   });
 
-  router.post("/articles/:id/status", requirePermission(PERMISSIONS.NEWS_PUBLISH), (req, res) => {
+  router.post("/articles/:id/status", requirePermission(PERMISSIONS.NEWS_PUBLISH), asyncRoute(async (req, res) => {
     const status = req.body?.status;
+    const { db, config, aiComplete } = req.app.locals;
+    const job = db.prepare("SELECT status FROM processing_jobs WHERE article_id = ?").get(req.params.id);
+    if (["pending_review", "published"].includes(status) && job && job.status !== "done"
+        && getArticle(db, req.params.id)?.status !== "processing") {
+      // خبر پردازش‌نشده قبل از انتشار، تصویر و متن بگیرد
+      await processArticle(db, req.params.id, config, aiComplete, { rootDir: config.rootDir });
+      const processed = getArticle(db, req.params.id);
+      if (processed.status === "failed") throw httpError(502, "پردازش خبر ناموفق بود. لاگ سرور را ببینید.");
+      if (status === "pending_review") return res.json({ article: toAdminArticle(processed) });
+    }
     const article = setArticleStatus(req.app.locals.db, req.params.id, status, actor(req), {
       scheduledAt: req.body?.scheduledAt
     });
     res.json({ article: toAdminArticle(article) });
-  });
+  }));
 
   router.delete("/articles/:id", requirePermission(PERMISSIONS.NEWS_DELETE), (req, res) => {
     removeArticle(req.app.locals.db, req.params.id, actor(req));
