@@ -2400,3 +2400,14 @@
 #site-footer .footer-categories a { color: #d1d5db; }
 #site-footer .footer-categories a:hover { color: #fff; }
 #site-footer .footer-copyright { margin: 0; padding: 0; border: 0; color: #cbd5e1; }
+
+/* تصویر خبر همیشه کامل (بدون برش) */
+body .news-card.news-card .news-image { object-fit: contain; }
+body .news-card.news-card .news-card-image-link { background: var(--surface-secondary); }
+@media (max-width: 900px) {
+  body .news-card.news-card { display: flex; flex-direction: column; min-height: 0; padding: 0; }
+  body .news-card.news-card .news-card-image { width: 100%; height: auto; min-height: 0; padding: 0; aspect-ratio: auto; align-self: stretch; border-radius: 0; }
+  body .news-card.news-card .news-card-image-link { position: static; display: block; width: 100%; height: auto; aspect-ratio: auto; border-radius: 0; }
+  body .news-card.news-card .news-image { position: static; width: 100%; height: auto; }
+  body .news-card.news-card .news-card-body { display: flex; align-self: stretch; padding: 14px 16px; }
+}
