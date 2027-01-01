@@ -2372,31 +2372,3 @@
 [data-ui-style~=ui-5bf08c9] {animation:none
 }
 }
-/* تصویر کارت فشرده: بالا-تراز با متن */
-.news-card.news-card-compact .news-card-image { display: block; align-self: start; align-content: start; height: auto; min-height: 0; padding: 14px; aspect-ratio: auto; }
-.news-card.news-card-compact .news-card-image-link { display: block; width: 100%; height: auto; min-height: 0; aspect-ratio: 4 / 3; border-radius: 12px; }
-.news-card.news-card-compact .news-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.news-card.news-card-compact .news-card-body { align-self: start; padding-block: 14px; }
-
-/* تصویر کارت فشرده: بالا-تراز با متن */
-.news-card.news-card-compact .news-card-image { display: block; align-self: start; align-content: start; height: auto; min-height: 0; padding: 14px; aspect-ratio: auto; }
-.news-card.news-card-compact .news-card-image-link { display: block; width: 100%; height: auto; min-height: 0; aspect-ratio: 4 / 3; border-radius: 12px; }
-.news-card.news-card-compact .news-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.news-card.news-card-compact .news-card-body { align-self: start; padding-block: 14px; }
-
-/* تصویر کارت: ثابت و تمام‌قد */
-.news-card.news-card-compact { grid-template-columns: 36% minmax(0, 1fr); min-height: 190px; overflow: hidden; }
-.news-card.news-card-compact .news-card-image { align-self: stretch; height: auto; padding: 0; position: relative; }
-.news-card.news-card-compact .news-card-image-link { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
-
-/* فوتر وسط‌چین */
-#site-footer { background: #111827; border-top: 0; }
-#site-footer .footer-inner { display: flex; flex-direction: column; align-items: center; gap: 28px; padding-block: 28px; text-align: center; }
-#site-footer .footer-description,
-#site-footer .footer-heading,
-#site-footer .footer-inner > div:nth-of-type(3) { display: none; }
-#site-footer .footer-brand, #site-footer .footer-brand .brand-name, #site-footer .footer-brand .brand-name small { color: #fff; }
-#site-footer .footer-categories { justify-content: center; gap: 10px 20px; }
-#site-footer .footer-categories a { color: #d1d5db; }
-#site-footer .footer-categories a:hover { color: #fff; }
-#site-footer .footer-copyright { margin: 0; padding: 0; border: 0; color: #cbd5e1; }
