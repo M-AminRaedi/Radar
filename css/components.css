@@ -2372,3 +2372,14 @@
 [data-ui-style~=ui-5bf08c9] {animation:none
 }
 }
+/* تصویر کارت فشرده: بالا-تراز با متن */
+.news-card.news-card-compact .news-card-image { display: block; align-self: start; align-content: start; height: auto; min-height: 0; padding: 14px; aspect-ratio: auto; }
+.news-card.news-card-compact .news-card-image-link { display: block; width: 100%; height: auto; min-height: 0; aspect-ratio: 4 / 3; border-radius: 12px; }
+.news-card.news-card-compact .news-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.news-card.news-card-compact .news-card-body { align-self: start; padding-block: 14px; }
+
+/* تصویر کارت فشرده: بالا-تراز با متن */
+.news-card.news-card-compact .news-card-image { display: block; align-self: start; align-content: start; height: auto; min-height: 0; padding: 14px; aspect-ratio: auto; }
+.news-card.news-card-compact .news-card-image-link { display: block; width: 100%; height: auto; min-height: 0; aspect-ratio: 4 / 3; border-radius: 12px; }
+.news-card.news-card-compact .news-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.news-card.news-card-compact .news-card-body { align-self: start; padding-block: 14px; }
